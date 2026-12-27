@@ -26,7 +26,7 @@ body:
     id: sources
     attributes:
       label: Sources for values, and for the shape of the parts
-      description: Which manual you have, and whether you can measure or scan the car. Models from elsewhere need a license that allows it.
+      description: Which manual you have, and how you will scan the car, for example with Scaniverse on an iPhone with LiDAR. Models from elsewhere need a license that allows it.
     validations:
       required: true
   - type: textarea

@@ -83,7 +83,7 @@ Coding agents are welcome, and most of this was written by them. Point yours at 
 The garage has room for many cars, each with its own parts, torque specs and jobs. So far only the Miata is in it.
 
 1. Open an issue with the ["Add a car" form](https://github.com/iprotsiuk/garage/issues/new/choose) and wait for the `accepted` label, so that two people don't build the same car.
-2. Scan your car with a phone. An iPhone or iPad with LiDAR works well. Measure a few distances with a tape measure too.
+2. Scan your car with a phone. An iPhone or iPad with LiDAR and the Scaniverse app work well. The published sizes of your car set the scale.
 3. Make a starting folder for your car. It already runs in the app, as a gray box in your car's size:
 
        node scripts/new-car.mjs honda-s2000-2006 "2006 Honda S2000" --length L --width W --height H --wheelbase B

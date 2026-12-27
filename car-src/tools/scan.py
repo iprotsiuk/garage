@@ -5,7 +5,7 @@
       Pictures from the top, front, back, left and right with a grid, to read coordinates off. --at and --size show a smaller piece, S wide.
   scan.py fit SCAN.glb OUT.glb --fl X,Y,Z --fr X,Y,Z --rl X,Y,Z --rr X,Y,Z --wheelbase CM --hub CM [--hub-rear CM]
       The points are the middles of the four wheels on the outside (front left, front right, rear left, rear right, seen from the driver's seat),
-      in the scan's own coordinates. --hub: tape measure from the ground to the middle of the front wheel.
+      in the scan's own coordinates. --hub: height of the middle of the front wheel above the ground, off the scan or a little less than half the tire's height.
       OUT.glb is in app units: 1 = 10 cm, x to the car's left, y up, z forward, 0 at the middle of the front axle on the ground.
       Blender imports it with z up and y to the rear, and exports models the same way back.
 
@@ -91,7 +91,7 @@ def fit(a):
     M[:3, 3] = np.array([0, hf, 0]) - s * R @ front
     q = {k: M[:3, :3] @ v + M[:3, 3] for k, v in dict(fl=fl, fr=fr, rl=rl, rr=rr).items()}
     print(f'scale: the scan was {(s * 10 / 100 - 1) * -100:+.1f} % off, if it was in meters')
-    print(f"compare with a tape measure: front wheels, outside to outside at the middle, {(q['fl'] - q['fr'])[0] * 10:.1f} cm; rear wheels {(q['rl'] - q['rr'])[0] * 10:.1f} cm")
+    print(f"compare with the published track, which is a little smaller: front wheels, outside to outside at the middle, {(q['fl'] - q['fr'])[0] * 10:.1f} cm; rear wheels {(q['rl'] - q['rr'])[0] * 10:.1f} cm")
     print(f"left against right wheelbase: {((q['fl'] - q['rl'])[2] - (q['fr'] - q['rr'])[2]) * 10:+.1f} cm, twist: {((q['fl'] - q['fr'])[1] - (q['rl'] - q['rr'])[1]) * 10:+.1f} cm")
     print('More than 2 cm off anywhere: pick the points again, or scan again.')
     if np.linalg.norm(fl - fr) == 0 or y @ [0, 1, 0] < .5:

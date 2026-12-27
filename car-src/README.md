@@ -1,6 +1,6 @@
 # From a 3D scan to a car in the garage
 
-For agents and people who add their own car. You need the car, a phone that can scan it, a tape measure and the service manual. Read `AGENTS.md` first; its rules on torques, sources and safety apply to every car.
+For agents and people who add their own car. You need the car, a phone that can scan it and the service manual. Read `AGENTS.md` first; its rules on torques, sources and safety apply to every car.
 
 A car is two folders and one line:
 
@@ -22,9 +22,9 @@ You don't need the first car's 3D files. Don't run `./update.py models`.
 
 ## 2. Scan the car
 
-- Any app that exports a textured GLB works. On an iPhone or iPad with LiDAR, Scaniverse in mesh mode is free.
+- The Miata was scanned with [Scaniverse](https://apps.apple.com/us/app/scaniverse-lidar-3d-scanner/id1541433223) on an iPhone with LiDAR, in mesh mode, exported as GLB. Any app that exports a textured GLB works, and so does photogrammetry.
 - Scan outside, in the shade or under clouds, with dry paint. Go around slowly, twice: once at hip height, once from above. Then scan the engine bay with the hood open, and the cabin and trunk, each as its own scan.
-- Write down with a tape measure: length, width, height, wheelbase, ground to the middle of a front and a rear wheel, and three more distances in the engine bay. Expect a scan to be 1 to 4 % too large or small, and 1 to 2 cm off in places. The tape measure decides.
+- Look up the published length, width, height, wheelbase and tire size of your exact model. They set the scale, so nothing has to be measured by hand. Expect a scan to be 1 to 4 % too large or small, and 1 to 2 cm off in places. The published sizes decide.
 - Take photos of everything that you will model. A scan is blurry below a few centimeters: it gives positions and sizes, photos and the manual give shapes.
 
 **Scans and photos stay on your computer.** They show plates, the VIN, your street and what is in the car. They are never committed, not even cropped, and never shown in the app. The parts in the app are modeled to the scan.
@@ -34,7 +34,7 @@ You don't need the first car's 3D files. Don't run `./update.py models`.
     node scripts/new-car.mjs KEY "2006 Honda S2000" --length L --width W --height H --wheelbase B
     python3 -m http.server 8000       # then http://localhost:8000/?car=KEY
 
-The sizes are your own, in cm. The app now shows a gray box of that size, and every data file is there with a note on what goes in. Only edit files of your own car.
+The sizes are the published ones, in cm. The app now shows a gray box of that size, and every data file is there with a note on what goes in. Only edit files of your own car.
 
 ## 4. Line the scan up
 
@@ -45,7 +45,7 @@ This draws the scan from five sides with a grid. Read off the middle of each whe
 
     python3 car-src/tools/scan.py fit SCAN.glb /tmp/car.glb --fl X,Y,Z --fr X,Y,Z --rl X,Y,Z --rr X,Y,Z --wheelbase B --hub H
 
-It prints what to compare with the tape measure. For the engine bay, cabin and trunk scans, find the same spots in them and in the whole car, such as strut nuts, hinges and latch bolts, and move them onto `/tmp/car.glb`. Four spots far apart are enough. Check the distances you measured.
+`H` is the height of the middle of the front wheel above the ground, in cm: read it off the scan, or take a little less than half the tire's height. It prints two widths to compare with the published track, which is a little smaller because it goes to the middle of the tires. For the engine bay, cabin and trunk scans, find the same spots in them and in the whole car, such as strut nuts, hinges and latch bolts, and move them onto `/tmp/car.glb`. Four spots far apart are enough. Check a few distances between them: they have to be the same in both scans.
 
 **Coordinates**, the same everywhere: 1 unit = 10 cm, `[to the car's left, up, forward]`, from the middle of the front axle, on the ground. In Blender the same scan comes in with x to the left, y to the rear and z up. Work there at the same scale and never move the origin.
 
