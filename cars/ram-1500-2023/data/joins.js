@@ -337,6 +337,7 @@ export default {
   boxRailCap: { on: ['box'] },
   tailgate: { on: ['box'] },
   tailgateHandle: { on: ['tailgate'] },
+  tailgateCables: { on: ['box', 'tailgate'] },
   fuelDoor: { on: ['box'] },
   taillight: { on: ['box'] },
   taillightConnector: { on: ['taillight'] },

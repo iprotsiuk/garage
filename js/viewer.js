@@ -5,7 +5,8 @@ import * as F from './fade.js';
 import * as places from './places.js';
 import { unseen } from './unseen.js';
 import { joiner, JOINED } from './join.js';
-import { bodyPanels, hood, together, isWiring } from './car.js';
+import { openings } from './opens.js';
+import { bodyPanels, hood, opens, together, isWiring } from './car.js';
 
 const V = a => new THREE.Vector3(...a);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -51,11 +52,22 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   const lid = new Set(hood.parts.flatMap(id => parts[id]?.nodes || [])), raise = { k: 0, to: 0 }, lidOff = () => !!work && area === 'bay';
   const lift = () => { if (!raise.k) return; const { pose } = follow(hood); hold(Object.fromEntries(hood.parts.filter(id => parts[id] && !held[id]).map(id => [id, pose])), ease(raise.k)); };
   function swing(d) { if (raise.k === raise.to) return; raise.k = still || Math.abs(raise.to - raise.k) <= d ? raise.to : raise.k + Math.sign(raise.to - raise.k) * d; for (const n of lid) if (nodes[n]) { nodes[n].position.copy(home[n].p); nodes[n].quaternion.copy(home[n].q); nodes[n].scale.copy(home[n].s); } lift(); stale = true; dirty = 2; if (raise.k === raise.to) { look = true; settle(); } }
+  // ---- doors, windows and the tailgate, see opens.js. A job starts with all of them closed
+  const doors = openings(opens), toHome = o => { const h = home[o.name]; o.position.copy(h.p); o.quaternion.copy(h.q); o.scale.copy(h.s); };
+  const ajar = names => { for (const n of names || Object.keys(doors.has)) { const o = nodes[n], m = o && doors.place(n); if (m) pose(o, m); else if (o && names) toHome(o); } cables(); };
+  // the cables follow what they hold, also where a job opens it
+  const astray = n => { const o = nodes[n], h = home[n]; return o && !(o.position.equals(h.p) && o.quaternion.equals(h.q)) ? new THREE.Matrix4().compose(o.position, o.quaternion, o.scale).multiply(new THREE.Matrix4().compose(h.p, h.q, h.s).invert()) : null; };
+  const strung = new Map(); let tapped = ''; // how the cables hang while the user has it open, and the object that was tapped last
+  const cables = () => { strung.clear(); for (const [n, m] of doors.cables(astray)) if (nodes[n]) { if (m && !work) strung.set(n, m); if (m) pose(nodes[n], m); else toHome(nodes[n]); } };
+  // what they carry is somewhere else now: its middle, and where it covers other parts
+  function carried(names) { root.updateMatrixWorld(true); const ids = new Set(); for (const n of names) if (nodes[n]) { nodes[n].clouds = null; if (owner[n]) ids.add(owner[n]); } for (const id of ids) measure(id); if (sel && ids.has(sel.id)) { sel.pivot = middle[sel.id]; sel.spot = seat(sel.id); } }
+  function swingDoors(d) { const now = doors.step(still ? 99 : d); if (!now.length) return; const names = now.flatMap(e => e.moves); ajar(names); if (sel && names.includes(list(sel.id)[0])) sel.lost = true; stale = true; dirty = 2; const there = now.filter(e => e.k === e.to); if (there.length) { carried(there.flatMap(e => e.moves)); look = true; prepare(); settle(); } }
+  function shutDoors() { const open = doors.each.filter(e => e.k || e.to); if (!open.length) return; for (const e of open) e.k = e.to = 0; const names = open.flatMap(e => e.moves); ajar(names); carried(names); }
   const of = id => list(id).map(n => nodes[n]).filter(Boolean);
   const box = id => { const b = new THREE.Box3(); for (const o of of(id)) b.expandByObject(o); return b; };
   const middle = {}, size = {};
   // `head`: middle and size of what is seen of a bolt, so arrows and labels stay on its head and not on its shaft
-  const measure = id => { const h = parts[id].head; if (h) { middle[id] = V(h.at); size[id] = h.size; return; } const b = box(id); middle[id] = b.getCenter(new THREE.Vector3()); size[id] = b.getSize(new THREE.Vector3()).length(); };
+  const measure = id => { const h = parts[id].head; if (h) { middle[id] = V(h.at); const m = doors.place(list(id)[0]); if (m) middle[id].applyMatrix4(m); size[id] = h.size; return; } const b = box(id); middle[id] = b.getCenter(new THREE.Vector3()); size[id] = b.getSize(new THREE.Vector3()).length(); };
   // where every part stands on the car, before a step moves it: the middle of its box on the driver's side. See places.js
   const stand = {}, follow = o => places.follow(o, stand);
   function locate(id) {
@@ -137,7 +149,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   }
   function wane(o, k) { const was = o.fade.k > 0; o.fade.k = k; for (const m of o.meshes) { m.userData.k = k; if (was !== k > 0) dress(m); } }
   let clock = 0;
-  function fading(now, force) { const d = Math.min(.05, now - clock) / .22; clock = now; swing(force ? 1 : d * .3);
+  function fading(now, force) { const d = Math.min(.05, now - clock) / .22; clock = now; swing(force ? 1 : d * .3); swingDoors(force ? 99 : d * .22);
     if (pre) { const to = veil.has(lotOf(sel.id)) ? .35 : 1; if (body !== to) { body = force || still || Math.abs(to - body) <= d ? to : body + Math.sign(to - body) * d; for (const m of plain) m.userData.skin.opacity = m.userData.base.opacity * body; dirty = 2; } }
     if (!moving.size) return; for (const o of moving) { const { k, to } = o.fade; if (force || Math.abs(to - k) <= d) { wane(o, to); moving.delete(o); } else wane(o, k + Math.sign(to - k) * Math.max(d, .02)); } stale = true; dirty = 2; }
   night.addEventListener('change', () => settle());
@@ -145,7 +157,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   // ---- what is in the way of the selected part, or right in front of the camera
   const probe = camera.clone(), haze = {}; let swept = 0;
   // taken where the part sits on the car, even if a step is moving it right now
-  const still0 = o => { const h = home[o.name], p = o.position.clone(), q = o.quaternion.clone(), s = o.scale.clone(); o.position.copy(h.p); o.quaternion.copy(h.q); o.scale.copy(h.s); o.updateMatrixWorld(true); const c = o.meshes.map(F.cloud); o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); o.updateMatrixWorld(true); return c; };
+  const still0 = o => { const h = home[o.name], p = o.position.clone(), q = o.quaternion.clone(), s = o.scale.clone(); o.position.copy(h.p); o.quaternion.copy(h.q); o.scale.copy(h.s); const m = doors.place(o.name) || strung.get(o.name); if (m) pose(o, m); o.updateMatrixWorld(true); const c = o.meshes.map(F.cloud); o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); o.updateMatrixWorld(true); return c; };
   const cloudsOf = o => o.clouds ||= still0(o);
   const prepare = () => { const end = performance.now() + 6; const wait = () => performance.now() > end; clearTimeout(soon);
     for (const n in nodes) if (!nodes[n].clouds) { cloudsOf(nodes[n]); if (wait()) return soon = setTimeout(prepare, 30); }
@@ -188,6 +200,8 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   const beside = (p, a) => { const cam = probe; cam.copy(camera); cam.position.copy(p); cam.lookAt(a); const v = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion).multiplyScalar(cover * p.distanceTo(a) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect); return [p.clone().add(v), a.clone().add(v)]; };
   const flight = (p, a, d = 1.1) => { fly = { d, t: performance.now() / 1000, p0: camera.position.clone(), a0: controls.target.clone(), p1: p, a1: a }; };
   // look ahead: clear the way for where the camera is going
+  // the way to the other side of the car: round its ends, clear of the open doors, not through the cab
+  const goRound = k => { const { p0, p1, round: c } = fly, turn = p => Math.atan2(p.x - c.x, p.z - c.z), r = p => Math.hypot(p.x - c.x, p.z - c.z), a = turn(p0), d = ((turn(p1) - a) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI, way = r(p0) + (r(p1) - r(p0)) * k, wide = way + Math.max(0, 46 - way) * Math.sin(Math.PI * k); camera.position.set(c.x + Math.sin(a + d * k) * wide, p0.y + (p1.y - p0.y) * k, c.z + Math.cos(a + d * k) * wide); };
   const there = () => { probe.copy(camera); if (fly) { probe.position.copy(fly.p1); probe.lookAt(fly.a1); } probe.updateMatrixWorld(); return probe; };
   const ahead = () => sweep(fly ? there() : camera, 0);
 
@@ -211,7 +225,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     later = setTimeout(() => { if (!pre || pre.free) return; const to = nudge(id); if (!to) return; pre.back ||= fly ? { p: fly.p1, a: fly.a1 } : { p: camera.position.clone(), a: controls.target.clone() }; flight(to.p, to.a, .7); pre.at = spot(id); ahead(); }, 240);
   }
   // a point on the part itself for its label, near its middle and on screen
-  function spot(id, m = parts[id].anchor ? W(parts[id].anchor, id) : middle[id]) { const cam = there(), v = new THREE.Vector3(), out = m.clone(); let best = Infinity; for (const c of of(id).flatMap(cloudsOf)) for (let i = 0; i < c.n; i++) { v.fromArray(c.p, i * 3); o1.copy(v).project(cam); const d = v.distanceToSquared(m) + (o1.z > 1 || o1.x < -.9 || o1.x > free() - .1 || Math.abs(o1.y) > .8 ? 1e4 : 0); if (d < best) { best = d; out.copy(v); } } return out; }
+  function spot(id, m = parts[id].anchor && !doors.place(list(id)[0]) ? W(parts[id].anchor, id) : middle[id]) { const cam = there(), v = new THREE.Vector3(), out = m.clone(); let best = Infinity; for (const c of of(id).flatMap(cloudsOf)) for (let i = 0; i < c.n; i++) { v.fromArray(c.p, i * 3); o1.copy(v).project(cam); const d = v.distanceToSquared(m) + (o1.z > 1 || o1.x < -.9 || o1.x > free() - .1 || Math.abs(o1.y) > .8 ? 1e4 : 0); if (d < best) { best = d; out.copy(v); } } return out; }
   // the same for the selected part, picked once: the nearest point that nothing solid covers. The view may turn after that, the point stays
   function seat(id, m) {
     sel.lost = false; const near = spot(id, m), cam = there(), p = new THREE.Vector3(), own = new Set(of(id).flatMap(o => o.meshes)), list = solid(), all = of(id).flatMap(cloudsOf).flatMap(c => Array.from({ length: c.n }, (_, i) => new THREE.Vector3().fromArray(c.p, i * 3))).filter(v => { p.copy(v).project(cam); return p.z < 1 && p.x > -.9 && p.x < free() - .1 && Math.abs(p.y) < .8; }).sort((a, b) => a.distanceToSquared(near) - b.distanceToSquared(near));
@@ -266,7 +280,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   let whole = 1;
   function animate(t) {
     whole = 1;
-    const m = step?.motion, shift = new THREE.Vector3(), p0 = step?.pose; taken.identity(); if (p0) hold(Object.fromEntries([p0].flat().flatMap(p => p.parts.map(id => [id, p]))), ease(span(t, .6, 2.6)), held); if (!m) return shift;
+    const m = step?.motion, shift = new THREE.Vector3(), p0 = step?.pose; taken.identity(); if (p0) hold(Object.fromEntries([p0].flat().flatMap(p => p.parts.map(id => [id, p]))), ease(span(t, .6, 2.6)), held); if (p0) cables(); if (!m) return shift;
     if (m.kind === 'slide') {
       const l = lines[m.along], a = dist(m.from, l.L), b = dist(m.to, l.L), H = l.at(dist(m.home ?? m.from, l.L)), k = ease(span(t, .8, 2.2)) * (m.home == null ? 1 - ease(span(t, 4.4, 5)) : 1);
       const B = l.at(a + (b - a) * k), q = new THREE.Quaternion().setFromUnitVectors(H.t, B.t), open = 1 + .2 * ease(span(t, .3, .8)) * (1 - ease(span(t, 2.3, 2.7))); // squeezed tabs open the clamp
@@ -316,7 +330,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   let turn0 = 0, gaps = [], drew = true; const beat = () => gaps.length < 5 ? 0 : [...gaps].sort((a, b) => a - b)[gaps.length >> 1] / 1000;
   function frame(now) { if (!running) return; requestAnimationFrame(frame); if (!drew) gaps = [...gaps.slice(-8), now - turn0]; turn0 = now; const n = renderer.info.render.frame; draw(now / 1000); drew = renderer.info.render.frame !== n; }
   function draw(now, force) {
-    if (fly) { const k = ease(span(now, fly.t, fly.t + (still ? .001 : fly.d))); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.a0, fly.a1, k); dirty = 2; if (k >= 1) { fly = null; look = true; } }
+    if (fly) { const k = ease(span(now, fly.t, fly.t + (still ? .001 : fly.d))); if (fly.round) goRound(k); else camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.a0, fly.a1, k); dirty = 2; if (k >= 1) { fly = null; look = true; } }
     controls.update(); if (force) { camera.updateMatrixWorld(); fading(now, true); }
     if (look && !fly && (force || now - swept > .1 || now < swept)) { camera.updateMatrixWorld(); sweep(camera, now); } fading(now, force);
     // on a device that can't keep up, the car is a little less sharp while it turns, and sharp again once it rests. `pace`: seconds from picture to picture while someone turns it and nothing is loading
@@ -368,7 +382,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   function go(v, now) { last = v; moved = roamed = false; look = true; const [p, a] = place(v); if (now) { camera.position.copy(p); controls.target.copy(a); dirty = 3; return; } flight(p, a); }
 
   function reset(off, keep, rest = resting()) { look = fresh = true; letGo(); idle = rest; held = { ...idle, ...keep }; away = off; step = focus = sel = null; ghosts = []; trace = null; web = false; if (iso) { iso = null; past = past.map(([h]) => [h, null]).filter(([h], i, all) => h !== (all[i + 1]?.[0] ?? hidden)); onPeel?.(); } }
-  function restPose() { for (const n in home) { nodes[n].matrixAutoUpdate = true; nodes[n].position.copy(home[n].p); nodes[n].quaternion.copy(home[n].q); nodes[n].scale.copy(home[n].s); } holdAll(); lift(); for (const n in driven) if (nodes[n]) pose(nodes[n], driven[n]); }
+  function restPose() { for (const n in home) { nodes[n].matrixAutoUpdate = true; nodes[n].position.copy(home[n].p); nodes[n].quaternion.copy(home[n].q); nodes[n].scale.copy(home[n].s); } holdAll(); lift(); ajar(); for (const n in driven) if (nodes[n]) pose(nodes[n], driven[n]); }
   // while someone drives, see drive.js: where objects stand, by name, and which of them shine: [name, materials, color, how strongly]
   let driven = {}; const shining = new Map();
   function shine(list) {
@@ -396,14 +410,14 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     return loaded[key] ||= fetch(key, onProgress).then(build).then(g => {
       delete bytes[key]; const fresh0 = [];
       for (const o of [...g.children]) if (o.name) { root.add(o); adopt(o); fresh0.push(o); if (o.name.endsWith('_r') && owner[pair(o.name)]) owner[o.name] ||= owner[pair(o.name)]; } root.updateMatrixWorld(true); fresh0.forEach(around0);
-      for (const id in parts) if ((parts[id].file || 'base') === key) { locate(id); measure(id); } holdAll(); border(); shells(); wireUp(); settle(true); prepare();
+      for (const id in parts) if ((parts[id].file || 'base') === key) { locate(id); measure(id); } holdAll(); const late = Object.keys(doors.has).filter(n => fresh0.some(o => o.name === n)); if (late.some(n => doors.place(n))) { ajar(late); carried(late); } border(); shells(); wireUp(); settle(true); prepare();
     }).finally(() => { loading--; takeIn(); }).catch(e => { delete loaded[key]; delete bytes[key]; throw e; });
   }
   let entered = null;
   // `only`: 'driver' or 'passenger' for a job that is done on one side at a time
   // `using`: the model files the job works with, 'base' for the engine bay. Without it the whole car is on show
   function enter(name, using = null, shows = [], only) {
-    const key = [name, only, using, ...shows].join(); if (key === entered) return; entered = key; work = using;
+    const key = [name, only, using, ...shows].join(); if (key === entered) return; entered = key; work = using; if (using) shutDoors();
     reset(); one = !!only; side(only === 'passenger' ? '_r' : ''); fill(guests, shows.flatMap(kit)); if (name !== area) { auto.clear(); area = name; scene.userData.aim(areas[name].light); }
     border(); mark(); settle(true);
   }
@@ -436,7 +450,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     return hit;
   }
   function pick(x, y, near) {
-    const hit = under0(x, y, near); if (hit?.id && !one && nodes[pair(hit.node)]) { clearLight(); side(hit.node.endsWith('_r') && !parts[hit.id].nodes.includes(hit.node) ? '_r' : ''); }
+    const hit = under0(x, y, near); tapped = hit?.node || ''; if (hit?.id && !one && nodes[pair(hit.node)]) { clearLight(); side(hit.node.endsWith('_r') && !parts[hit.id].nodes.includes(hit.node) ? '_r' : ''); }
     onPick?.(hit?.id || null, hit?.point);
   }
 
@@ -485,8 +499,8 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     // all the wiring of the car, seen through the rest of it. The view stays where it is
     wiring(on) { if (web === on) return; web = on; trace = null; if (on) weave(); mark(); look = true; },
     // a circuit: these objects stay solid, the rest of the car goes faint, other wires a little less
-    circuit(list, look) { reset(); trace = list.filter(n => nodes[n]); mark(); go({ fit: trace, look }); },
-    sideOf(n) { side(n.endsWith('_r') && nodes[pair(n)] ? '_r' : ''); },
+    circuit(list, look) { shutDoors(); reset(); trace = list.filter(n => nodes[n]); mark(); go({ fit: trace, look }); },
+    sideOf(n) { tapped = n; side(n.endsWith('_r') && nodes[pair(n)] ? '_r' : ''); },
     feature(id, v, seeThrough, off, keep, rest) { reset(off, keep, rest); focus = { id }; ghosts = seeThrough || []; mark(); go({ ...v, flip: over(id) }); },
     // details of one part. Tapped: the view stays put. Reached from a link: fly to where it can be seen.
     preview,
@@ -516,6 +530,16 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     isHidden: id => parts[id].nodes.every(n => gone.has(n)), isolated: () => iso, needed: id => !sel || sel.id !== id ? false : list(id).some(n => need.has(n)), peeled: () => hidden.length > 0 || !!iso,
     zoomTo: frameUp, inset(px) { cover = canvas.clientWidth ? px / canvas.clientWidth : 0; },
     hasHood: () => [...lid].some(n => nodes[n]) && !lidOff() && !stripped(), raised: () => !!raise.to, raiseHood(on) { raise.to = on ? 1 : 0; look = true; dirty = 3; settle(); },
+    // doors, windows and the tailgate, by key: the id on the car's left, with _r on its right
+    openings: () => doors.each.filter(e => e.own.some(n => nodes[n])), hasOpenings: () => !work && !stripped() && doors.each.some(e => e.own.some(n => nodes[n])), isOpen: key => !!doors.by[key]?.to,
+    swing(key, on) { doors.by[key].to = on ? 1 : 0; look = true; dirty = 3; }, swingAll(on, which = () => true) { for (const e of doors.each) if (which(e)) e.to = on ? 1 : 0; look = true; dirty = 3; },
+    // those that carry a part, on the side that was tapped. Some parts have a piece in each door: a tapped piece counts alone
+    openersOf(id) { if (work || !parts[id]) return []; const own = list(id), all = own.includes(tapped) ? [tapped] : own; return [...new Set(all.map(n => doors.has[n]?.e || doors.tied(n)).filter(Boolean))].map(({ key, name, pane }) => ({ key, name, pane })); },
+    // from the far side of the car it can't be seen: go round to the same place on its own side
+    showSide(key) {
+      const { faces, s } = doors.by[key]; if (!faces || sel) return; const out = V(faces), b = new THREE.Box3(), at = new THREE.Vector3(), p = fly ? fly.p1 : camera.position, a = fly ? fly.a1 : controls.target; out.x *= s; for (const n in nodes) if (!doors.has[n]) b.expandByObject(nodes[n]); b.getCenter(at).x = 0; // the middle of the car, whatever is open
+      const far = q => o1.copy(q).sub(at).dot(out), across = q => q.clone().addScaledVector(out, -2 * far(q)); if (far(p) > -4) return; moved = roamed = true; onMoved?.(); flight(across(p), across(a)); fly.round = at;
+    },
     hold() { moved = true; }, // no more fitting the car into the picture while the rest of it loads
     largest, inSight,
     recentre() { if (last) go(last); },

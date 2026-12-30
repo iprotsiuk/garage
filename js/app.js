@@ -1,4 +1,4 @@
-import { cars, shown, show as showCar, car, parts, procedures, jobs, menu, checks, safety, toolbox, places, circuits, colors, areas, files, first, pathsFile, insideFile, sideName } from './car.js';
+import { cars, shown, show as showCar, car, parts, procedures, jobs, menu, checks, safety, toolbox, places, circuits, colors, areas, files, first, pathsFile, insideFile, sideName, opens } from './car.js';
 import { createViewer } from './viewer.js';
 import { store, savedIn, connect } from './saved.js';
 
@@ -200,7 +200,7 @@ function frame({ mode, title = '', up, stage = '', count = '', tag = '', section
   $('up').hidden = !up; if (up) { $('upText').textContent = up[0]; $('up').onclick = up[1]; }
   for (const b of $('sections').children) if (b.dataset.section === section) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   $('side').hidden = mode === 'home'; $('resume').hidden = true; $('far').style.width = far * 100 + '%'; if (mode !== 'find') $('search').value = '';
-  $('tag').textContent = tag; $('reset').hidden = true; $('sheet').scrollTop = 0; live = { mode }; if (!browsing()) framed = false; if (!browsing() || mode === 'home' || section === 'wiring') park();
+  $('tag').textContent = tag; $('reset').hidden = true; $('sheet').scrollTop = 0; live = { mode }; if (!browsing()) framed = false; if (!browsing() || mode === 'home' || section === 'wiring') park(); else if (!$('opens')?.offsetLeft) doorsShut(); // on a phone there is no room for both
 }
 // screens that show the whole car: the start, the lists and what was found
 const browsing = () => ['home', 'list', 'find'].includes(live.mode);
@@ -377,6 +377,13 @@ function jobBlock({ own, other }) {
   const more = other.length > 1 && el('button', { className: 'quiet', textContent: `Part of ${other.length} ${own.length ? 'other ' : ''}jobs`, on: () => { list.append(...other); more.remove(); other[0].firstChild.focus(); } });
   return block('Jobs', list, more);
 }
+// a part of a door, a window or the tailgate: the button that opens it
+function swingButtons(id) {
+  const all = (view?.openersOf(id) || []).filter(o => !wheel || o.pane); if (!all.length) return null;
+  return el('div', { id: 'swing' }, ...all.map(o => { const b = el('button', { on: () => { view.swing(o.key, !view.isOpen(o.key)); swung(); } }); b.paint = () => { b.textContent = `${view.isOpen(o.key) ? 'Close' : 'Open'} the ${o.name.toLowerCase()}`; }; b.paint(); return b; }));
+}
+// something was opened or closed: the panel and the details say the same
+const swung = () => { doors?.paint(); for (const b of $('swing')?.children || []) b.paint(); };
 // `tapped`: on a touch screen the name comes first, and the car stays as large as it is. The details open from there, or at once if they were open already
 function openPart(id, point, tapped) {
   if (view && !here.has(fileOf(id))) return when([fileOf(id)], areas[areaOf(id)].name, () => openPart(id, point)); // a connected part in another area
@@ -388,7 +395,7 @@ function openPart(id, point, tapped) {
   const shut = el('button', { id: 'shut', on: closePart, title: 'Close (Esc)' }); shut.setAttribute('aria-label', 'Close details');
   shut.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3"/></svg>');
   unpeek(); document.body.dataset.part = id; $('tag').textContent = p.name;
-  sheet.replaceChildren(...[el('div', { id: 'part' }, el('h2', { textContent: p.name }), shut), p.does && el('p', { id: 'does', textContent: p.does }), jobBlock(work), partSpecs(id, near),
+  sheet.replaceChildren(...[el('div', { id: 'part' }, el('h2', { textContent: p.name }), shut), p.does && el('p', { id: 'does', textContent: p.does }), swingButtons(id), jobBlock(work), partSpecs(id, near),
     el('div', { id: 'peelPart' }, withKey('H', { id: 'hide', textContent: 'Hide', on: hidePart }), withKey('I', { id: 'isolate', textContent: 'Isolate', on: isolatePart }), withKey('F', { id: 'zoom', textContent: 'Zoom', on: zoomPart })),
     near.length > 0 && block('Connected parts', ...brief(near.map(n => { const li = row(parts[n.id].name, n.how, () => openPart(n.id), n.unsure); li.firstChild.dataset.peek = n.id; return li; }))),
     runs.length > 0 && block('Wiring', ...brief(runs.map(circuitRow), 4))].filter(Boolean));
@@ -563,16 +570,19 @@ function guide(id, at) {
 
 // ---- driving, for cars that have data/drive.js. The start screen, the wiring and every job end it
 let wheel = null;
-$('driving').onclick = async () => { const { drive } = await import('./drive.js'); if (wheel || !view || !browsing()) return; closePart(); wheel = drive(car.drive, { ...view, look(v) { closePart(true); view.look(v); } }, $('view'), () => { wheel = null; delete document.body.dataset.driving; bodyButtons(); if (screen === openWiring) view.wiring(true); }); document.body.dataset.driving = ''; bodyButtons(); };
-const park = () => wheel?.stop();
-const bodyButtons = () => { $('driving').hidden = !view || !car.drive || !browsing() || !!wheel; $('hood').hidden = !view?.hasHood(); $('body').hidden = !view?.hasBody(); if (!view) return; $('hood').textContent = view.raised() ? 'Close hood' : 'Open hood'; $('body').textContent = view.stripped() ? 'Show body' : 'Hide body'; };
+$('driving').onclick = async () => { const { drive } = await import('./drive.js'); if (wheel || !view || !browsing()) return; closePart(); doorsShut(); view.swingAll(false, o => !o.pane); wheel = drive(car.drive, { ...view, look(v) { closePart(true); view.look(v); } }, $('view'), () => { wheel = null; delete document.body.dataset.driving; bodyButtons(); if (screen === openWiring) view.wiring(true); }); document.body.dataset.driving = ''; bodyButtons(); };
+// ---- doors, windows and the tailgate, for cars that list them in data/groups.js
+let doors = null; const doorsShut = () => doors?.stop();
+$('doors').onclick = async () => { if (doors) return doorsShut(); const { doorPanel } = await import('./opens.js'); if (doors || !view?.hasOpenings() || !browsing() || wheel) return; doors = doorPanel(view, $('view'), { onChange: swung, onClose: back => { doors = null; delete document.body.dataset.doors; bodyButtons(); if (back && $('doors').offsetParent) $('doors').focus(); } }); document.body.dataset.doors = ''; bodyButtons(); };
+const park = () => { wheel?.stop(); doorsShut(); };
+const bodyButtons = () => { $('driving').hidden = !view || !car.drive || !browsing() || !!wheel; $('hood').hidden = !view?.hasHood(); $('doors').hidden = !view?.hasOpenings() || !browsing() || !!wheel; $('doors').setAttribute('aria-expanded', String(!!doors)); if (doors && $('doors').hidden) doorsShut(); $('body').hidden = !view?.hasBody(); if (!view) return; $('hood').textContent = view.raised() ? 'Close hood' : 'Open hood'; $('body').textContent = view.stripped() ? 'Show body' : 'Hide body'; };
 $('hood').onclick = () => { view.raiseHood(!view.raised()); bodyButtons(); };
 $('undo').onclick = () => view.undo(); $('showAll').onclick = () => view.showAll();
 $('body').onclick = () => { view.stripBody(!view.stripped()); bodyButtons(); const id = document.body.dataset.part; if (id && view.stripped() && view.inBody(id)) closePart(); };
 $('unname').onclick = () => closePart(); $('hideNamed').onclick = hidePart;
 $('reset').onclick = () => { view.recentre(); $('reset').hidden = true; };
 // ---- mouse and keyboard, or fingers
-const list = finger.matches ? [['Turn', 'Drag'], ['Move', 'Drag with two fingers'], ['Zoom', 'Pinch'], ['Name of a part', 'Tap'], ['Zoom to a part', 'Double tap']] : [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ...car.drive ? [['Drive', 'G'], ['Gas, brake and steering', '↑ ↓ ← →']] : [], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
+const list = finger.matches ? [['Turn', 'Drag'], ['Move', 'Drag with two fingers'], ['Zoom', 'Pinch'], ['Name of a part', 'Tap'], ['Zoom to a part', 'Double tap']] : [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ...opens?.length ? [['Doors and windows', 'D']] : [], ...car.drive ? [['Drive', 'G'], ['Gas, brake and steering', '↑ ↓ ← →']] : [], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
 $('keyList').append(...list.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
 const showKeys = on => { $('keyList').hidden = !on; $('keys').setAttribute('aria-expanded', String(on)); };
 $('keys').onclick = () => showKeys($('keyList').hidden);
@@ -581,10 +591,10 @@ $('brand').textContent = car.name; $('sections').querySelector('[data-section=wi
 const sections = { jobs: openJobs, car: openFitted, wiring: openWiring, cars: openCars }; if (shown !== cars[0]) document.title = shown.name; for (const b of $('sections').children) b.onclick = sections[b.dataset.section];
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.matches?.('input:not([type=checkbox]):not([type=radio]),textarea');
-  if (e.key === 'Escape') { if (!$('keyList').hidden) showKeys(false); else if (typing) { e.target.value = ''; find(''); e.target.blur(); } else if (shownTool) hideNeeds(); else closePart(); return; }
+  if (e.key === 'Escape') { if (!$('keyList').hidden) showKeys(false); else if (typing) { e.target.value = ''; find(''); e.target.blur(); } else if (shownTool) hideNeeds(); else if (doors && !document.body.dataset.part) doorsShut(); else closePart(); return; }
   if (typing) return;
   if (e.key === 'ArrowRight') return live.next?.(); if (e.key === 'ArrowLeft') return live.back?.(); if (e.repeat) return;
-  const k = e.key.toLowerCase(), press = id => { if ($(id) && !$(id).closest('[hidden]') && !$(id).disabled) $(id).click(); }, button = { b: 'body', r: 'reset', u: 'undo', o: 'hood', g: 'driving', a: 'showAll', h: 'hide', i: 'isolate', f: 'zoom' }[k];
+  const k = e.key.toLowerCase(), press = id => { if ($(id) && !$(id).closest('[hidden]') && !$(id).disabled) $(id).click(); }, button = { b: 'body', r: 'reset', u: 'undo', o: 'hood', d: 'doors', g: 'driving', a: 'showAll', h: 'hide', i: 'isolate', f: 'zoom' }[k];
   if (button) press(button); else if (k === '/') { e.preventDefault(); $('search').select(); } else if (/^[1-9]$/.test(k)) $('answers')?.querySelectorAll('button')[k - 1]?.click();
 });
 // the name of the part under the pointer
@@ -598,7 +608,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && wa
 // callout: label parked near a corner, leader line to the part
 function callout(p) {
   const w = $('view').clientWidth - covered, h = $('view').clientHeight, tag = $('tag'), bar = $('named').offsetHeight, none = !p || !tag.textContent; tag.style.visibility = none ? 'hidden' : ''; if (none) { $('leader').style.visibility = 'hidden'; return; }
-  const px = p.x * (w + covered), py = p.y * h, tw = tag.offsetWidth, left = px > w / 2 ? 16 : w - tw - 16, head = 16, top = py < head + 72 ? h - tag.offsetHeight - 68 : head;
+  const px = p.x * (w + covered), py = p.y * $('gl').clientHeight, tw = tag.offsetWidth, panel = $('opens') || $('drive'), left = px > w / 2 ? panel?.offsetLeft ? panel.offsetLeft + panel.offsetWidth + 16 : 16 : w - tw - 16, head = 16, top = py < head + 72 ? h - tag.offsetHeight - 68 : head;
   $('leader').style.visibility = p.seen && px > 0 && px < w && py > 0 && py < h ? '' : 'hidden'; tag.style.transform = `translate(${left}px,${top}px)`; if (bar) tag.style.visibility = 'hidden'; // the line comes from the bar with the name instead
   const ex = bar ? 28 : left + (px > w / 2 ? tw - 14 : 14), ey = bar ? h - bar : py < head + 72 ? top : top + tag.offsetHeight;
   for (const id of ['l1', 'l2']) { const l = $(id); l.setAttribute('x1', ex); l.setAttribute('y1', ey); l.setAttribute('x2', px); l.setAttribute('y2', py); }

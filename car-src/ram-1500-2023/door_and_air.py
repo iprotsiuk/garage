@@ -309,17 +309,19 @@ def front_edge(name, D):
     rear = plate(back, 'z', end - .04, end, paint, [[(8.8, y + .16), (9.36, y + .16), (9.41, y + .09), (9.41, y - .08), (9.36, y - .15), (8.8, y - .15)]])
     lip = [prism([(8.91, k[2]), (8.95, k[2]), (8.95, 12.95), (8.91, 12.95)], 'z', *k[:2], paint) for k in ((z1 - .06, z1 - .03, 6.3), (end - .01, end + .03, back[0][1]))]
     put(f'door_ends_{name}', front, rear, lip)
-    leaves, bolts, nuts = [], [], []
+    leaves, still, bolts, nuts = [], [], [], []           # the halves on the door, and those on the pillar
     zm, bx = (z0 + z1) / 2, 9.45
     for v in hy:
         body = round_off([(8.98, v - .34), (9.22, v - .34), (9.3, v - .14), (9.3, v + .14), (9.22, v + .34), (8.98, v + .34)], .07, 3)
-        leaves += [prism(body, 'z', z0 - .055, z0, frame_black), loft('tool', [[(x_, v + k * .12, zc + s * .03) for k, s in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for x_, zc in ((9.24, z0 - .03), (9.34, z0 - .06), (bx, zm + .02))], frame_black)]
+        still += [prism(body, 'z', z0 - .055, z0, frame_black), loft('tool', [[(x_, v + k * .12, zc + s * .03) for k, s in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for x_, zc in ((9.24, z0 - .03), (9.34, z0 - .06), (bx, zm + .02))], frame_black)]
         d = round_off([(9.06, v - .3), (9.36, v - .3), (9.4, v - .1), (9.4, v + .1), (9.36, v + .3), (9.06, v + .3)], .06, 3)
         leaves += [prism(d, 'z', z1, z1 + .05, frame_black)] + [loft('tool', [[(x_, v + s0 * .19 + k * .06, zc + s * .03) for k, s in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for x_, zc in ((9.35, z1 + .03), (9.4, z1 + .05), (bx, zm))], frame_black) for s0 in (1, -1)]
-        leaves += [rod((bx, v - .13, zm), (bx, v + .13, zm), .075, frame_black, 12)] + [rod((bx, v + s * .135, zm), (bx, v + s * .26, zm), .075, frame_black, 12) for s in (1, -1)] + [rod((bx, v - .3, zm), (bx, v + .3, zm), .035, zinc, 8), rod((bx, v + .29, zm), (bx, v + .32, zm), .055, zinc, 8)]
+        still += [rod((bx, v - .13, zm), (bx, v + .13, zm), .075, frame_black, 12)]
+        leaves += [rod((bx, v + s * .135, zm), (bx, v + s * .26, zm), .075, frame_black, 12) for s in (1, -1)] + [rod((bx, v - .3, zm), (bx, v + .3, zm), .035, zinc, 8), rod((bx, v + .29, zm), (bx, v + .32, zm), .055, zinc, 8)]
         bolts += [head((9.09, v + s * .2, z0 - .055), (0, 0, -1), .062, .3) for s in (1, -1)]
         nuts += [nut((9.24, v + s * .17, z1 + .05), (0, 0, 1), .055, .075, .03) for s in (1, -1)]
     put(f'door_hinges_{name}', leaves)
+    put(f'door_hinges_pillar_{name}', still)
     put(f'door_hinge_bolts_{name}', bolts)
     put(f'door_hinge_nuts_{name}', nuts)
     # check strap
@@ -331,8 +333,9 @@ def front_edge(name, D):
     put(f'door_check_nuts_{name}', [nut((cx, cy + s * .235, z1), (0, 0, 1), .05, .07, .04) for s in (1, -1)])
     # wires
     lx, zc = 9.2, z0 - .05
-    P = [prism(rect(lx - .13, lx + .13, ly - .2, ly + .26, .06), 'z', z0 - .09, z0, plug_black), prism(rect(lx - .09, lx + .09, ly - .15, ly + .21, .03), 'z', z0 - .13, z0 - .08, plug_grey), bellows([(lx, ly, z0 - .1), (lx + .03, ly - .01, z0 - .17), (lx + .06, ly - .02, zm), (lx + .04, ly, z1 + .08), (lx + .02, ly, z1 - .01)], .115, 6, rubber),
-         prism(oval(9.22, ly, .19, .27, 20), 'z', z1, z1 + .035, rubber), prism(oval(9.22, ly, .15, .23, 20), 'z', z1 - .08, z1 + .01, rubber)]
+    put(f'door_loom_plug_{name}', prism(rect(lx - .13, lx + .13, ly - .2, ly + .26, .06), 'z', z0 - .09, z0, plug_black), prism(rect(lx - .09, lx + .09, ly - .15, ly + .21, .03), 'z', z0 - .13, z0 - .08, plug_grey))
+    put(f'door_loom_boot_{name}', bellows([(lx, ly, z0 - .1), (lx + .03, ly - .01, z0 - .17), (lx + .06, ly - .02, zm), (lx + .04, ly, z1 + .08), (lx + .02, ly, z1 - .01)], .115, 6, rubber))
+    P = [prism(oval(9.22, ly, .19, .27, 20), 'z', z1, z1 + .035, rubber), prism(oval(9.22, ly, .15, .23, 20), 'z', z1 - .08, z1 + .01, rubber)]
     sz, sy = D['speaker']
     mz, my = D['motor']
     a, y0 = z1 - .05, 11.72

@@ -336,6 +336,7 @@ export default {
   boxRailCap: { does: 'Protects the top edge of the box.' },
   tailgate: { does: 'Closes the box. It folds down.' },
   tailgateHandle: { does: 'Releases the tailgate. The backup camera sits here too.' },
+  tailgateCables: { does: 'Hold the open tailgate, one on each side. To take one off, pry its lock tab outward at the box and pull it off the bolt.' },
   fuelDoor: { does: 'Covers the fuel filler, on the driver’s side.' },
   taillight: { does: 'Tail, brake, turn and reverse light.' },
   taillightConnector: { does: 'Feeds the whole taillight.' },
