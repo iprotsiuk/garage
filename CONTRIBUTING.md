@@ -24,7 +24,7 @@ When someone else changes your car, we mention you and wait up to three days for
 ## What may go in
 
 - What you made yourself or may pass on. It stays yours, and it's published under the [license](README.md#license) of its folder: CC BY-SA 4.0 for cars, 3D models and jobs, MIT for code and guides. Work by others needs a license that allows this, named in `THIRD-PARTY.md`.
-- Facts from a service manual, such as torques, in your own words and with the source. Free manuals: https://lemon-manuals.la/. No pages, drawings or copied sentences.
+- Facts from a service manual or a Haynes manual, such as torques, in your own words and with the source. Free service manuals: https://lemon-manuals.la/. No pages, photos, drawings or copied sentences.
 - 3D files of your car in `cars/KEY/`, up to 24 MB each and 40 MB a car. For the first car's, see `docs/3d-files.md`.
 - **Never** photos, scans, plates, VINs, names, addresses or keys. Git keeps them forever. Scans are shared by your own link.
 

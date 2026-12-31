@@ -89,13 +89,13 @@ Scan your car with your phone and [share the scan here](https://github.com/iprot
 1. **Scan your car.** Walk around it with an app. On an iPhone Pro use [Scaniverse](https://apps.apple.com/us/app/scaniverse-lidar-3d-scanner/id1541433223), which is free and made the scans of the Miata. On Android and other iPhones, [KIRI Engine](https://www.kiriengine.app/) builds a model from photos. Only have a camera, or nothing at all? [There is a way too](car-src/README.md#2-scan-the-car).
 2. **Paste this into a coding agent** on your computer, such as Claude Code or Codex:
 
-   > I want to add my car to https://github.com/iprotsiuk/garage. Read AGENTS.md and car-src/README.md in that repo, then lead me through it one step at a time. Start by asking which car I have and which phone or camera. Do the computer work yourself: set everything up, find the sizes and the manual, build the 3D model from my scan, run the checks. Show me my car in the app, and once I like it, open the pull request from my fork.
+   > I want to add my car to https://github.com/iprotsiuk/garage. Read AGENTS.md and car-src/README.md in that repo, then lead me through it one step at a time. Start by asking which car I have and which phone or camera. Do the computer work yourself: set everything up, find the sizes and the service manual, ask me if I have a Haynes manual for it, build the 3D model from my scan, run the checks. Show me my car in the app, and once I like it, open the pull request from my fork.
 
 3. **Look at your car in the app**, and let your agent open a pull request. Just the body and the wheels are a great first one. Repair jobs can follow one at a time, from you or from others with the same car.
 
 No car to scan, but an agent with time to spare? Build a car from a [scan that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22).
 
-For specs and repair steps your agent needs the service manual. [lemon-manuals.la](https://lemon-manuals.la/) has free ones for about 10,000 cars sold in the US and Canada from 1960 to 2025, so yours may well be there. [Other sources](car-src/README.md#7-add-repair-jobs) for cars sold elsewhere.
+For specs and repair steps your agent needs the service manual. [lemon-manuals.la](https://lemon-manuals.la/) has free ones for about 10,000 cars sold in the US and Canada from 1960 to 2025, so yours may well be there. A [Haynes manual](https://haynes.com/) is a good source too, and there is one for most common cars, also those sold elsewhere. Got one on the shelf? Tell your agent. [More sources](car-src/README.md#7-add-repair-jobs).
 
 Left- or right-hand drive, both work. A scan can show your plate or your street, so it never goes into this repo, only the model built from it. If you build the car yourself, the scan stays on your computer. If you give it to others, you share it with your own link, after covering what is private.
 
@@ -103,13 +103,13 @@ Left- or right-hand drive, both work. A scan can show your plate or your street,
 
 Brakes due, a dead battery, a light that's out? You'll look up how to do it anyway, so let your agent turn it into a guide that the next owner can follow too. Paste this into it:
 
-> I want to add a repair job for my car to https://github.com/iprotsiuk/garage. Read AGENTS.md and docs/jobs.md in that repo. Ask me which car I have and what it needs next, then check that nobody has added that job yet. If my car isn't in the garage, start with car-src/README.md and help me add it first. Do the computer work yourself: find the service manual, model the parts that are missing, write the steps and run the checks. Take every torque from a source you can name. Show me the job in the app, and once I like it, open the pull request from my fork.
+> I want to add a repair job for my car to https://github.com/iprotsiuk/garage. Read AGENTS.md and docs/jobs.md in that repo. Ask me which car I have and what it needs next, then check that nobody has added that job yet. If my car isn't in the garage, start with car-src/README.md and help me add it first. Do the computer work yourself: find the service manual, ask me if I have a Haynes manual for the car, model the parts that are missing, write the steps and run the checks. Take every torque from a source you can name. Show me the job in the app, and once I like it, open the pull request from my fork.
 
 Done the job on your car already? Tell your agent what was different from the manual. That's what helps the next person most.
 
 ## Where the data comes from
 
-Torques, fluids and the order of work come from service manuals. The 3D models are built from scans and photos of real cars, and each car's sources are in its folder in [car-src/](car-src/). A small * in the app marks what is still to be confirmed on a car. Something doesn't match your car? [Tell us](https://github.com/iprotsiuk/garage/issues/new/choose) or send the fix, and the next owner has it easier.
+Torques, fluids and the order of work come from service manuals and repair manuals such as Haynes. The 3D models are built from scans and photos of real cars, and each car's sources are in its folder in [car-src/](car-src/). A small * in the app marks what is still to be confirmed on a car. Something doesn't match your car? [Tell us](https://github.com/iprotsiuk/garage/issues/new/choose) or send the fix, and the next owner has it easier.
 
 ## Run it yourself
 
@@ -160,4 +160,4 @@ Use the library for anything, also in something you sell. Name the project, link
 
 This holds from 2026-12-28. The library up to and including v33 was published under MIT, and those versions stay usable under MIT.
 
-Libraries and fonts by others keep their own licenses, listed in [THIRD-PARTY.md](THIRD-PARTY.md). Not connected with Mazda.
+Libraries and fonts by others keep their own licenses, listed in [THIRD-PARTY.md](THIRD-PARTY.md). Not connected with Mazda or Haynes.

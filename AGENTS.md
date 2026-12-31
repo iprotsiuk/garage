@@ -97,7 +97,7 @@ Copy the pattern of a small one: `data/battery/` (steps) or `data/jacking/` (a c
 ## Rules for the content
 
 - **Never invent a value.** Torques, part numbers, sizes, fluids and counts come from a source you can name in the pull request. If the manual gives no torque, write `No value given. Snug, by hand`.
-- **Look up your car** at https://lemon-manuals.la/ (free, cars sold in the US and Canada, 1960 to 2025; for others see `car-src/README.md`, step 7). Take facts from it, such as torques, fluids and the order of work, and write them in your own words. Never copy its text or drawings into this repo: they aren't ours to publish.
+- **Look up your car** at https://lemon-manuals.la/ (free, cars sold in the US and Canada, 1960 to 2025; for others see `car-src/README.md`, step 7). A Haynes manual that covers your exact engine is a good source too: name the book and page. Where the two differ, the car maker's manual wins. Take facts, such as torques, fluids and the order of work, and write them in your own words. Never copy text, photos or drawings from either into this repo: they aren't ours to publish.
 - **Mark what isn't confirmed on a real car**: `'check'` as the third entry of a spec, `?` after a tool id. The app shows a small `*` with one line below the list. That mark is enough: no warnings about it in steps, names or guides. Real safety steps stay.
 - Torques have both units: `['Torque', '28–38 ft-lb (38–51 N·m)']`.
 - One action per step, in short plain service-manual English with standard part names. No sources, chat or jokes in the app's text.
