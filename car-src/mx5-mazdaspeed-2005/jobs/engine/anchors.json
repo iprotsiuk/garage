@@ -1227,5 +1227,23 @@
   "size": 1.9,
   "src": "estimate",
   "by": "itself"
+ },
+ "fuel_tank.fuel_pump": {
+  "a": "fuel_tank",
+  "b": "fuel_pump",
+  "type": "face",
+  "at": [
+   13.6,
+   212.0,
+   -19.6
+  ],
+  "dir": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "size": 0.5,
+  "src": "estimate",
+  "by": "itself"
  }
 }

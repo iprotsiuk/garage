@@ -44,6 +44,8 @@
   "clutch_cover",
   "clutch_diaphragm",
   "clutch_release_bearing",
-  "clutch_fork_arm"
+  "clutch_fork_arm",
+  "fuel_pump",
+  "fuel_pump_relay"
  ]
 }

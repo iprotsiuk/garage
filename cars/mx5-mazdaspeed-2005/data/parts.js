@@ -243,7 +243,7 @@ const parts = {
   crankSensorPlate: { name: 'Crankshaft sensor plate', nodes: ['crank_sensor_plate'], specs: [['Gap to sensor', '0.020–0.059 in (0.5–1.5 mm)']] },
   crankBoss: { name: 'Crankshaft pulley boss', nodes: ['crank_pulley_boss'], specs: [['Center bolt', '116–122 ft-lb (157–166 N·m)']], manual: [1922, 6282] },
   crankLockBolt: { name: 'Crankshaft center bolt', nodes: ['crank_pulley_lock_bolt'], axis: [0, 0, 1], specs: [['Torque', '116–122 ft-lb (157–166 N·m)']], manual: [1922, 6282] },
-  crankSensorBody: { name: 'Crankshaft position sensor', number: 'BP4W-18-221B', nodes: ['crank_sensor', 'crank_sensor_wire'], specs: [['Bolt', '70–95 in-lb (7.9–10.7 N·m)'], ['Gap', '0.020–0.059 in (0.5–1.5 mm)']], manual: [5590, 5594] },
+  crankSensorBody: { name: 'Crankshaft position sensor', number: 'BP4W-18-221B', nodes: ['crank_sensor', 'crank_sensor_wire'], anchor: [.9, -4.35, .1], specs: [['Bolt', '70–95 in-lb (7.9–10.7 N·m)'], ['Gap', '0.020–0.059 in (0.5–1.5 mm)']], manual: [5590, 5594] },
   crankSensorBolt: { name: 'Crankshaft position sensor bolt', nodes: ['crank_sensor_bolt'], specs: [['Torque', '70–95 in-lb (7.9–10.7 N·m)']], manual: [5590, 5594] },
   // water pump
   waterPumpBolts: { name: 'Water pump bolts', nodes: ['water_pump_bolts'], specs: [['Bolts', '4', 'check'], ['Torque', '14–18 ft-lb (19–25 N·m)']], manual: [6204, 2000] },

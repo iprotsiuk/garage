@@ -561,19 +561,27 @@ function guide(id, at) {
   live = { mode: 'guide', job: id, next, back }; view?.enter(area, using(job, area), job.shows, s.side); when(needs(job, area, s), areas[area].name, () => { view.show(follow(s), offCar(steps, at, before, root(id)), areas[area].view, held(steps, at, before), atRest(root(id))); bodyButtons(); });
 }
 
-// ---- what happens when the engine starts, for cars that have data/start.js. Play goes on by itself, Pause stays on the step
-let motor = null, plays = false;
-$('starting').onclick = async () => { motor ||= (await import('./start.js')).starter(car.start, view); if (browsing()) { plays = true; openStart(0); } };
+// ---- what happens when the engine starts, for cars that have data/start.js.
+let motor = null, STROKES;
+$('starting').onclick = async () => { if (!motor) { STROKES = (await import('./strokes.js')).STROKES; motor = (await import('./start.js')).starter(car.start, view); } if (browsing()) openStart(0); };
 function openStart(at) {
   leave(); const { name, kinds, steps } = car.start, s = steps[at], end = at === steps.length - 1; if (!browsing() && live.mode !== 'start') view?.showAll();
   screen = () => openStart(at); frame({ mode: 'guide', title: name, up: ['Whole car', home], count: `Step ${at + 1} of ${steps.length}`, far: (at + 1) / steps.length, tag: s.part ? parts[s.part].name : '' }); awake(true);
-  const to = k => openStart(k), on = () => { if (end) { plays = false; label(); } else to(at + 1); }, next = () => end ? home() : to(at + 1), back = () => at ? to(at - 1) : home();
-  const play = el('button', { id: 'play', on: () => { if (!plays && end) { plays = true; return to(0); } plays = !plays; label(); motor.then(plays ? on : null); } }), label = () => { play.textContent = plays ? 'Pause' : end ? 'Replay' : 'Play'; }; label();
+  const to = k => openStart(k), next = () => end ? home() : to(at + 1), back = () => at ? to(at - 1) : home();
   const prev = el('button', { on: back, title: 'Left arrow key' }, arrow()); prev.setAttribute('aria-label', 'Previous step');
   const list = fold('steps', 'All steps', '', el('ol', { id: 'outline' }, ...steps.map((x, k) => { const b = el('button', { className: k < at ? 'past' : '', on: () => to(k) }, el('b', { textContent: k + 1 }), el('span', { textContent: x.do })); if (k === at) b.setAttribute('aria-current', 'step'); return el('li', {}, b); }))); list.addEventListener('toggle', centre);
-  $('sheet').replaceChildren(el('div', { id: 'now' }, el('p', { id: 'do', textContent: s.do }), el('p', { className: 'why', textContent: s.text }), s.specs && specTable(s.specs), el('ul', { id: 'kinds' }, ...[...new Set((s.flows || []).map(f => f.kind))].map(k => { const dot = el('i', {}); dot.style.background = kinds[k][1]; return el('li', {}, dot, kinds[k][0]); })), s.crank && el('small', { textContent: 'Slowed down' })), list, el('nav', {}, prev, play, nextButton(end ? 'Finish' : 'Next', next)));
+  $('sheet').replaceChildren(el('div', { id: 'now' }, el('p', { id: 'do', textContent: s.do }), el('p', { className: 'why', textContent: s.text }), s.specs && specTable(s.specs), el('ul', { id: 'kinds' }, ...[...new Set([...(s.flows || []).map(f => f.kind), ...s.strokes ? ['air', 'fuel'] : []])].map(k => { const dot = el('i', {}); dot.style.background = kinds[k][1]; return el('li', {}, dot, kinds[k][0]); })), s.strokes && cylinders(s.strokes.length === 1), s.crank && el('small', { textContent: 'Slowed down' })), list, el('nav', {}, prev, nextButton(end ? 'Finish' : 'Next', next)));
   live = { mode: 'start', next, back }; centre(); view.enter('car');
-  when([...new Set(motor.needs(at).map(partAt).filter(Boolean).map(fileOf))], 'car', () => { motor.show(at, plays ? on : null); bodyButtons(); });
+  when([...new Set(motor.needs(at).map(partAt).filter(Boolean).map(fileOf))], 'car', () => { motor.show(at); if (s.strokes) $('strokes').follow(); bodyButtons(); });
+}
+// what each cylinder does right now, and a slider to turn the crankshaft by hand. `one`: only one cylinder, with all four strokes in the list
+function cylinders(one) {
+  const rows = el('ul', { className: one ? 'one' : '' }), says = one && el('p', {}), slide = el('input', { type: 'range', min: 0, max: 720, step: 2 }), run = el('button', { textContent: 'Stop' }), hold = on => { run.textContent = on ? 'Turn' : 'Stop'; };
+  slide.oninput = () => { motor.turn(+slide.value); hold(true); }; run.onclick = () => { const on = run.textContent === 'Stop'; motor.turn(on ? +slide.value : undefined); hold(on); };
+  const box = el('div', { id: 'strokes' }, rows, says, el('label', {}, 'Crankshaft, two turns', slide), run); let was = '';
+  box.follow = () => motor.watch((list, at) => { if (document.activeElement !== slide || run.textContent === 'Stop') slide.value = at; const is = list.map(c => c.stroke).join(); if (is === was) return; was = is; if (one) says.textContent = STROKES.find(s => s.name === is).text;
+    rows.replaceChildren(...(one ? STROKES : list).map(c => { const dot = el('i', {}); dot.style.background = c.color; return el('li', { className: one && c.name === is ? 'now' : '' }, dot, el('b', { textContent: c.name }), c.stroke || ''); })); });
+  return box;
 }
 
 // ---- driving, for cars that have data/drive.js. The start screen, the wiring and every job end it
