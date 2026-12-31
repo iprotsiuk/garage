@@ -578,17 +578,19 @@ function openStart(at) {
 function cylinders(one) {
   const rows = el('ul', { className: one ? 'one' : '' }), says = one && el('p', {}), slide = el('input', { type: 'range', min: 0, max: 720, step: 2 }), run = el('button', { textContent: 'Stop' }), hold = on => { run.textContent = on ? 'Turn' : 'Stop'; };
   slide.oninput = () => { motor.turn(+slide.value); hold(true); }; run.onclick = () => { const on = run.textContent === 'Stop'; motor.turn(on ? +slide.value : undefined); hold(on); };
-  const box = el('div', { id: 'strokes' }, el('label', {}, 'Crankshaft, two turns', slide), run, rows, says); let was = '';
+  const box = el('div', { id: 'strokes', className: 'cycle' }, el('label', {}, 'Crankshaft, two turns', slide), run, rows, says); let was = '';
   box.follow = () => motor.watch((list, at) => { if (document.activeElement !== slide || run.textContent === 'Stop') slide.value = at; const is = list.map(c => c.stroke).join(); if (is === was) return; was = is; if (one) says.textContent = STROKES.find(s => s.name === is).text;
     rows.replaceChildren(...(one ? STROKES : list).map(c => { const dot = el('i', {}); dot.style.background = c.color; return el('li', { className: one && c.name === is ? 'now' : '' }, dot, el('b', { textContent: c.name }), c.stroke || ''); })); });
   return box;
 }
 
-// a button for each gear, and what the transmission does right now
+// a button for each gear, and a slider with the stages of the gear change: it plays by itself, the slider stops it anywhere
 function gears() {
   const all = car.start.gearbox.gears, says = el('p', {}), ratio = el('p', { className: 'ratio' }), row = el('div', { role: 'group' }, ...['N', ...car.start.gearbox.order].map(g => el('button', { textContent: g, on: () => motor.shift(g === 'N' ? null : g) })));
-  row.setAttribute('aria-label', 'Gear'); const box = el('div', { id: 'gears' }, row, ratio, says); let was = '';
-  box.follow = () => motor.watch((now, want) => { const is = now.text + want + now.gear; if (is === was) return; was = is; says.textContent = now.text; ratio.textContent = now.gear && now.gear === want ? all[now.gear].turns || '' : ''; for (const b of row.children) b.setAttribute('aria-pressed', b.textContent === (want || 'N')); });
+  const slide = el('input', { type: 'range', min: 0, max: 1, step: .002 }), run = el('button', { on: () => motor.hold(run.textContent === 'Stop' ? +slide.value : undefined) }), list = el('ul', { className: 'one' }), change = el('div', { className: 'cycle', hidden: true }, el('label', {}, 'Gear change', slide), run, list);
+  slide.oninput = () => motor.hold(+slide.value); row.setAttribute('aria-label', 'Gear'); const box = el('div', { id: 'gears' }, row, change, says, ratio); let was = '';
+  box.follow = () => motor.watch((now, want, held) => { if (!held) slide.value = now.at; const is = [now.text, want, now.gear, held, now.stage, now.stages].join(); if (is === was) return; was = is; says.textContent = now.text; ratio.textContent = now.gear && now.gear === want ? all[now.gear].turns || '' : ''; for (const b of row.children) b.setAttribute('aria-pressed', b.textContent === (want || 'N'));
+    change.hidden = !now.stages.length; run.textContent = held || now.stage < 0 ? 'Play' : 'Stop'; list.replaceChildren(...now.stages.map((name, i) => el('li', { className: i === now.stage ? 'now' : '' }, el('b', { textContent: name })))); });
   return box;
 }
 

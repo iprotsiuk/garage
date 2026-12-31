@@ -73,13 +73,19 @@
   "gear_ring_3",
   "gear_ring_6",
   "gear_sleeve_5r",
-  "gear_fork_5r",
   "gear_sleeve_12",
-  "gear_fork_12",
   "gear_sleeve_34",
-  "gear_fork_34",
   "gear_sleeve_6",
+  "gear_fork_12",
+  "gear_fork_34",
+  "gear_fork_5r",
+  "gear_counter_lever",
+  "gear_shift_rod_lower",
+  "gear_shift_arm",
   "gear_fork_6",
+  "gear_shift_rod_upper",
+  "gear_interlock",
+  "gear_control_rod",
   "gear_bearings"
  ]
 }

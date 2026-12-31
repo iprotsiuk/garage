@@ -18,6 +18,12 @@ fragmentShader: `varying vec4 color; varying float soft; void main() { float r =
 const GLASS = { vertexShader: 'varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); n = normalMatrix * normal; v = p.xyz; gl_Position = projectionMatrix * p; }',
   fragmentShader: 'varying vec3 n, v; void main() { float rim = 1. - abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(vec3(.2, .3, .4), .14 + .7 * rim * rim); }' };
 
+// the number of a cylinder, once as it is and once for while it burns
+function badge(n, back, ink) {
+  const c = Object.assign(document.createElement('canvas'), { width: 96, height: 96 }), g = c.getContext('2d'); g.fillStyle = back; g.beginPath(); g.arc(48, 48, 46, 0, 7); g.fill(); g.fillStyle = ink; g.font = '700 64px Barlow, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 48, 52);
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; return map;
+}
+
 // `names`: which cylinders. `colors`: of air and fuel. `cold`: only the air and the fuel, no flame and no burnt gas
 export function strokes({ engine: E, burn: B }, names, colors, cold) {
   const all = new THREE.Group(), AIR = rgb(colors.air), FUEL = rgb(colors.fuel), low = E.rod - E.stroke / 2 + B.crown - .3, size = { value: 1 }, junk = []; all.position.set(...E.at); all.rotation.x = -E.tilt * RAD;
@@ -33,12 +39,13 @@ export function strokes({ engine: E, burn: B }, names, colors, cold) {
   const list = E.cylinders.filter(c => names.includes(c.name)).map(c => {
     const bank = new THREE.Group(), g = keep(new THREE.BufferGeometry()), n = DROPS + 3, put = (name, k) => { const a = new THREE.BufferAttribute(new Float32Array(n * k), k); g.setAttribute(name, a); return a; }, dots = new THREE.Points(g, paint), at = put('position', 3), tint = put('tint', 4), kind = put('kind', 2);
     bank.rotation.z = (c.bank - 90) * RAD; bank.position.z = c.z; dots.frustumCulled = false; dots.renderOrder = 6; for (const p of ports) { const m = new THREE.Mesh(p, glass); m.renderOrder = 5; bank.add(m); } const wall = new THREE.Mesh(tube, glass); wall.renderOrder = 5; bank.add(wall, dots); for (const y of [low, B.roof]) { const m = new THREE.Mesh(ring, edge); m.position.set(B.x, y, 0); bank.add(m); } all.add(bank);
+    const looks = names.length > 1 && [['#ffffff', '#16181a'], [STROKES[2].color, '#ffffff']].map(l => keep(badge(c.name, ...l))), mark = looks && new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: looks[0], depthTest: false, toneMapped: false }))); if (mark) { mark.position.set(B.x, low - .2, 0); mark.scale.setScalar(.36); mark.renderOrder = 8; bank.add(mark); }
     let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     const drops = Array.from({ length: DROPS }, (_, i) => { const r = Math.sqrt(rnd()) * B.radius * .9, a = rnd() * 2 * Math.PI, side = i % 2 ? 1 : -1; const d = { x: B.x + r * Math.cos(a), z: r * Math.sin(a), h: .03 + .94 * rnd(), when: rnd(), fuel: i % 4 === 0, side, wait: rnd() * 6 }, q = rnd() * 2 * Math.PI, far = Math.sqrt(rnd()); d.off = [far * Math.cos(q), far * Math.sin(q)];
       d.in = inn.way.map((_, i) => beside(inn, i, d)); d.out = out.way.map((_, i) => beside(out, i, d)); if (d.fuel) { const k = inn.way.findIndex(p => p[0] > meet[0]), z = d.in[k][2]; d.stay = [meet[0] + d.off[0] * .05, meet[1] + d.off[0] * .08, z]; d.in = [d.stay, ...d.in.slice(k + 1)]; } return d; });
     const set = (i, p, color, a, s, soft) => { at.setXYZ(i, ...p); tint.setXYZW(i, ...color, a); kind.setXY(i, s, soft); };
     return { c, run(q, lone) {
-      const a = q * RAD, top = E.stroke / 2 * Math.cos(a) + Math.sqrt(E.rod ** 2 - (E.stroke / 2 * Math.sin(a)) ** 2) + B.crown, H = Math.max(.02, B.roof - top - .03), plug = [B.x, B.plug, 0], stroke = strokeAt(q).name;
+      const a = q * RAD, top = E.stroke / 2 * Math.cos(a) + Math.sqrt(E.rod ** 2 - (E.stroke / 2 * Math.sin(a)) ** 2) + B.crown, H = Math.max(.02, B.roof - top - .03), plug = [B.x, B.plug, 0], stroke = strokeAt(q).name; if (mark) mark.material.map = looks[+(stroke === 'Power' && !cold)];
       drops.forEach((d, i) => {
         const home = [d.x + .012 * Math.sin(a * 3 + d.wait), top + .02 + d.h * H, d.z];
         const wait = d.stay, feed = [...d.in, home], leave = [...d.out, home];

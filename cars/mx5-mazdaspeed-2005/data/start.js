@@ -2,7 +2,7 @@
 // kinds: what runs along the wires and pipes: [name, color, 'wide' if the pipes are].
 // moves, belts, engine: what turns, written as in the data/drive.js of a car that drives. `reach`: how far a part goes that `set` of a step moves, in degrees.
 // steps: `do` and `text` are read. `part` is the one that is marked, `parts` stay solid, and so does everything on a flow. `around`: what is seen through, without it the whole car.
-// look: from where it is seen, [driver's side, up, forward]. fit: what the picture has to hold, else all solid parts. crank: turns of the crankshaft in a second, slowed down. flows: 3D object names in the order it takes them, `beat` = pulses in one turn of the crankshaft. strokes: the cylinders to look into. cold: without the flame. sway: this goes back and forth. gears: 1 has a button for each gear. key: turns the key, see cluster/start.js.
+// look: from where it is seen, [driver's side, up, forward]. fit: what the picture has to hold, 3D objects or a point, else all solid parts. crank: turns of the crankshaft in a second, slowed down. flows: 3D object names in the order it takes them, `beat` = pulses in one turn of the crankshaft. strokes: the cylinders to look into. cold: without the flame. sway: this goes back and forth. gears: 1 has a button for each gear. key: turns the key, see cluster/start.js.
 import circuits from './power/circuits.js';
 import * as dash from './cluster/start.js';
 import inner from './engine/inside.js';
@@ -19,12 +19,16 @@ const block = ['engine_block', 'cylinder_head', 'valve_cover', 'oil_pan'], engin
 // inside the engine. The crankshaft stands at 0 with cylinder 1 at the top as it fires. Then follow cylinders 3, 4 and 2, half a turn apart
 const all = (...names) => [1, 2, 3, 4].flatMap(n => names.map(name => `${name}_${n}`)), FIRES = { 1: 0, 3: 180, 4: 360, 2: 540 };
 const crank = ['crankshaft', 'main_bearings', ...all('connecting_rods', 'pistons')], valves = ['intake_camshaft', 'exhaust_camshaft', ...all('intake_valves', 'intake_valve_springs', 'exhaust_valves', 'exhaust_valve_springs')], inside = [...crank, ...valves, 'spark_plugs'];
-const cutaway = ['head_section', 'block_section'], one = ['intake_valves_1', 'intake_valve_springs_1', 'exhaust_valves_1', 'exhaust_valve_springs_1'];
+const cutaway = ['head_section', 'block_section'], one = ['intake_valves_1', 'intake_valve_springs_1', 'exhaust_valves_1', 'exhaust_valve_springs_1'], lone = ['crankshaft', 'pistons_1', 'connecting_rods_1', 'intake_camshaft', 'exhaust_camshaft', ...one, ...cutaway, 'spark_plugs'];
 const clutch = ['clutch_disc', 'clutch_pressure_plate', 'clutch_cover', 'clutch_diaphragm', 'clutch_release_bearing', 'clutch_fork_arm', 'clutch_release_fork'], drive = ['starter_pinion', 'starter_armature', 'starter_plunger', 'starter_fork', 'starter_winding', 'starter_contacts', 'starter_brushes'];
 // transmission: `in` turns with the clutch disc, `out` with the propeller shaft. Teeth: 22 to 32 between the two shafts, then the pair of each gear
 const shaft = ['clutch_disc', 'gear_input'], counter = ['gear_counter_drive', 'gear_countershaft'], main = ['gear_mainshaft'], K = 22 / 32, hubs = ['5r', '12', '34', '6'], ringed = ['1', '2', '3', '4', '5', '6', 'r'], onMain = { at: inner.at, axis: [0, 0, 1] }, onCounter = { at: inner.counter, axis: [0, 0, 1] };
-const gearing = [...shaft, ...counter, ...main, 'gear_counter_r', 'gear_counter_1', 'gear_counter_2', 'gear_main_3', 'gear_main_4', 'gear_main_6', 'gear_1', 'gear_2', 'gear_3', 'gear_4', 'gear_6', 'gear_r', 'gear_idler', 'gear_bearings', ...hubs.flatMap(h => ['gear_sleeve_' + h, 'gear_fork_' + h]), ...ringed.map(r => 'gear_ring_' + r)];
-const gear = (n, name, ratio, hub, to, on, text, turns) => ({ name, ratio, sleeve: 's' + hub, to, ring: 'gear_ring_' + n, lit: [...shaft, ...on, 'gear_sleeve_' + hub, ...main, 'propeller_shaft'], text, turns: turns && `The engine turns ${turns} times for one turn of the propeller shaft.` });
+const linkage = ['gear_control_rod', 'gear_shift_rod_upper', 'gear_interlock', 'gear_shift_rod_lower', 'gear_shift_arm', 'gear_counter_lever'], lever = ['dash_shift_lever', 'dash_shift_knob'];
+const gearing = [...linkage, ...shaft, ...counter, ...main, 'gear_counter_r', 'gear_counter_1', 'gear_counter_2', 'gear_main_3', 'gear_main_4', 'gear_main_6', 'gear_1', 'gear_2', 'gear_3', 'gear_4', 'gear_6', 'gear_r', 'gear_idler', 'gear_bearings', ...hubs.flatMap(h => ['gear_sleeve_' + h, 'gear_fork_' + h]), ...ringed.map(r => 'gear_ring_' + r)];
+// how the lever finds the fork: how far it goes sideways, where the finger and the arm for 5th and 6th go, and what is between
+const row = (gate, fork, ...via) => (to, arm) => ({ gate, fork, along: { fore: to, ...(arm ? { arm } : {}) }, hand: ['dash_shift_lever', 'gear_control_rod', 'gear_shift_rod_upper', ...via] });
+const rows = { 12: row(-1, 'the notch of the 1st and 2nd gear fork', 'gear_fork_12'), 34: row(0, 'the notch of the 3rd and 4th gear fork', 'gear_fork_34'), 5: row(1, 'the arm for 5th and 6th gear', 'gear_shift_arm', 'gear_shift_rod_lower', 'gear_counter_lever', 'gear_fork_5r'), 6: row(1, 'the arm for 5th and 6th gear', 'gear_shift_arm', 'gear_fork_6'), r: row(2, 'the arm for reverse', 'gear_shift_rod_lower', 'gear_counter_lever', 'gear_fork_5r') };
+const gear = (n, name, ratio, hub, to, on, text, turns) => ({ ...(n === '5' ? rows[5](-1, -1) : n === '6' ? rows[6](1, 1) : n === 'r' ? rows.r(1) : rows[hub](to)), name, ratio, sleeve: 's' + hub, to, ring: 'gear_ring_' + n, lit: [...shaft, ...on, 'gear_sleeve_' + hub, ...main, 'propeller_shaft'], text, turns: turns && `The engine turns ${turns} times for one turn of the propeller shaft.` });
 const opens = kind => { const { slide, foot, long, high, peak } = inner.valves[kind]; return Object.keys(FIRES).map(n => ({ peak: (FIRES[n] + peak) % 720, high, parts: [{ nodes: [`${kind}_valves_${n}`], slide }, { nodes: [`${kind}_valve_springs_${n}`], at: foot, along: slide.map(v => -v), long, squeeze: 1 }] })); };
 const sensorWires = ['engine_harness_front', 'engine_harness', 'pwr_pcm_plug', 'pwr_pcm'];
 
@@ -54,12 +58,18 @@ export default {
     { nodes: ['gear_mainshaft', 'gear_main_3', 'gear_main_4', 'gear_main_6', 'gear_ring_1', 'gear_ring_2', 'gear_ring_5', 'gear_ring_r'], by: 'out', ...onMain }, { nodes: ['propeller_shaft'], by: 'out', at: [.0685, -4.687, -12.63], axis: [.008, .0109, 1] },
     { nodes: ['gear_3'], by: 'out', ...onCounter, times: -26 / 23 }, { nodes: ['gear_4'], by: 'out', ...onCounter, times: -25 / 29 }, { nodes: ['gear_6'], by: 'out', ...onCounter, times: -18 / 31 },
     ...hubs.flatMap(h => [{ nodes: ['gear_sleeve_' + h], ...(h === '5r' || h === '12' ? { by: 'out', ...onMain } : { by: 'in', ...onCounter, times: -K }), goes: { with: 's' + h, far: [0, 0, .1] } }, { nodes: ['gear_fork_' + h], goes: { with: 's' + h, far: [0, 0, .1] } }]),
+    // from the shift lever to the forks: sideways it turns the upper rod, forward and back it slides it. The arm for 5th and 6th takes the lower rod along only for 5th, and the counter lever turns that way around
+    { nodes: lever, by: 'gate', at: inner.shift.lever, axis: [0, 0, 1], times: inner.shift.swing[2] / inner.shift.swing[0], and: { by: 'fore', axis: [1, 0, 0] } },
+    { nodes: ['gear_control_rod'], by: 'gate', at: inner.shift.control, axis: [0, 0, 1], times: inner.shift.swing[1] / inner.shift.swing[0], goes: { with: 'fore', far: [0, 0, .1] } },
+    { nodes: ['gear_shift_rod_upper'], by: 'gate', at: inner.shift.upper, axis: [0, 0, 1], goes: { with: 'fore', far: [0, 0, .1] } }, { nodes: ['gear_interlock'], by: 'gate', at: inner.shift.upper, axis: [0, 0, 1] },
+    { nodes: ['gear_shift_arm'], goes: { with: 'arm', far: [0, 0, .1] } }, { nodes: ['gear_shift_rod_lower'], goes: { with: 's5r', far: [0, 0, -.1] } }, { nodes: ['gear_counter_lever'], by: 's5r', at: inner.shift.counter, axis: [1, 0, 0] },
     // starter: the plunger goes in, the fork pushes the pinion into the ring gear of the flywheel, and 126 teeth turn 9
     { nodes: ['starter_plunger'], goes: { with: 'starter', far: [0, 0, .11] } }, { nodes: ['starter_fork'], by: 'starter', at: inner.fork, axis: [1, 0, 0] },
     { nodes: ['starter_pinion'], by: 'starter.on', at: inner.starter, axis: [0, 0, 1], times: -14, goes: { with: 'starter', far: [0, 0, -.18] } }, { nodes: ['starter_armature'], by: 'starter.on', at: inner.starter, axis: [0, 0, 1], times: -14 },
   ],
   // written for js/gears.js. The ratios come from the teeth of the 3D gears, `turns` has the published ones
   gearbox: {
+    clutch: ['pedal_clutch', 'pedal_pad', 'clutch_disc'],
     order: ['1', '2', '3', '4', '5', '6', 'R'],
     gears: {
       1: gear('1', '1st gear', 1 / K * 31 / 12, '12', -1, [...counter, 'gear_counter_1', 'gear_1'], '1st gear: the smallest gear on the countershaft drives the largest one on the mainshaft. The propeller shaft turns slowly, but with the most force.', '3.76'),
@@ -71,10 +81,10 @@ export default {
       R: gear('r', 'reverse gear', -1 / K * 32 / 13, '5r', -1, [...counter, 'gear_counter_r', 'gear_idler', 'gear_r'], 'Reverse: a third gear sits between the two others. It turns the mainshaft the other way around.'),
     },
   },
-  reach: { pedal: -23.5, starter: 26.4, ...dash.reach }, pace: dash.pace, lamps: dash.lamps,
-  // pulleys: x and y from the crankshaft, radius and 1 for counterclockwise or -1, in order around the belt. `turn`: how far the belt goes for a turn of the crankshaft by one radian
+  reach: { pedal: -23.5, starter: 26.4, gate: inner.shift.swing[0], fore: -24.6, s5r: 18.7, ...dash.reach }, pace: dash.pace, lamps: dash.lamps,
+  // pulleys: x and y from the crankshaft, radius and 1 for counterclockwise or -1, in order around the belt. `turn`: how far the belt goes for a turn of the crankshaft by one radian. `teeth`: of a toothed belt, on the sprocket of the crankshaft
   belts: [
-    { node: 'timing_belt', turn: .24, z: -.124, wide: .2, long: .14, pulleys: [[0, 0, .22, 1], [.795, 1.7, .29, -1], [.67, 3.09, .43, 1], [-.605, 3.085, .43, 1], [-.795, 1.7, .29, -1]] },
+    { node: 'timing_belt', turn: .24, teeth: 22, z: -.124, wide: .2, long: .14, pulleys: [[0, 0, .22, 1], [.795, 1.7, .29, -1], [.67, 3.09, .43, 1], [-.605, 3.085, .43, 1], [-.795, 1.7, .29, -1]] },
     { node: 'alternator_belt', turn: CRANK, z: .45, wide: .12, long: .14, pulleys: [[0, 0, .66, 1], [0, 1.51, .69, 1], [-1.77, .95, .23, 1]] },
     { node: 'power_steering_belt', turn: CRANK, z: .7, wide: .12, long: .14, pulleys: [[0, 0, .64, 1], [1.63, -.15, .54, 1], [1.63, 1.43, .53, 1]] },
   ],
@@ -103,13 +113,13 @@ export default {
     { do: 'The engine takes in air', text: 'The pistons pull in air through the air filter, the turbocharger and the intercooler. The throttle is closed, so the air takes the idle air passage around it.',
       parts: [...all('intake_valves', 'intake_valve_springs', 'pistons', 'connecting_rods'), 'intake_camshaft', 'crankshaft'], around: engine, look: [.25, .7, 1], set: { pedal: 1, starter: 1 }, crank: .3,
       flows: [flow('air', 'air_box', 'maf_sensor', 'air_hose_1', 'air_pipe_1', 'air_hose_4', 'turbocharger', 'air_pipe_2', 'air_hose_3', 'air_pipe_1', 'air_hose_2', 'air_pipe_3', 'air_hose_5', 'air_pipe_4', 'air_hose_6', 'charge_air_cooler', 'air_hose_7', 'air_pipe_5', 'air_hose_8', 'throttle_elbow', 'throttle_body', 'intake_manifold')] },
-    { do: 'The injectors add fuel', text: 'The fuel does not go straight into the cylinder. Each injector sprays it into the intake port, the passage that brings the air, right in front of the two intake valves. When the valves open, the piston on its way down pulls in the air and the fuel together.',
-      part: 'fuelRail', parts: ['fuel_distributor', 'fuel_distributor_fittings', ...cutaway, ...all('intake_valves', 'pistons', 'connecting_rods'), 'crankshaft'], around: ['intake_manifold'], look: [-.45, .3, 1], fit: ['fuel_distributor_fittings', 'head_section', 'pistons_1'], set: { pedal: 1, starter: 1 }, crank: .3, strokes: [1, 2, 3, 4], cold: 1,
+    { do: 'The injectors add fuel', text: 'This is cylinder 1, cut open. The fuel does not go straight into the cylinder. Each injector sprays it into the intake port, the passage that brings the air, right in front of the two intake valves. When the valves open, the piston on its way down pulls in the air and the fuel together.',
+      parts: ['fuel_distributor', 'fuel_distributor_fittings', ...lone], around: ['intake_manifold'], look: [-.4, .22, 1], fit: ['fuel_distributor_fittings', 'head_section', 'pistons_1'], set: { pedal: 1, starter: 1 }, crank: .3, strokes: [1], cold: 1,
       flows: [flow('fuel', 'fuel_feed_hose_front', 'fuel_distributor')] },
-    { do: 'Inside one cylinder', text: 'This is cylinder 1 from the front, cut open. The red faces are where the metal is cut. Every cylinder repeats these four strokes, in two turns of the crankshaft.',
-      parts: ['crankshaft', 'pistons_1', 'connecting_rods_1', 'intake_camshaft', 'exhaust_camshaft', ...one, ...cutaway, 'spark_plugs', 'fuel_distributor', 'fuel_distributor_fittings'], around: ['intake_manifold'], look: [-.35, .1, 1], fit: ['pistons_1', 'connecting_rods_1', ...one, ...cutaway], set: { pedal: 1, starter: 1 }, crank: .12, strokes: [1] },
+    { do: 'Inside one cylinder', text: 'This is cylinder 1 from the front. The intake valves are on the left, the exhaust valves on the right. The red faces are where the metal is cut. Every cylinder repeats these four strokes, in two turns of the crankshaft.',
+      parts: ['fuel_distributor', 'fuel_distributor_fittings', ...lone], around: ['intake_manifold'], look: [-.35, .1, 1], fit: ['pistons_1', 'connecting_rods_1', ...one, ...cutaway], set: { pedal: 1, starter: 1 }, crank: .12, strokes: [1] },
     { do: 'The spark plugs fire', text: 'The cylinders fire in the order 1, 3, 4, 2, so one of them is always pushing. Each ignition coil fires two plugs at the same time: 1 and 4, or 2 and 3. Only one of the two cylinders holds a mixture to burn. The other is letting out its burnt gas, and the spark there does nothing. Now the engine turns by itself.',
-      part: 'coils', parts: [...inside, 'ignition_coils'], around: ['intake_manifold'], look: [-1, .28, .4], fit: [...inside], set: { pedal: 1, starter: 1 }, crank: .16, strokes: [1, 2, 3, 4], flows: [flow('signal', 'pwr_pcm_plug', 'engine_harness', 'ignition_harness_branch')] },
+      part: 'coils', parts: [...inside, 'ignition_coils'], around: ['intake_manifold'], look: [-1, .28, .4], fit: [...inside], set: { pedal: 1, starter: 1 }, crank: .45, strokes: [1, 2, 3, 4], flows: [flow('signal', 'pwr_pcm_plug', 'engine_harness', 'ignition_harness_branch')] },
     { do: 'Release the key', text: 'The key springs back to ON. The engine runs by itself now, and the tachometer climbs to idle speed. The oil pressure needle rises to about the middle. The charge and check engine lights go out.', specs: [['Idle speed', '750–850 rpm']],
       ...dash.seat, key: 'RUNS', set: { pedal: 1 }, crank: .8 },
     { do: 'The starter lets go', text: 'The signal to the starter has stopped. A spring pushes the plunger back, the drive pinion comes out of the flywheel, and the starter stops. The engine keeps running.',
@@ -120,7 +130,7 @@ export default {
       parts: [...pedal, ...rod, ...timing, ...front, ...inside, 'flywheel', ...clutch.filter(n => n !== 'clutch_cover'), 'clutch_release_rod', ...gearing, 'propeller_shaft', 'differential', 'rear_drive_shaft', 'rear_drive_shaft_r'], look: [-.8, .5, .35], fit: ['crank_pulley', 'intake_camshaft', ...clutch, 'gear_bearings'], crank: .8 },
     { do: 'How the clutch lets go', text: 'The release bearing pushes on the spring fingers. Their outer ends pull back, and the pressure plate comes off the disc. Now the flywheel turns alone, and the disc with its shaft slows down. When the pedal comes up, the plate squeezes the disc against the flywheel, and both turn together.',
       part: 'clutchDisc', parts: ['flywheel', ...clutch.filter(n => n !== 'clutch_cover'), 'gear_input', 'clutch_release_cylinder', 'clutch_release_rod'], around: ['clutch_cover', 'gearbox'], look: [-1, .35, -.75], fit: ['flywheel', 'clutch_release_bearing'], crank: .35, sway: 'pedal', flows: [flow('fluid', 'clutch_hose', 'clutch_release_cylinder')] },
-    { do: 'Shift through the gears', text: 'Pick a gear. The parts that carry the power light up.',
-      parts: ['flywheel', ...clutch.filter(n => n !== 'clutch_cover'), ...gearing, 'propeller_shaft'], around: ['clutch_cover', 'gearbox'], look: [-1, .35, .12], fit: ['clutch_disc', 'gear_sleeve_6', 'gear_bearings'], crank: .4, gears: 1 },
+    { do: 'Shift through the gears', text: 'Pick a gear. Sideways, the shift lever picks one of four forks. Forward or back, it slides that fork and its sleeve in one push.',
+      parts: [...pedal, ...rod, ...lever, 'dash_shift_lever_plate', 'flywheel', ...clutch.filter(n => n !== 'clutch_cover'), 'clutch_release_rod', ...gearing, 'propeller_shaft'], around: ['clutch_cover', 'gearbox', 'pedal_bracket'], look: [-1, .45, .15], fit: ['pedal_clutch', 'dash_shift_knob', [0, -2.3, -13.4], 'flywheel', 'gearbox'], crank: .4, gears: 1 },
   ]),
 };
