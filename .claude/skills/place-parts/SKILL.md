@@ -27,13 +27,13 @@ Joint types, rules and commands: `docs/joints.md`. Where facts and shapes come f
 
 | | First car | Every other car |
 |---|---|---|
-| The points | `anchors.json`: `on` names the joint that `at` is measured from | At the top of the build script, each one as its parent's point plus an offset: `RAIL = PORT + V(-3, 0, 3)` |
+| The points | `anchors.json`: `on` names the joint that `at` is measured from | At the top of the build script, each one as its parent's point plus an offset: `RAIL = PORT + m.at(-.3, .3, 0)`, 3 cm to the right and 3 cm up. 1 is 10 cm, in the order left, up, forward |
 | What hangs on what | The same entry: `a` carries `b`, `by` holds it | `data/joins.js`: `on`, `holds`, `ends`, `through`, `around` |
 | The check | `./check_all.sh`, or a part of it: `docs/joints.md` | `node scripts/joins.mjs cars/KEY` |
 
 ## Example: a fuel injector
 
-It is held at both ends: its nozzle sits in a hole in the head, its other end in a cup of the fuel rail. In `car-src/mx5-mazdaspeed-2005/spec/anchors.json`, shortened:
+It is held at both ends: its nozzle sits in a hole in the head, its other end in a cup of the fuel rail. In `car-src/mx5-mazdaspeed-2005/spec/anchors.json`, shortened. This car's sources are in cm, with x to the left, y to the rear and z up:
 
     "head.intake.1":   { "a": "cylinder_head", "b": "intake_manifold", "on": "head.intake", "at": [0, -13.5, 0], ... }
     "head.injector.1": { "a": "cylinder_head", "b": "fuel_distributor_fittings", "type": "bore", "on": "head.intake.1", "at": [-0.1, 0, 3], "dir": [-0.682, 0, 0.731], "src": "manual 5729", ... }
@@ -45,7 +45,9 @@ It is held at both ends: its nozzle sits in a hole in the head, its other end in
 
 ## The move test
 
-The checks see whether parts meet today. They can't see a position that was typed in twice, once in the joint and once in the mesh: that fits until something moves. So move the parent by 2 cm in the source, build again, and run the check. Everything on it has to come along, with no new line. Something stayed behind? It has a number of its own, so take that out. Then move the parent back.
+The checks see whether parts meet today. They can't see a position that was typed in twice, once in the joint and once in the mesh: that fits until something moves. So move the parent by 2 cm in the source (0.2 in the scripts of other cars), build again, and run the check. In other cars, put the new file in with `scripts/put-model.mjs` first (`car-src/README.md`, step 5), or the check looks at the old one.
+
+Everything on the parent has to come along, so no new line may name the parent together with something that hangs on it. New lines between the parent and what carries it, or its neighbors, are right: you pulled it away from them. Something stayed behind? It has a number of its own, so take that out. Then move the parent back and build once more.
 
 ## Don't
 
