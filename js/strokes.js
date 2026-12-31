@@ -1,0 +1,53 @@
+// The four strokes: each cylinder as a glass tube with air and fuel in it, the spark, the burning mixture and the burnt gas. The sizes are in `engine` and `burn` of the car's data/start.js.
+// Degrees count from the moment a cylinder fires, with its piston at the top. It fires again after two turns, at 720
+import { THREE } from './scene.js';
+
+const RAD = Math.PI / 180, clamp = v => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), wrap = q => (q % 720 + 720) % 720;
+export const STROKES = [
+  { name: 'Intake', color: '#3f93dc', text: 'The intake valves are open. The piston goes down and pulls in air and fuel.' },
+  { name: 'Compression', color: '#8a5bd0', text: 'All valves are closed. The piston goes up and squeezes the mixture.' },
+  { name: 'Power', color: '#e2572b', text: 'The spark lights the mixture. The burning gas pushes the piston down and turns the crankshaft.' },
+  { name: 'Exhaust', color: '#7d8387', text: 'The exhaust valves are open. The piston goes up and pushes the burnt gas out.' },
+];
+const strokeAt = q => STROKES[(Math.floor(q / 180) + 2) % 4], rgb = c => new THREE.Color(c).convertLinearToSRGB().toArray(), BURNT = rgb('#6d6a68'), HEAT = ['#6d5a52', '#c8321a', '#ff7a14', '#ffd04a', '#fff6cf'].map(rgb), DROPS = 260;
+const glow = h => { const t = clamp(h) * (HEAT.length - 1), i = Math.min(HEAT.length - 2, Math.floor(t)); return mix(HEAT[i], HEAT[i + 1], t - i); };
+const DOTS = { vertexShader: `attribute vec4 tint; attribute vec2 kind; uniform float size; varying vec4 color; varying float soft;
+void main() { color = tint; soft = kind.y; vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = tint.a > 0. ? max(kind.x * size / -p.z, 2.) : 0.; }`,
+fragmentShader: `varying vec4 color; varying float soft; void main() { float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; gl_FragColor = vec4(color.rgb, color.a * mix(1. - smoothstep(.7, 1., r), (1. - r) * (1. - r), soft)); }` };
+const GLASS = { vertexShader: 'varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); n = normalMatrix * normal; v = p.xyz; gl_Position = projectionMatrix * p; }',
+  fragmentShader: 'varying vec3 n, v; void main() { float rim = 1. - abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(vec3(.27, .33, .38), .1 + .6 * rim * rim * rim); }' };
+
+// `names`: which cylinders. `colors`: of air and fuel
+export function strokes({ engine: E, burn: B }, names, colors) {
+  const all = new THREE.Group(), AIR = rgb(colors.air), FUEL = rgb(colors.fuel), low = E.rod - E.stroke / 2 + B.crown - .3, size = { value: 1 }, junk = []; all.position.set(...E.at); all.rotation.x = -E.tilt * RAD;
+  const keep = o => { junk.push(o); return o; }, tube = keep(new THREE.CylinderGeometry(B.radius, B.radius, B.roof - low, 64, 1, true).translate(B.x, (B.roof + low) / 2, 0)), ring = keep(new THREE.TorusGeometry(B.radius, .008, 6, 64).rotateX(Math.PI / 2));
+  const glass = keep(new THREE.ShaderMaterial({ ...GLASS, transparent: true, depthWrite: false, side: THREE.DoubleSide })), edge = keep(new THREE.MeshBasicMaterial({ color: '#5c6a74' })), paint = keep(new THREE.ShaderMaterial({ ...DOTS, uniforms: { size }, transparent: true, depthWrite: false }));
+  const list = E.cylinders.filter(c => names.includes(c.name)).map(c => {
+    const bank = new THREE.Group(), g = keep(new THREE.BufferGeometry()), n = DROPS + 3, put = (name, k) => { const a = new THREE.BufferAttribute(new Float32Array(n * k), k); g.setAttribute(name, a); return a; }, dots = new THREE.Points(g, paint), at = put('position', 3), tint = put('tint', 4), kind = put('kind', 2);
+    bank.rotation.z = (c.bank - 90) * RAD; bank.position.z = c.z; dots.frustumCulled = false; dots.renderOrder = 6; const wall = new THREE.Mesh(tube, glass); wall.renderOrder = 5; bank.add(wall, dots); for (const y of [low, B.roof]) { const m = new THREE.Mesh(ring, edge); m.position.set(B.x, y, 0); bank.add(m); } all.add(bank);
+    let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const drops = Array.from({ length: DROPS }, (_, i) => { const r = Math.sqrt(rnd()) * B.radius * .9, a = rnd() * 2 * Math.PI, side = i % 2 ? 1 : -1; return { x: B.x + r * Math.cos(a), z: r * Math.sin(a), h: .03 + .94 * rnd(), when: rnd(), fuel: i % 4 === 0, side, wait: rnd() * 6 }; });
+    const set = (i, p, color, a, s, soft) => { at.setXYZ(i, ...p); tint.setXYZW(i, ...color, a); kind.setXY(i, s, soft); };
+    return { c, run(q, lone) {
+      const a = q * RAD, top = E.stroke / 2 * Math.cos(a) + Math.sqrt(E.rod ** 2 - (E.stroke / 2 * Math.sin(a)) ** 2) + B.crown, H = Math.max(.02, B.roof - top - .03), plug = [B.x, B.plug, 0], stroke = strokeAt(q).name;
+      drops.forEach((d, i) => {
+        const home = [d.x + .012 * Math.sin(a * 3 + d.wait), top + .02 + d.h * H, d.z], through = (gate, t) => { const seat = [gate.seat[0], gate.seat[1], d.side * gate.pair], port = [gate.port[0], gate.port[1], d.side * gate.pair]; return t < .5 ? mix(port, seat, t * 2) : mix(seat, home, t * 2 - 1); };
+        if (stroke === 'Intake') { const t = clamp((q - 360 - 135 * d.when) / 45); return set(i, through(B.in, t), d.fuel ? FUEL : AIR, t ? .95 : 0, d.fuel ? .05 : .042, 0); }
+        if (stroke === 'Compression') return set(i, home, d.fuel ? FUEL : AIR, .95, d.fuel ? .05 : .042, 0);
+        if (stroke === 'Exhaust') { const t = clamp((q - 180 - 130 * d.when) / 50); return set(i, through(B.out, 1 - t), BURNT, t < 1 ? .6 * Math.min(1, 3 * (1 - t)) : 0, .1, .5); }
+        // the flame grows from the plug, then the hot gas cools down as it pushes
+        const lit = clamp((q / 32 * B.radius * 2.2 - Math.hypot(home[0] - plug[0], home[1] - plug[1], home[2])) / .12), heat = 1.05 - q / 175 - .25 * d.when; set(i, home, lit ? glow(heat) : d.fuel ? FUEL : AIR, lit ? .8 - .3 * q / 180 : .95, lit ? .1 + .1 * clamp(1 - q / 200) : .045, lit * .6);
+      });
+      const off = Math.min(q % 360, 360 - q % 360), lost = q > 180 && q < 540, on = off < 12 && !(lost && lone) ? 1 - off / 14 : 0, blast = stroke === 'Power' ? clamp(q / 14) * clamp(1.25 - q / 95) : 0;
+      set(DROPS, [B.x, top + H * .5, 0], HEAT[2], blast * .85, B.radius * 3.6, 1); set(DROPS + 1, plug, HEAT[3], on * .95, lost ? .3 : .75, 1); set(DROPS + 2, plug, [1, 1, 1], on, lost ? .07 : .16, .4);
+      for (const k of [at, tint, kind]) k.needsUpdate = true;
+    } };
+  });
+  const from = (c, crank) => wrap(crank / RAD - (c.throw - c.bank));
+  return {
+    all, run(crank, scale) { size.value = scale; return list.map(({ c, run }) => { const q = from(c, crank); run(q, list.length === 1); const s = strokeAt(q); return { name: c.name, stroke: s.name, color: s.color }; }); },
+    // where the first cylinder begins to take in air, and how much slower it goes around a spark
+    begin: () => (list[0].c.throw - list[0].c.bank + 360) * RAD, pace: crank => Math.min(...list.map(({ c }) => { const q = from(c, crank), d = q > 360 ? 720 - q : Math.max(0, q - 45); return .3 + .7 * clamp((d - 15) / 30); })),
+    drop() { for (const o of junk) o.dispose(); },
+  };
+}

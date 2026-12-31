@@ -959,6 +959,7 @@ export default {
   starterFork: { on: ['starterPinion', 'starterSwitch'] },
   starterSwitch: { on: ['pwrStarter'] },
   starterArmature: { on: ['pwrStarter'] },
+  fuelPump: { on: ['fuelTank'] },
   sparkPlugs: { on: ['cylinderHead'] },
   jackFrontArm: { on: ['jackFront'] },
   jackFrontSaddle: { on: ['crossmember', 'jackFrontArm'] },

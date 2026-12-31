@@ -4,7 +4,7 @@ Everything below is written in the app's axes, cm (x driver's side, y up, z forw
 import os,sys;ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))));sys.path[:0]=[ROOT+'/model',ROOT+'/jobs/engine/model']
 import json,math
 import bpy,numpy as np
-import starter
+import fuel,starter
 from csg import paint,union,cut,rod,pipe,loft,make
 A=lambda x,y,z:(x,-z,y)
 P=lambda p:A(*p)
@@ -81,7 +81,7 @@ for z in CYL:
     g+=[R(y(-10.6),y(-11.8),.32,'in_zinc',20),R(y(-11.7),y(-16.6),.5,'in_ceramic',28),R(y(-16.5),y(-17.6),.92,'in_zinc',6),R(y(-17.5),y(-21.7),.69,'in_zinc',32),R(y(-21.6),y(-22.1),.24,'in_ceramic',20),R(y(-22),y(-22.25),.13,'in_ground',12)]
     g.append(paint(pipe([A(BX+.55,-21.6,z),A(BX+.55,-22.2,z),A(BX+.4,-22.42,z),A(BX-.12,-22.42,z)],.1,8),'in_zinc'))
 part('spark_plugs','in_zinc',*g)
-print(starter.build(part,mat,R,plate,A,CRANK))
+print(starter.build(part,mat,R,plate,A,CRANK));fuel.build(part,mat,R,plate,A)
 # ---- how the parts hold each other
 J={}
 def joint(a,b,t,at,d,size,by,src='estimate',id='',**x):J[f'{a}.{b}{id}']={'a':a,'b':b,'type':t,'at':[round(float(v),3) for v in P(at)],'dir':[round(float(v),4) for v in P(d)],'size':size,'src':src,'by':by,**x}
@@ -93,9 +93,9 @@ for k,name in(('i','intake'),('e','exhaust')):
     for n,z0 in enumerate(CYL,1):
      for i,z in((1,z0+PAIR),(2,z0-PAIR)):joint(f'{name}_camshaft',f'{name}_valves_{n}','rest',(*(C-u*(BASE+lift(k,n))),z),(*-u,0),1.5,'itself',id=f'.{i}');joint(f'{name}_valves_{n}',f'{name}_valve_springs_{n}','rest',(*(C-u*(BASE+lift(k,n)+.3)),z),(*-u,0),2.0,'itself',id=f'.{i}')
 [joint('cylinder_head','spark_plugs','thread',(BX,-17.6,z),(0,-1,0),1.4,'itself',id=f'.{n}') for n,z in enumerate(CYL,1)]
-starter.joints(joint,CRANK)
+starter.joints(joint,CRANK);fuel.joints(joint)
 json.dump(J,open(ROOT+'/jobs/engine/anchors.json','w'),indent=1)
-json.dump({'solid':[n for n in out if n.startswith(('crankshaft','connecting','pistons','flywheel')) or n.endswith('camshaft')],'set':[n for n in out if 'valve' in n or n in('main_bearings','spark_plugs') or n.startswith(('starter_','clutch_'))]},open(ROOT+'/jobs/engine/kinds.json','w'),indent=1)
+json.dump({'solid':[n for n in out if n.startswith(('crankshaft','connecting','pistons','flywheel')) or n.endswith('camshaft')],'set':[n for n in out if 'valve' in n or n in('main_bearings','spark_plugs') or n.startswith(('starter_','clutch_','fuel_'))]},open(ROOT+'/jobs/engine/kinds.json','w'),indent=1)
 for o in out.values():o['sys']='engine'
 os.makedirs(ROOT+'/work',exist_ok=True);bpy.data.libraries.write(ROOT+'/work/x_engine.blend',set(out.values()),fake_user=True,compress=True)
 print(len(out),'objects',sum(len(o.data.polygons) for o in out.values()),'triangles')

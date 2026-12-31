@@ -1194,5 +1194,9 @@
  "attach: POKES IN | pwr_starter.starter_contacts": [
   1.11,
   "the starter is modeled as a solid body, its inside only shows when the body is see-through"
+ ],
+ "attach: FLOATS | fuel_pump_relay": [
+  1.0,
+  "no page of the manual shows how it is fastened, only that it sits above the accelerator pedal"
  ]
 }

@@ -1,5 +1,5 @@
 # Inside of the engine (file key `engine`)
-Crankshaft, main bearings, connecting rods, pistons, camshafts, valves, springs and spark plugs, and in `model/starter.py` the inside of the starter, the flywheel and the clutch. "Start the engine" shows them, on the car they stay hidden (`spare`). The app turns them by the numbers in `data/start.js`: change both together.
+Crankshaft, main bearings, connecting rods, pistons, camshafts, valves, springs and spark plugs, and in `model/starter.py` the inside of the starter, the flywheel and the clutch, in `model/fuel.py` the fuel pump and its relay. "Start the engine" shows them, on the car they stay hidden (`spare`). The app turns them by the numbers in `data/start.js`: change both together.
 
 Build: `./b.sh jobs/engine/model/x_engine.py`, copy `work/x_engine.blend` here, then `./b.sh model/export_area.py -- engine - 16 0`. The script also writes `anchors.json` and `kinds.json`. The crankshaft stands with cylinder 1 at the top as it fires.
 
@@ -7,6 +7,7 @@ Build: `./b.sh jobs/engine/model/x_engine.py`, copy `work/x_engine.blend` here, 
 - 2005 Mazdaspeed service manual: bore 83 mm, connecting rod 132.9 mm between centers, piston pin 20 mm, main journals 50 mm, crank pins 45 mm, cam lobes 44.8 and 44.9 mm high, spark plug gap 0.7 to 0.8 mm.
 - Moss Miata, 2005 specifications: stroke 85 mm, firing order 1-3-4-2. Haltech's page for the 2001 to 2005 engine has the same order, and the coil pairs 1+4 and 2+3.
 - Shops that sell clutches for the 1994 to 2005 car with this engine: clutch disc 215 mm. Not confirmed for the Mazdaspeed.
+- 2005 manual, fuel system: the pump hangs in the tank below the service hole cover, the pressure regulator is part of it, the relay sits above the accelerator pedal. The drawing for taking the pump apart gives its shape, but no sizes: those are estimates.
 - Estimates: when the valves open and the curve of their lift, valve angles, crank webs, shape of pistons, rods and plugs, everything in the starter, and the number of teeth: 9 on the pinion, 126 on the ring gear.
 
 ## Made to fit the engine that is modeled

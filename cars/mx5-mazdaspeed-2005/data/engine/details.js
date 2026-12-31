@@ -15,5 +15,7 @@ export default {
   starterFork: { does: 'Pushes the drive pinion into the flywheel when the magnetic switch pulls.' },
   starterSwitch: { does: 'Moves the drive pinion and then connects the battery cable to the motor of the starter.' },
   starterArmature: { does: 'The part of the starter motor that turns.' },
+  fuelPump: { does: 'Pushes the fuel to the engine. The pressure regulator is part of it.' },
+  fuelPumpRelay: { does: 'Switches the fuel pump on when the engine computer tells it to.' },
   sparkPlugs: { does: 'Light the air and fuel in the cylinders.' },
 };

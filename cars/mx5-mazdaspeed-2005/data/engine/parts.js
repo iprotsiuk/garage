@@ -18,5 +18,7 @@ export default {
   starterFork: { name: 'Starter fork', ...J, nodes: ['starter_fork'] },
   starterSwitch: { name: 'Starter magnetic switch', ...J, nodes: ['starter_plunger', 'starter_winding', 'starter_contacts'] },
   starterArmature: { name: 'Starter armature', ...J, nodes: ['starter_armature', 'starter_brushes'] },
+  fuelPump: { name: 'Fuel pump', ...J, nodes: ['fuel_pump'], specs: [['Fuel line pressure', '53–61 psi (370–420 kPa)'], ['Location', 'In the fuel tank, under the shelf behind the seats']] },
+  fuelPumpRelay: { name: 'Fuel pump relay', ...J, nodes: ['fuel_pump_relay'], specs: [['Location', 'Above the accelerator pedal']] },
   sparkPlugs: { name: 'Spark plugs', ...J, nodes: ['spark_plugs'], specs: [['Quantity', '4'], ['Gap', '0.028–0.031 in (0.7–0.8 mm)']] },
 };
