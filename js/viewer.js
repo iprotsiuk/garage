@@ -369,6 +369,8 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
 
   function reset(off, keep, rest = resting()) { look = fresh = true; letGo(); idle = rest; held = { ...idle, ...keep }; away = off; step = focus = sel = null; ghosts = []; trace = null; web = false; if (iso) { iso = null; past = past.map(([h]) => [h, null]).filter(([h], i, all) => h !== (all[i + 1]?.[0] ?? hidden)); onPeel?.(); } }
   function restPose() { for (const n in home) { nodes[n].matrixAutoUpdate = true; nodes[n].position.copy(home[n].p); nodes[n].quaternion.copy(home[n].q); nodes[n].scale.copy(home[n].s); } holdAll(); lift(); for (const n in driven) if (nodes[n]) pose(nodes[n], driven[n]); }
+  // every object but these, also of files that come in later
+  const but = list => { const left = new Set(list); return new Set([...Object.keys(nodes), ...Object.values(parts).flatMap(p => p.nodes.flatMap(n => [n, n + '_r']))].filter(n => !left.has(n) && !left.has(pair(n)))); };
   // while someone drives, see drive.js: where objects stand, by name, and which of them shine: [name, materials, color, how strongly]
   let driven = {}; const shining = new Map();
   function shine(list) {
@@ -512,7 +514,9 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     drive(stands, lamps, away = null) { const old = driven; driven = stands; sway = away; if (Object.keys(old).some(n => !stands[n])) restPose(); for (const n in stands) if (nodes[n]) { pose(nodes[n], stands[n]); if (stands[n].bent) { nodes[n].matrixAutoUpdate = false; nodes[n].matrix.copy(M); nodes[n].matrixWorldNeedsUpdate = true; } } shine(lamps); stale ||= tick % 2 === 0; dirty = 2; }, scene, camera,
     dim(on) { if (dark !== on) { dark = on; daylight(); dirty = 3; } }, // night while driving
     // a place to look from, with `only` some parts of the car on show, also of files that come in later
-    look(v) { const left = v?.only && new Set(v.only.flatMap(id => parts[id].nodes)); reset(left ? new Set([...Object.keys(nodes), ...Object.values(parts).flatMap(p => p.nodes.flatMap(n => [n, n + '_r']))].filter(n => !left.has(n) && !left.has(pair(n)))) : null); mark(); settle(); look = true; if (v) go(v); else go(areas.car.view); },
+    look(v) { reset(v?.only ? but(v.only.flatMap(id => parts[id].nodes)) : null); mark(); settle(); look = true; if (v) go(v); else go(areas.car.view); },
+    // a moment of what is shown step by step: these objects stay solid, `around` them only those, or the whole car, see-through. One part can be marked
+    stage(list, around, { part, look, fit }) { reset(around ? but([...list, ...around]) : null); trace = list.filter(n => nodes[n]); if (part) focus = { id: part }; mark(); go({ fit: (fit || trace).filter(n => nodes[n]), look }); }, cloudsOf: n => cloudsOf(nodes[n]),
     isHidden: id => parts[id].nodes.every(n => gone.has(n)), isolated: () => iso, needed: id => !sel || sel.id !== id ? false : list(id).some(n => need.has(n)), peeled: () => hidden.length > 0 || !!iso,
     zoomTo: frameUp, inset(px) { cover = canvas.clientWidth ? px / canvas.clientWidth : 0; },
     hasHood: () => [...lid].some(n => nodes[n]) && !lidOff() && !stripped(), raised: () => !!raise.to, raiseHood(on) { raise.to = on ? 1 : 0; look = true; dirty = 3; settle(); },
