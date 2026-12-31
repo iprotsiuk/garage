@@ -357,11 +357,11 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
 
   // `wide` views are pulled back on narrow screens so the whole bay stays in frame
   let last = null;
-  // the nearest place, looking along `look`, from which all of `fit` is in the picture
+  // the nearest place, looking along `look`, from which all of `fit` is in the picture, above the lowest `clear` pixels
   function around(v) {
-    const z = V(v.look).normalize(), x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), ky = Math.tan(camera.fov * Math.PI / 360) * .86, kx = ky * camera.aspect, q = new THREE.Vector3(), L = [-1, -1, -1, -1].map(() => -Infinity);
-    for (const n of v.fit) for (const c of nodes[n] ? cloudsOf(nodes[n]) : []) for (let i = 0; i < c.n; i++) { q.fromArray(c.p, i * 3); const a = q.dot(x), b = q.dot(y), d = q.dot(z); [d + a / kx, d - a / kx, d + b / ky, d - b / ky].forEach((w, j) => { L[j] = Math.max(L[j], w); }); }
-    const d = Math.max((L[0] + L[1]) / 2, (L[2] + L[3]) / 2), a = (L[0] - L[1]) * kx / 2, b = (L[2] - L[3]) * ky / 2, p = new THREE.Vector3().addScaledVector(x, a).addScaledVector(y, b).addScaledVector(z, d); let mid = 0, k = 0;
+    const z = V(v.look).normalize(), x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), ky = Math.tan(camera.fov * Math.PI / 360) * .86, kx = ky * camera.aspect, kb = v.clear ? Math.min(ky, ky / .86 * Math.max(.3, 1 - 2 * v.clear / canvas.clientHeight)) : ky, q = new THREE.Vector3(), L = [-1, -1, -1, -1].map(() => -Infinity);
+    for (const n of v.fit) for (const c of nodes[n] ? cloudsOf(nodes[n]) : []) for (let i = 0; i < c.n; i++) { q.fromArray(c.p, i * 3); const a = q.dot(x), b = q.dot(y), d = q.dot(z); [d + a / kx, d - a / kx, d + b / ky, d - b / kb].forEach((w, j) => { L[j] = Math.max(L[j], w); }); }
+    const d = Math.max((L[0] + L[1]) / 2, (L[2] * ky + L[3] * kb) / (ky + kb)), a = (L[0] - L[1]) * kx / 2, b = ((L[2] - d) * ky + (d - L[3]) * kb) / 2, p = new THREE.Vector3().addScaledVector(x, a).addScaledVector(y, b).addScaledVector(z, d); let mid = 0, k = 0;
     for (const n of v.fit) if (nodes[n]) { mid += new THREE.Box3().setFromObject(nodes[n]).getCenter(q).dot(z); k++; }
     return [p, p.clone().addScaledVector(z, mid / Math.max(1, k) - d)];
   }
@@ -481,7 +481,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   }
 
   return {
-    fetch, add, enter, follow, stand, hasNode: n => !!nodes[n], meshesOf: n => nodes[n]?.meshes || [], onShow: n => !!nodes[n]?.visible && !faint(n), has: id => of(id).length > 0,
+    fetch, add, enter, follow, stand, hasNode: n => !!nodes[n], meshesOf: n => nodes[n]?.meshes || [], fits: n => parts[owner[n]]?.spare === true || !spare(n), onShow: n => !!nodes[n]?.visible && !faint(n), has: id => of(id).length > 0,
     show(s, off, fallback, keep, rest) { reset(off, keep, rest); step = s.part ? s : null; ghosts = s.part && s.seeThrough || []; mark(); go(s.view ? { ...s.view, flip: over(s.part) } : { ...fallback, flip: over() }); },
     // the whole car from the side `v` looks from, as large as fits, and again once more of it has loaded
     overview(v) { reset(); mark(); go({ look: V(v.from).sub(V(v.at)).toArray(), get fit() { return Object.keys(nodes).filter(n => nodes[n].visible); } }); },
@@ -521,7 +521,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     // the whole car without `around`, but no bolts and other small parts: see-through, each one costs as much time as a door
     // these objects glow, whatever part they belong to
     tint(list) { tinted = list; mark(); dirty = 3; },
-    stage(list, around, { part, look, fit }) { reset(around ? but([...list, ...around]) : { has: n => !list.includes(n) && !!nodes[n] && (spare(n) || nodes[n].meshes.every(m => m.userData.r <= .8)) }); trace = list.filter(n => nodes[n]); if (part) focus = { id: part }; mark(); go({ fit: (fit || trace).filter(n => nodes[n]), look }); }, cloudsOf: n => cloudsOf(nodes[n]),
+    stage(list, around, { part, look, fit }) { reset(around ? but([...list, ...around]) : { has: n => !list.includes(n) && !!nodes[n] && (spare(n) || nodes[n].meshes.every(m => m.userData.r <= .8)) }); trace = list.filter(n => nodes[n]); if (part) focus = { id: part }; mark(); go({ fit: (fit || trace).filter(n => nodes[n]), look, clear: 72 }); }, cloudsOf: n => cloudsOf(nodes[n]),
     isHidden: id => parts[id].nodes.every(n => gone.has(n)), isolated: () => iso, needed: id => !sel || sel.id !== id ? false : list(id).some(n => need.has(n)), peeled: () => hidden.length > 0 || !!iso,
     zoomTo: frameUp, inset(px) { cover = canvas.clientWidth ? px / canvas.clientWidth : 0; },
     hasHood: () => [...lid].some(n => nodes[n]) && !lidOff() && !stripped(), raised: () => !!raise.to, raiseHood(on) { raise.to = on ? 1 : 0; look = true; dirty = 3; settle(); },
