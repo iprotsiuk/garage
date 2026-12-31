@@ -43,7 +43,7 @@ whole(i,[R.hol(0,None,rings(.95,[(1.9+.75*k,.36,.36) for k in range(5)]),'steel'
 f1,x1=oval('f',A,(0,0,-1),(1,0,0),1.65,.62,1.3,.45,'steel',.85);f2,x2=oval('f',B,(1,0,0),(0,0,1),1.75,.62,1.3,.45,'steel',.85)
 fittings(i,[f1,f2]+[bolt(A+x1*s*1.65+V((0,0,-.45)),(0,0,-1),.9,'zinc') for s in(-1,1)]+[bolt(B+x2*s*1.75+V((.45,0,0)),(1,0,0),.9,'zinc') for s in(-1,1)])
 # ================= dipstick tube
-i='dipstick_tube';B=at('engine_block.dipstick_tube_fittings.1');K=at('engine_block.dipstick_tube_fittings.2');R=Way(i)      # K: bracket on the back of the block
+i='dipstick_tube';B=at('engine_block.dipstick_tube_fittings.1');K=at('cylinder_head.dipstick_tube_fittings.2');R=Way(i)      # K: bracket on the back of the block
 whole(i,[R.hol(0,None,.5,'steel',.4,16,wall=.08,bore=(2,0))])
 c,d=spot(i,'dipstick_tube.fittings.2')
 fittings(i,[collar(c,d,.49,.62,1.5),ribbon('s',[(K.x-1.23,K.y+.09,c.z),(K.x+1.17,K.y+.09,c.z),(K.x+2.07,K.y+.47,c.z),(c.x-.35,c.y-.45,c.z)],.18,1.4,(0,0,1),'steel'),bolt((K.x-.33,K.y+.17,c.z),(0,1,0),1.0,'zinc'),

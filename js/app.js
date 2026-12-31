@@ -244,7 +244,7 @@ const link = (href, textContent) => el('a', { href, target: '_blank', rel: 'noop
 function openCars() {
   leave();
   screen = openCars;
-  openList('cars', 'Cars', block('In the garage', rows(cars.map(c => row(el('span', {}, c.name, c.by && el('span', { className: 'by', textContent: 'Built by @' + c.by.join(', @') })), c === shown ? 'On show' : '', () => c === shown ? home() : showCar(c.id))))),
+  openList('cars', 'Cars', block('In the garage', rows(cars.map(c => row(el('span', {}, c.name, (c.early || c.by) && el('span', { className: 'by', textContent: [c.early && 'Early model', c.by && 'Built by @' + c.by.join(', @')].filter(Boolean).join(' · ') })), c === shown ? 'On show' : '', () => c === shown ? home() : showCar(c.id))))),
     car.credits && block('Credits for the ' + car.name, ...car.credits.map(c => el('p', {}, `${c.what}: based on “`, link(c.source, c.title), `” by ${c.by}, `, link(c.terms, c.license), c.changed ? ', changed for this app.' : '.'))),
     block('Add your car', el('p', {}, 'Build your car from a 3D scan and add its repair jobs. ', link('https://github.com/iprotsiuk/garage#readme', 'See how on GitHub')),
       el('p', {}, 'Rather not build it? ', link('https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml', 'Just send a scan'), ', and someone else can build the car from it.')));
@@ -587,7 +587,7 @@ function cylinders(one) {
 // a button for each gear, and what the transmission does right now
 function gears() {
   const all = car.start.gearbox.gears, says = el('p', {}), ratio = el('p', { className: 'ratio' }), row = el('div', { role: 'group' }, ...['N', ...car.start.gearbox.order].map(g => el('button', { textContent: g, on: () => motor.shift(g === 'N' ? null : g) })));
-  row.setAttribute('aria-label', 'Gear'); const box = el('div', { id: 'gears' }, row, says, ratio); let was = '';
+  row.setAttribute('aria-label', 'Gear'); const box = el('div', { id: 'gears' }, row, ratio, says); let was = '';
   box.follow = () => motor.watch((now, want) => { const is = now.text + want + now.gear; if (is === was) return; was = is; says.textContent = now.text; ratio.textContent = now.gear && now.gear === want ? all[now.gear].turns || '' : ''; for (const b of row.children) b.setAttribute('aria-pressed', b.textContent === (want || 'N')); });
   return box;
 }

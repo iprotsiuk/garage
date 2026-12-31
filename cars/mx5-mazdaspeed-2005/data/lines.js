@@ -52,7 +52,7 @@ const L = {
   vaporPipe: ['Fuel vapor pipe', 'Fuel vapor', 'Charcoal canister', 'Fuel vapor hose', { nodes: ['canister_vapor_pipe'] }],
   fuelHoseRear: ['Fuel hose, rear', 'Fuel', 'Fuel pipe under the car', 'Pulsation damper', { nodes: ['fuel_feed_hose_rear', 'fuel_feed_hose_rear_fittings'] }],
   fuelHoseFront: ['Fuel hose, front', 'Fuel', 'Pulsation damper', 'Fuel rail', { nodes: ['fuel_feed_hose_front', 'fuel_feed_hose_front_fittings'] }],
-  fuelRail: ['Fuel rail', 'Fuel', 'Fuel hose', 'Fuel injectors', { nodes: ['fuel_distributor', 'fuel_distributor_fittings'], number: 'BP6Z-13-150' }],
+  fuelRail: ['Fuel rail', 'Fuel', 'Fuel hose', 'Fuel injectors', { nodes: ['fuel_distributor', 'fuel_distributor_fittings'], anchor: [-1.457, -.77, -1.7], number: 'BP6Z-13-150' }],
   // oil, power steering, A/C
   turboOilIn: ['Turbocharger oil pipe, inlet', 'Engine oil', 'Engine block', 'Turbocharger', { nodes: ['turbo_oil_feed_pipe', 'turbo_oil_feed_pipe_fittings'], number: 'BP8J-14-270A' }],
   turboOilOut: ['Turbocharger oil pipe, outlet', 'Engine oil', 'Turbocharger', 'Engine block', { nodes: ['turbo_oil_drain_pipe', 'turbo_oil_drain_pipe_fittings'], number: 'BP8J-14-260' }],
@@ -92,5 +92,5 @@ export default Object.fromEntries(Object.entries(L).map(([id, [name, carries, fr
   const tag = end => (o.check === end || o.check === 'both' ? ['check'] : []);
   const specs = [['Runs from', from, ...tag('from')], ['Runs to', to, ...tag('to')]];
   if (carries) specs.push(['Carries', carries]);
-  return [id, { name, number: o.number, nodes: o.nodes, ...(o.until && { until: o.until }), specs }];
+  return [id, { name, number: o.number, nodes: o.nodes, ...(o.until && { until: o.until }), ...(o.anchor && { anchor: o.anchor }), specs }];
 }));

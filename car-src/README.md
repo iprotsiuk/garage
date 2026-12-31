@@ -101,7 +101,7 @@ Everything here runs from Python, so an agent can do it without opening Blender.
     m.picture('/tmp/model.png'); m.picture('/tmp/scan.png', scan)
     m.export('/tmp/base.glb')
 
-Put in your car's numbers, then look at both pictures side by side and correct until they agree. That is already enough for a first pull request. `m.body` closes what is open on top: for the bed of a pickup, see how `car-src/chevrolet-silverado-1500-2013/build.py` does it. After that, go on part by part: glass, lights, mirrors, then what the first job touches.
+Put in your car's numbers, then look at both pictures side by side and correct until they agree. That is already enough for a first pull request, if it has what [level 1](../docs/car-models.md) asks for. The same guide has the next level, and how to compare the car with photos of the real one. `m.body` closes what is open on top: for the bed of a pickup, see how `car-src/chevrolet-silverado-1500-2013/build.py` does it. After that, go on part by part: glass, lights, mirrors, then what the first job touches.
 
 **How to build one more part:** find its place and size in the scan (`scan.py look SCAN.glb OUT --at X,Y,Z --size S` draws a close-up) and its shape in photos and the manual. Build it in `build.py` from simple shapes with `m.add(name, points, faces, m.material(...))` or any `bpy` tool, look at a picture from close up (`m.picture(path, eye=..., look=...)`), and correct it. `m.at(x, y, z)` turns app coordinates into Blender's. If you or your user prefer to work in Blender itself, there is an official [MCP server](https://www.blender.org/lab/mcp-server/) that lets an agent use it.
 
@@ -170,4 +170,4 @@ Nothing found for a value? Leave the job out for now, or write `No value given` 
 
 Then go through each job at `http://localhost:8000/?car=KEY` and look at every step: can the part be seen, and is it the right one?
 
-In `car-src/KEY/README.md` write how to build the 3D files, where each value comes from, which shapes are estimates, and what was never tried on the car. In the pull request, add one picture of the car **in the app**.
+In `car-src/KEY/README.md` write how to build the 3D files, where each value comes from, which shapes are estimates, and what was never tried on the car. In the pull request, add the sheet of pictures from `docs/car-models.md` and one line on what still differs from the real car.
