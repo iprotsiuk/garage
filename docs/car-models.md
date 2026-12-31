@@ -6,8 +6,8 @@ There are two levels. A first version may be simple: the body and the wheels are
 
 1. **Size:** length, width, height, wheelbase and tires are the published ones, within 2 %.
 2. **Shape:** seen from the front, the side and the rear, the outline is that of this model, not of any car of its kind.
-3. **Main parts:** hood, doors, windows, lights, grille, bumpers, mirrors and wheels are there and in their place.
-4. **Nothing loose:** no part floats, ends in the air or sticks out through another one, also with the body hidden. `./update.py check` finds no new `join: ...` lines ([joints.md](joints.md)).
+3. **Main parts:** the body and the wheels are there and in their place. So is everything else that is modeled.
+4. **Nothing loose:** no part floats, ends in the air or sticks out through another one, also with the body hidden. `./update.py check` finds no new `join: ...` lines ([joints.md](joints.md)). Only the wheels may stand free, as long as nothing is modeled between them and the body: accept those lines with `./update.py check --accept`.
 5. **Honest:** the car's README says which shapes are estimates.
 
 ## Level 2: it can go on the public page
@@ -19,7 +19,7 @@ Level 1, and seen from 1.5 m away:
 3. **Grille and openings:** real depth, with the bars or mesh of this trim. Badges are there.
 4. **Windows:** glass that you can look through, with a frame, and seats, dash and steering wheel behind it.
 5. **Wheels:** the right spokes, the right number of lug nuts, a tire with a sidewall and tread, a brake behind it.
-6. **Edges:** panels are separate, with narrow, even gaps and no holes. The bodywork has thickness where it ends, such as at a wheel arch.
+6. **Panels:** hood, doors, trunk or tailgate, bumpers and mirrors are parts of their own, with narrow, even gaps and no holes. The bodywork has thickness where it ends, such as at a wheel arch.
 7. **Materials:** paint, glass, rubber, plastic, chrome and bare metal look different.
 8. **Under the body:** "Hide body" shows what the car has there: engine, frame or floor, suspension, seats. No box in place of an engine.
 9. **What a job touches** looks like the real part: its shape, its fasteners and their number, what it is mounted to, and enough around it to find it on the car.

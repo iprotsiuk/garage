@@ -2,7 +2,7 @@
 //   APP=$PWD node scripts/look.mjs FOLDER [KEY ...]       without a key: every car
 import fs from 'fs'; import { start } from './serve.mjs';
 const [out, ...keys] = process.argv.slice(2), COLS = 3, W = 640, H = 400, TEXT = 26;
-const cars = (await import(process.env.APP + '/cars/index.js')).default, todo = cars.filter(c => !keys.length || keys.includes(c.id)); fs.mkdirSync(out, { recursive: true });
+const cars = (await import('../cars/index.js')).default, todo = cars.filter(c => !keys.length || keys.includes(c.id)); fs.mkdirSync(out, { recursive: true });
 if (!todo.length) { console.error('No such car. There are: ' + cars.map(c => c.id).join(', ')); process.exit(1); }
 
 async function look({ id, name }) {
