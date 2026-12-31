@@ -5,9 +5,9 @@
 Takes the standard cluster out and fits a 2004-2005 Mazdaspeed one. 48 steps with the two shared battery procedures.
 
 ## Files
-- `x_cluster.blend`: 37 objects, about 212,000 triangles. `cluster.glb.txt`: packed for the app, 2 MB as .glb.
+- `x_cluster.blend`: 57 objects, about 218,000 triangles. `cluster.glb.txt`: packed for the app, 2 MB as .glb.
 - `parts.js`, `details.js`, `jobs.js`, `procedures.js`, `safety.js`, `joins.js`: data. `joins.js` can also be written from `anchors.json`.
-- `anchors.json`: 69 joints, each with `by`. `contacts.json`: harmless touches for `spec/allowed_contacts.json`. `dash_upper`, `dash_lower` and `dash_crossbar` are center-trim's parts, the two lower column bolts are in clutch-pedal's file (`footwell.column_support.column_left`, `column_right`).
+- `anchors.json`: 87 joints, each with `by`. `contacts.json`: harmless touches for `spec/allowed_contacts.json`. `dash_upper`, `dash_lower` and `dash_crossbar` are center-trim's parts, the two lower column bolts are in clutch-pedal's file (`footwell.column_support.column_left`, `column_right`).
 - `model/`: scripts. Order: `cl_unit.py`, `cl_column.py`, `cl_shaft.py`, `x_cluster.py`, `export_area.py -- cluster`. All positions hang on two frames in `place.json`. `meet.py` checks hood and column against the cluster.
 - `steps/`: a picture of every step. `checks/`: model pictures.
 
@@ -17,6 +17,11 @@ Takes the standard cluster out and fits a 2004-2005 Mazdaspeed one. 48 steps wit
 - The cluster tips forward about the two harness clips (`pose`), so the harness stays on its clips and no wire is left hanging free. Unplugged connectors stay on the harness.
 - The job loads `cluster` and `dash`. The connector steps already show the dashboard see-through.
 - To cut the hood to a changed dashboard: `spec/dash_upper.npz` (its `dash_upper`), `spec/dash_interface.json` (center-trim's interface.json), then `cl_column.py`, `x_cluster.py`, `export_area.py -- cluster dash 24`.
+
+## Key, needles and warning lights
+- The key, the lock cylinder and each needle are objects of their own with their origin on their axis, drawn at LOCK and at rest. `cars/mx5-mazdaspeed-2005/data/cluster/start.js` turns them, about the same points as the joints `cluster.key` and `cluster.old.needle.*`: move both together.
+- Angles of LOCK, ACC, ON and START: read off the drawing in the owner's manual, page 5-2. The windows for the lights: page 5-22. Which light is in which window isn't given there, so the places of the signs are estimates. The size of the key is an estimate too.
+- Oil pressure has a gauge, no warning light (manual 4286, 6284).
 
 ## Checked at the final place
 - `check-data.mjs` all right, all 48 steps looked at with the final dashboard (`steps/`; vents, radio and wiring in the pictures are still at the old place). Steps 3-5, 38 and 39 are the shared battery steps, which have no view of their own.

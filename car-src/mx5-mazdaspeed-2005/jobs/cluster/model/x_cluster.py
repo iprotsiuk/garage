@@ -45,17 +45,19 @@ def touch(a,b,near=lambda p:True):                           # where two parts o
     t,_=tree(a);_,v=tree(b);h=[(*t.find_nearest(p),p) for p in v if near(p)];h=[(d,p,q) for q,_,_,d,p in h];m=min(x[0] for x in h);c=[(p+q)/2 for d,p,q in h if d<m+.05];mid=sum(c,V())/len(c);return min(c,key=lambda p:(p-mid).length),m
 D5=[24.1-36,30.3-36,0,41.7-36,47.9-36]               # the five dials from right to left, car x from the middle
 DIAL=[-1e9]+[(a+b)/2 for a,b in zip(D5,D5[1:])]+[1e9]
-IN={'circuit':('case','weld'),'plate':('case','weld'),'faces':('plate','weld'),'needles':('faces','itself'),'odometer':('plate','weld'),'glass':('plate','itself')}
+IN={'circuit':('case','weld'),'plate':('case','weld'),'faces':('plate','weld'),'odometer':('plate','weld'),'glass':('plate','itself')}
 for s in('old','new'):
     j(f'{s}.place',DASH,f'cluster_{s}_case','face',cl(-13,1.2,-1.76),turn((0,0,1)),2,by=[f'cluster_screw_{n}' for n in range(1,5)])
     for n,(on,by) in IN.items():
         best=min(((*touch(f'cluster_{s}_{k}',f'cluster_{s}_{n}'),k) for k in dict.fromkeys((on,'case','plate','faces','circuit')) if k!=n),key=lambda x:(x[1]>.1,x[2]!=on,x[1]) if x[1]<=.1 else (True,False,x[1]))
         print(s,n,'on',best[2],round(best[1],3));j(f'{s}.{n}',f'cluster_{s}_{best[2]}',f'cluster_{s}_{n}','weld',best[0],turn((0,0,1)),2,by=by)
-        if n in('faces','needles'):                          # five loose dials and pointers, a joint for each
+        if n=='faces':                                      # five loose dials, a joint for each
             del J[f'cluster.{s}.{n}']
             for k in range(5):p,d=touch(f'cluster_{s}_{best[2]}',f'cluster_{s}_{n}',lambda p:DIAL[k]<p.x-CL.translation.x<DIAL[k+1]);j(f'{s}.{n}.{k+1}',f'cluster_{s}_{best[2]}',f'cluster_{s}_{n}','weld',p,turn((0,0,1)),2,by=by)
-    for k in J:
-        if k.startswith(f'cluster.{s}.needles'):J[k]['size']=.12
+    for k in('tach','speed','oil','fuel','temp'):            # each needle on its axis, in the middle of its hub
+        u=U[f'cluster_{s}_needle_{k}'];j(f'{s}.needle.{k}',f'cluster_{s}_faces',f'cluster_{s}_needle_{k}','weld',cl(*u['p']),turn(u['d']),u['size'],by='itself')
+    for k in('charge','brake','airbag','abs','engine'):
+        u=U['light_'+k];j(f'{s}.light.{k}',f"cluster_{s}_{u['on']}",f'cluster_{s}_light_{k}','weld',cl(*u['p']),turn(u['d']),u['size'],by='weld')
     J[f'cluster.{s}.glass']['size']=.4
     J[f'cluster.{s}.circuit'].update(at=R(cl(-1.6,-2.293,-5.407)),size=8,sink=.3)          # the board sits in a pocket of the case
 for n in range(1,8):
@@ -72,6 +74,8 @@ for i,b in(('column_mount_left',BAR),('column_mount_right',BAR),('column_lower_l
     u=C[i];j(i.replace('column_','column.'),b,'cluster_column','thread',u['p'],-V(u['d']),u['size'],by='itself')
 for i,a,b,t in(('wheel_on_shaft','cluster_column','cluster_steering_wheel','bore'),('stalk_lights','cluster_switch','cluster_stalk_lights','bore'),('stalk_wiper','cluster_switch','cluster_stalk_wiper','bore'),('switch_on_column','cluster_column','cluster_switch','bore')):
     u=C[i];d=V(u['d']);j(i,a,b,t,u['p'],-d if i=='switch_on_column' else d,u['size'],by='itself' if 'stalk' in i else ['cluster_column'] if 'wheel' in i else 'itself')
+for i,a,b,t in(('lock_cylinder','cluster_column','cluster_lock_cylinder','bore'),('key','cluster_lock_cylinder','cluster_key','plug')):
+    u=C[i];j(i,a,b,t,u['p'],u['d'],u['size'],src='manual 2788, place estimate',by='itself')
 J.update(json.load(open(ROOT+'/work/cl_shaft_joints.json')))        # intermediate shaft, coupling at the steering gear, their bolts
 os.makedirs(ROOT+'/out',exist_ok=True)
 for k in('left','right'):J.pop(f'cluster.column.lower_{k}')            # the pedal job has these two bolts: footwell.column_support.column_*

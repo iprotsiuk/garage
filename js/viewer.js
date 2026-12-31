@@ -481,7 +481,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   }
 
   return {
-    fetch, add, enter, follow, stand, hasNode: n => !!nodes[n], onShow: n => !!nodes[n]?.visible && !faint(n), has: id => of(id).length > 0,
+    fetch, add, enter, follow, stand, hasNode: n => !!nodes[n], fits: n => parts[owner[n]]?.spare === true || !spare(n), onShow: n => !!nodes[n]?.visible && !faint(n), has: id => of(id).length > 0,
     show(s, off, fallback, keep, rest) { reset(off, keep, rest); step = s.part ? s : null; ghosts = s.part && s.seeThrough || []; mark(); go(s.view ? { ...s.view, flip: over(s.part) } : { ...fallback, flip: over() }); },
     // the whole car from the side `v` looks from, as large as fits, and again once more of it has loaded
     overview(v) { reset(); mark(); go({ look: V(v.from).sub(V(v.at)).toArray(), get fit() { return Object.keys(nodes).filter(n => nodes[n].visible); } }); },
