@@ -1,0 +1,67 @@
+// What happens from the key to the running engine, step by step, for js/start.js.
+// kinds: what runs along the wires and pipes: [name, color].
+// moves, belts, engine: what turns, written as in the data/drive.js of a car that drives. `reach`: how far a part goes that `set` of a step moves, in degrees.
+// steps: `do` and `text` are read. `part` is the one that is marked, `parts` stay solid, and so does everything on a flow. `around`: what is seen through, without it the whole car.
+// look: from where it is seen, [driver's side, up, forward]. fit: what the picture has to hold, else all solid parts. crank: turns of the crankshaft in a second, slowed down. flows: 3D object names in the order it takes them.
+import circuits from './power/circuits.js';
+
+const leg = (circuit, i) => circuits[circuit].legs[i].path.map(s => typeof s === 'string' ? s : s.node).filter(Boolean);
+const flow = (kind, ...path) => ({ kind, path }), wire = (kind, circuit, i) => flow(kind, ...leg(circuit, i));
+const CRANK = .7, turns = (x, y, r, ...nodes) => ({ nodes, by: 'crank', at: [x, y, 0], axis: [0, 0, 1], times: CRANK / r });
+
+const battery = ['pwr_battery', 'pwr_battery_tray', 'pwr_battery_clamp', 'pwr_battery_mounts'], starter = ['pwr_starter', 'pwr_starter_housing', 'pwr_starter_boot'];
+const pedal = ['pedal_clutch', 'pedal_pad', 'pedal_pad_nuts', 'pedal_stopper', 'pedal_bushings', 'pedal_clevis_pin', 'pedal_clevis_spacer', 'pedal_clevis_washer', 'pedal_clevis_clip'], rod = ['pedal_clevis', 'pedal_push_rod', 'pedal_push_rod_locknut', 'pedal_master_piston'];
+const pulley = ['crank_pulley', 'crank_pulley_bolts', 'crank_pulley_boss', 'crank_pulley_lock_bolt', 'crank_sensor_plate'], sprocket = ['crank_sprocket', 'crank_sprocket_key'];
+const timing = [...sprocket, 'cam_sprocket_exhaust', 'cam_sprocket_intake', 'timing_belt', 'timing_idler', 'timing_tensioner'], front = [...pulley, 'alternator_belt', 'water_pump_pulley', 'water_pump_pulley_bolts', 'alternator_pulley', 'power_steering_belt', 'power_steering_pulley', 'ac_pulley'];
+const block = ['engine_block', 'cylinder_head', 'valve_cover', 'oil_pan'], engine = [...block, 'intake_manifold', 'exhaust_manifold', 'alternator', 'gearbox'];
+const sensorWires = ['engine_harness_front', 'engine_harness', 'pwr_pcm_plug', 'pwr_pcm'];
+
+export default {
+  name: 'Starting the engine',
+  kinds: { battery: ['Battery power', '#e0342b'], signal: ['Signal', '#1f7be0'], charge: ['Charging current', '#1f9d4d'], fluid: ['Clutch fluid', '#9a5a1c'], fuel: ['Fuel', '#e07a12'], air: ['Air', '#1ba0b8'] },
+  engine: { at: [0, 0, 0], tilt: 0, stroke: 1, rod: 1, pistons: [], rods: [], cylinders: [] },
+  moves: [
+    { nodes: [...pulley, ...sprocket], by: 'crank', at: [.07, -4.45, 0], axis: [0, 0, 1] },
+    { nodes: ['cam_sprocket_exhaust'], by: 'cam', at: [.74, -1.36, 0], axis: [0, 0, 1] }, { nodes: ['cam_sprocket_intake'], by: 'cam', at: [-.535, -1.365, 0], axis: [0, 0, 1] },
+    turns(.07, -2.94, .74, 'water_pump_pulley', 'water_pump_pulley_bolts'), turns(-1.7, -3.5, .3, 'alternator_pulley'), turns(1.7, -3.02, .57, 'power_steering_pulley'), turns(1.7, -4.6, .59, 'ac_pulley'),
+    { nodes: pedal, by: 'pedal', at: [5.74, -.831, -6.39], axis: [1, 0, 0] },
+    { nodes: rod, by: 'pedal', at: [5.74, 38.28, -6], axis: [1, 0, 0], times: .01 }, // a small turn around a point far above: the rod goes straight forward
+  ],
+  reach: { pedal: -23.5 },
+  // pulleys: x, y, radius and 1 for counterclockwise or -1, in order around the belt. `turn`: how far the belt goes for a turn of the crankshaft by one radian
+  belts: [
+    { node: 'timing_belt', turn: .24, z: -.124, wide: .2, long: .14, pulleys: [[.07, -4.45, .22, 1], [.865, -2.75, .29, -1], [.74, -1.36, .43, 1], [-.535, -1.365, .43, 1], [-.725, -2.75, .29, -1]] },
+    { node: 'alternator_belt', turn: CRANK, z: .45, wide: .12, long: .14, pulleys: [[.07, -4.45, .66, 1], [.07, -2.94, .69, 1], [-1.7, -3.5, .23, 1]] },
+    { node: 'power_steering_belt', turn: CRANK, z: .7, wide: .12, long: .14, pulleys: [[.07, -4.45, .64, 1], [1.7, -4.6, .54, 1], [1.7, -3.02, .53, 1]] },
+  ],
+  steps: [
+    { do: 'The key is off', text: 'The battery in the trunk always feeds three things: the starter cable, the engine bay fuse box and the ignition switch.',
+      parts: [...battery, ...starter, 'wire_fuses'], look: [-.75, .85, -.5], flows: [wire('battery', 'mainPower', 0), wire('battery', 'startKey', 0)] },
+    { do: 'Turn the key to ON', text: 'The ignition switch passes power on to the interior fuse box. The engine computer switches on the main relay, which gives it full power. The charge warning light comes on.',
+      parts: ['wire_fuses', 'cluster_column', 'cluster_new_case'], look: [-.4, .8, -.8], fit: ['pwr_pcm', 'wire_x03', 'fuse_box', 'wire_fuse_block', 'cluster_column'], flows: [wire('battery', 'startKey', 0), wire('battery', 'mainPower', 4), wire('signal', 'charging', 3)] },
+    { do: 'Press the clutch pedal all the way down', text: 'The pedal closes the starter interlock switch. Without it, the starter gets no signal. Clutch fluid moves the release fork, which separates the engine from the transmission.',
+      part: 'pedalClutch', parts: [...pedal, ...rod, 'pedal_bracket', 'pedal_interlock_switch', 'clutch_release_fork'], look: [.8, .55, -.75], set: { pedal: 1 }, flows: [flow('fluid', 'clutch_master_cylinder', 'clutch_pipe', 'clutch_hose', 'clutch_release_cylinder')] },
+    { do: 'Turn the key to START', text: 'The ignition switch sends 12 V through the closed interlock switch to terminal S of the starter.',
+      parts: [...pedal, ...rod, ...starter, 'cluster_column'], look: [-.5, 1, .7], set: { pedal: 1 }, flows: [wire('signal', 'startKey', 1), wire('signal', 'startKey', 2)] },
+    { do: 'The starter engages', text: 'The magnetic switch on the starter pushes a small gear into the teeth around the flywheel. Then it connects the battery cable to the motor, and the motor turns.',
+      part: 'pwrStarter', parts: starter, around: [...engine, 'pwr_starter_plug', 'pwr_start_e'], look: [-1, .25, .25], fit: [...starter, 'oil_pan'], set: { pedal: 1 }, crank: .1, flows: [flow('battery', 'pwr_cable_battery', 'pwr_starter_boot', 'pwr_starter')] },
+    { do: 'The starter turns the engine', text: 'The crankshaft moves the pistons. The timing belt turns both camshafts, which open the valves. A camshaft turns once for every two turns of the crankshaft.',
+      parts: [...timing, ...front], around: engine, look: [-.35, .25, 1], set: { pedal: 1 }, crank: .3 },
+    { do: 'The sensors find the position', text: 'The crankshaft sensor reads the teeth of the plate behind the crankshaft pulley, and the camshaft sensor reads the position of the camshaft. From both signals the engine computer works out when each cylinder needs fuel and spark.',
+      part: 'crankSensorBody', parts: [...pulley, 'crank_sensor', 'cam_sensor', 'cam_sprocket_intake', 'cam_sprocket_exhaust', 'timing_belt', ...sprocket], around: engine, look: [.55, .35, 1], fit: [...timing, 'crank_pulley', 'cam_sensor'], set: { pedal: 1 }, crank: .3,
+      flows: [flow('signal', 'crank_sensor', 'crank_sensor_wire', 'crank_sensor_connector', 'crank_sensor_lead', ...sensorWires), flow('signal', 'cam_sensor', 'cam_sensor_lead', ...sensorWires)] },
+    { do: 'The fuel pump runs', text: 'The engine computer switches on the fuel pump relay. The pump in the tank pushes fuel through the filter and the pipe under the car to the fuel rail on the engine.', specs: [['Fuel line pressure', '53–61 psi (370–420 kPa)']],
+      parts: ['fuel_tank'], look: [-.8, .75, .25], set: { pedal: 1 }, crank: .3, flows: [flow('fuel', 'fuel_pump_cover', 'fuel_tank_hoses', 'fuel_filter', 'underbody_fuel_pipe', 'fuel_feed_hose_rear', 'pulsation_damper', 'fuel_feed_hose_front', 'fuel_distributor')] },
+    { do: 'Air and fuel go in', text: 'The pistons pull in air through the air filter, the turbocharger and the intercooler. The throttle is closed, so the air takes the idle air passage around it. The injectors spray fuel in front of the intake valves.',
+      parts: [], around: engine, look: [.25, .7, 1], set: { pedal: 1 }, crank: .3,
+      flows: [flow('air', 'air_box', 'maf_sensor', 'air_hose_1', 'air_pipe_1', 'air_hose_4', 'turbocharger', 'air_pipe_2', 'air_hose_3', 'air_pipe_1', 'air_hose_2', 'air_pipe_3', 'air_hose_5', 'air_pipe_4', 'air_hose_6', 'charge_air_cooler', 'air_hose_7', 'air_pipe_5', 'air_hose_8', 'throttle_elbow', 'throttle_body', 'intake_manifold'), flow('fuel', 'fuel_feed_hose_front', 'fuel_distributor')] },
+    { do: 'The spark plugs fire', text: 'The engine computer switches the two ignition coils. Each coil fires two spark plugs at the same time: cylinders 1 and 4, then cylinders 2 and 3. The burning fuel pushes the pistons down, and the engine turns by itself.',
+      part: 'coils', parts: [...timing, ...front], around: engine, look: [-.55, .8, .75], fit: [...block, ...front], set: { pedal: 1 }, crank: .4, flows: [flow('signal', 'pwr_pcm', 'pwr_pcm_plug', 'engine_harness', 'ignition_harness_branch', 'ignition_coils')] },
+    { do: 'Release the key', text: 'The key springs back to ON and the signal to the starter stops. The small gear pulls back out of the flywheel, and the starter stops. The engine keeps running.',
+      part: 'pwrStarter', parts: [...starter, ...timing, ...front], around: [...engine, 'pwr_starter_plug', 'pwr_start_e'], look: [-1, .4, .75], set: { pedal: 1 }, crank: .8 },
+    { do: 'The alternator charges the battery', text: 'The alternator belt turns the alternator. The alternator supplies the car and charges the battery, and the charge warning light goes out.', specs: [['Idle speed', '750–850 rpm']],
+      part: 'alternator', parts: [...battery, ...front], look: [-.75, .85, .5], set: { pedal: 1 }, crank: .8, flows: [wire('charge', 'charging', 0)] },
+    { do: 'Let the clutch pedal up in neutral', text: 'The engine now turns the first shaft in the transmission too. In neutral the wheels get no drive, and the car stands still. With a gear in, the propeller shaft and the differential pass the drive on to the rear wheels.',
+      parts: [...pedal, ...rod, ...timing, ...front, 'gearbox', 'propeller_shaft', 'differential', 'rear_drive_shaft', 'rear_drive_shaft_r'], look: [-.8, .6, .35], crank: .8 },
+  ],
+};

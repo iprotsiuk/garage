@@ -142,11 +142,11 @@ void main() { at = position.xz; float d = abs(mod(pos.y + (at.y + base) * cos(he
   m.matrixAutoUpdate = false; m.renderOrder = -4; m.frustumCulled = false; return m;
 }
 // a white mark every so often on a belt, so that it can be seen running. `pulleys`: x, y, radius and 1 for counterclockwise or -1, in order around the belt
-function marks(D, b) {
+export function marks(D, b) {
   const P = b.pulleys, line = [], turn = 2 * Math.PI, legs = P.map(([x, y, r, s], i) => { const [u, v, q, t] = P[(i + 1) % P.length]; return Math.atan2(v - y, u - x) + Math.asin((s * r - t * q) / Math.hypot(u - x, v - y)); });
   P.forEach(([x, y, r, s], i) => { const from = legs.at(i - 1), sweep = ((legs[i] - from) * s % turn + turn) % turn, n = Math.max(2, Math.ceil(sweep / .12)); for (let k = 0; k <= n; k++) { const a = from + s * sweep * k / n; line.push([x + r * Math.sin(a) * s + .06 * Math.sin(a), y - r * Math.cos(a) * s - .06 * Math.cos(a)]); } });
   const at = [0]; line.push(line[0]); for (let i = 1; i < line.length; i++) at.push(at[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
-  const long = at.at(-1), n = Math.round(long / 1.6), m = new THREE.InstancedMesh(new THREE.BoxGeometry(.3, .012, b.wide), new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: .8 }), n), seat = move(V(D.engine.at)).multiply(spin(X, -D.engine.tilt * RAD)); m.frustumCulled = false;
+  const long = at.at(-1), n = Math.round(long / 1.6), m = new THREE.InstancedMesh(new THREE.BoxGeometry(b.long || .3, .012, b.wide), new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: .8 }), n), seat = move(V(D.engine.at)).multiply(spin(X, -D.engine.tilt * RAD)); m.frustumCulled = false;
   m.run = crank => { for (let k = 0; k < n; k++) { const d = ((k / n * long - crank * b.turn) % long + long) % long; let i = 1; while (at[i] < d) i++; const [x, y] = line[i - 1], [u, v] = line[i], t = (d - at[i - 1]) / (at[i] - at[i - 1] || 1); m.setMatrixAt(k, seat.clone().multiply(move(new THREE.Vector3(x + (u - x) * t, y + (v - y) * t, b.z))).multiply(spin(Z, Math.atan2(v - y, u - x)))); } m.instanceMatrix.needsUpdate = true; };
   return m;
 }

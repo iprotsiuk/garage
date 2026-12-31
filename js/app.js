@@ -195,7 +195,7 @@ let rewrite = null;
 function redraw() { const text = draft?.text(); draft = null; (screen || home)(); if (text != null) rewrite?.(text); }
 // `section`: the part of the app this screen belongs to, `far`: how much of the job is behind, from 0 to 1
 function frame({ mode, title = '', up, stage = '', count = '', tag = '', section = 'jobs', far = 0 }) {
-  shutPart(); settle($('sheet')); $('noteOpen')?.remove();
+  shutPart(); motor?.stop(); settle($('sheet')); $('noteOpen')?.remove();
   document.body.dataset.mode = mode; $('title').textContent = title; $('stage').textContent = stage; $('count').textContent = count; $('sub').hidden = !stage && !count;
   $('up').hidden = !up; if (up) { $('upText').textContent = up[0]; $('up').onclick = up[1]; }
   for (const b of $('sections').children) if (b.dataset.section === section) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -561,18 +561,33 @@ function guide(id, at) {
   live = { mode: 'guide', job: id, next, back }; view?.enter(area, using(job, area), job.shows, s.side); when(needs(job, area, s), areas[area].name, () => { view.show(follow(s), offCar(steps, at, before, root(id)), areas[area].view, held(steps, at, before), atRest(root(id))); bodyButtons(); });
 }
 
+// ---- what happens when the engine starts, for cars that have data/start.js. Play goes on by itself, Pause stays on the step
+let motor = null, plays = false;
+$('starting').onclick = async () => { motor ||= (await import('./start.js')).starter(car.start, view); if (browsing()) { plays = true; openStart(0); } };
+function openStart(at) {
+  leave(); const { name, kinds, steps } = car.start, s = steps[at], end = at === steps.length - 1; if (!browsing() && live.mode !== 'start') view?.showAll();
+  screen = () => openStart(at); frame({ mode: 'guide', title: name, up: ['Whole car', home], count: `Step ${at + 1} of ${steps.length}`, far: (at + 1) / steps.length, tag: s.part ? parts[s.part].name : '' }); awake(true);
+  const to = k => openStart(k), on = () => { if (end) { plays = false; label(); } else to(at + 1); }, next = () => end ? home() : to(at + 1), back = () => at ? to(at - 1) : home();
+  const play = el('button', { id: 'play', on: () => { if (!plays && end) { plays = true; return to(0); } plays = !plays; label(); motor.then(plays ? on : null); } }), label = () => { play.textContent = plays ? 'Pause' : end ? 'Replay' : 'Play'; }; label();
+  const prev = el('button', { on: back, title: 'Left arrow key' }, arrow()); prev.setAttribute('aria-label', 'Previous step');
+  const list = fold('steps', 'All steps', '', el('ol', { id: 'outline' }, ...steps.map((x, k) => { const b = el('button', { className: k < at ? 'past' : '', on: () => to(k) }, el('b', { textContent: k + 1 }), el('span', { textContent: x.do })); if (k === at) b.setAttribute('aria-current', 'step'); return el('li', {}, b); }))); list.addEventListener('toggle', centre);
+  $('sheet').replaceChildren(el('div', { id: 'now' }, el('p', { id: 'do', textContent: s.do }), el('p', { className: 'why', textContent: s.text }), s.specs && specTable(s.specs), el('ul', { id: 'kinds' }, ...[...new Set((s.flows || []).map(f => f.kind))].map(k => { const dot = el('i', {}); dot.style.background = kinds[k][1]; return el('li', {}, dot, kinds[k][0]); })), s.crank && el('small', { textContent: 'Slowed down' })), list, el('nav', {}, prev, play, nextButton(end ? 'Finish' : 'Next', next)));
+  live = { mode: 'start', next, back }; centre(); view.enter('car');
+  when([...new Set(motor.needs(at).map(partAt).filter(Boolean).map(fileOf))], 'car', () => { motor.show(at, plays ? on : null); bodyButtons(); });
+}
+
 // ---- driving, for cars that have data/drive.js. The start screen, the wiring and every job end it
 let wheel = null;
 $('driving').onclick = async () => { const { drive } = await import('./drive.js'); if (wheel || !view || !browsing()) return; closePart(); wheel = drive(car.drive, { ...view, look(v) { closePart(true); view.look(v); } }, $('view'), () => { wheel = null; delete document.body.dataset.driving; bodyButtons(); if (screen === openWiring) view.wiring(true); }); document.body.dataset.driving = ''; bodyButtons(); };
 const park = () => wheel?.stop();
-const bodyButtons = () => { $('driving').hidden = !view || !car.drive || !browsing() || !!wheel; $('hood').hidden = !view?.hasHood(); $('body').hidden = !view?.hasBody(); if (!view) return; $('hood').textContent = view.raised() ? 'Close hood' : 'Open hood'; $('body').textContent = view.stripped() ? 'Show body' : 'Hide body'; };
+const bodyButtons = () => { $('driving').hidden = !view || !car.drive || !browsing() || !!wheel; $('starting').hidden = !view || !car.start || !browsing() || !!wheel; $('hood').hidden = !view?.hasHood(); $('body').hidden = !view?.hasBody(); if (!view) return; $('hood').textContent = view.raised() ? 'Close hood' : 'Open hood'; $('body').textContent = view.stripped() ? 'Show body' : 'Hide body'; };
 $('hood').onclick = () => { view.raiseHood(!view.raised()); bodyButtons(); };
 $('undo').onclick = () => view.undo(); $('showAll').onclick = () => view.showAll();
 $('body').onclick = () => { view.stripBody(!view.stripped()); bodyButtons(); const id = document.body.dataset.part; if (id && view.stripped() && view.inBody(id)) closePart(); };
 $('unname').onclick = () => closePart(); $('hideNamed').onclick = hidePart;
 $('reset').onclick = () => { view.recentre(); $('reset').hidden = true; };
 // ---- mouse and keyboard, or fingers
-const list = finger.matches ? [['Turn', 'Drag'], ['Move', 'Drag with two fingers'], ['Zoom', 'Pinch'], ['Name of a part', 'Tap'], ['Zoom to a part', 'Double tap']] : [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ...car.drive ? [['Drive', 'G'], ['Gas, brake and steering', '↑ ↓ ← →']] : [], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
+const list = finger.matches ? [['Turn', 'Drag'], ['Move', 'Drag with two fingers'], ['Zoom', 'Pinch'], ['Name of a part', 'Tap'], ['Zoom to a part', 'Double tap']] : [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ...car.start ? [['Start the engine', 'E']] : [], ...car.drive ? [['Drive', 'G'], ['Gas, brake and steering', '↑ ↓ ← →']] : [], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
 $('keyList').append(...list.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
 const showKeys = on => { $('keyList').hidden = !on; $('keys').setAttribute('aria-expanded', String(on)); };
 $('keys').onclick = () => showKeys($('keyList').hidden);
@@ -584,7 +599,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!$('keyList').hidden) showKeys(false); else if (typing) { e.target.value = ''; find(''); e.target.blur(); } else if (shownTool) hideNeeds(); else closePart(); return; }
   if (typing) return;
   if (e.key === 'ArrowRight') return live.next?.(); if (e.key === 'ArrowLeft') return live.back?.(); if (e.repeat) return;
-  const k = e.key.toLowerCase(), press = id => { if ($(id) && !$(id).closest('[hidden]') && !$(id).disabled) $(id).click(); }, button = { b: 'body', r: 'reset', u: 'undo', o: 'hood', g: 'driving', a: 'showAll', h: 'hide', i: 'isolate', f: 'zoom' }[k];
+  const k = e.key.toLowerCase(), press = id => { if ($(id) && !$(id).closest('[hidden]') && !$(id).disabled) $(id).click(); }, button = { b: 'body', r: 'reset', u: 'undo', o: 'hood', g: 'driving', e: 'starting', a: 'showAll', h: 'hide', i: 'isolate', f: 'zoom' }[k];
   if (button) press(button); else if (k === '/') { e.preventDefault(); $('search').select(); } else if (/^[1-9]$/.test(k)) $('answers')?.querySelectorAll('button')[k - 1]?.click();
 });
 // the name of the part under the pointer

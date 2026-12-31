@@ -1,0 +1,71 @@
+// What happens from the key to the running engine, step by step. The steps, the parts at work and what turns are in the car's data/start.js.
+// The rest of the car goes see-through, lights run along the modeled wires, pipes and hoses, and what turns goes far slower than on a real car
+import { THREE } from './scene.js';
+import { rig, marks } from './drive.js';
+
+const RAD = Math.PI / 180, still = matchMedia('(prefers-reduced-motion: reduce)').matches, near = (a, b, d) => Math.abs(b - a) <= d ? b : a + Math.sign(b - a) * d;
+const nodesOf = s => [...new Set([...s.parts || [], ...(s.flows || []).flatMap(f => f.path)].filter(n => typeof n === 'string'))];
+
+// ---- the way through a chain of objects: from one to the next where they are closest, and inside each one along its surface points
+const GAP = .18, WIDE = 3; // from light to light, and how many of them are averaged, so that the line runs down the middle of a pipe
+const dist = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2, middle = p => [0, 1, 2].map(k => p.reduce((s, q) => s + q[k], 0) / p.length);
+const nearest = (list, to) => { let best = 0; list.forEach((p, i) => { if (dist(p, to) < dist(list[best], to)) best = i; }); return best; };
+// the points of two objects that are closest to each other
+function meet(a, b) { let best = Infinity, out = [a[0], b[0]]; for (const p of a) for (const q of b) { const d = dist(p, q); if (d < best) { best = d; out = [p, q]; } } return out; }
+// short steps cost much less than one long one, so the way follows the object and never cuts across
+function through(list, from, to) {
+  const n = list.length, cost = new Float32Array(n).fill(Infinity), by = new Int32Array(n).fill(-1), done = new Uint8Array(n), a = nearest(list, from), b = nearest(list, to); cost[a] = 0;
+  for (;;) { let i = -1; for (let k = 0; k < n; k++) if (!done[k] && (i < 0 || cost[k] < cost[i])) i = k; if (i === b || i < 0) break; done[i] = 1; for (let k = 0; k < n; k++) if (!done[k]) { const c = cost[i] + dist(list[i], list[k]) ** 1.5; if (c < cost[k]) { cost[k] = c; by[k] = i; } } }
+  const out = []; for (let i = b; i >= 0; i = by[i]) out.unshift(list[i]); return out;
+}
+// from a point on the surface to the middle of the pipe or wire there
+const core = (list, q) => { for (let i = 0; i < 2; i++) { const by = list.filter(p => dist(p, q) < .2); if (by.length > 2) q = middle(by); } return q; };
+// evenly spaced points: { at, gone: how far along, open: 1 where the car has no model of the wire }
+function way(stops, points) {
+  const sets = stops.map(s => typeof s === 'string' ? points(s) : [s]).filter(p => p.length); if (sets.length < 2) return [];
+  const ends = sets.slice(1).map((p, i) => meet(sets[i], p)), raw = [];
+  sets.forEach((p, i) => { const from = ends[i - 1]?.[1] || middle(p), to = ends[i]?.[0] || middle(p); through(p, from, to).forEach((q, k) => raw.push({ q: core(p, q), open: k === 0 && i > 0 && dist(...ends[i - 1]) > .5 })); });
+  const line = [{ q: raw[0].q, open: 0 }]; let rest = GAP;
+  for (let i = 1; i < raw.length; i++) { const a = raw[i - 1].q, b = raw[i].q, L = Math.sqrt(dist(a, b)); let at = rest; for (; at <= L; at += GAP) line.push({ q: a.map((v, k) => v + (b[k] - v) * at / L), open: +raw[i].open }); rest = at - L; }
+  return line.map((o, i) => { const w = Math.min(WIDE, i, line.length - 1 - i); return { at: middle(line.slice(i - w, i + w + 1).map(p => p.q)), gone: i * GAP, open: o.open }; });
+}
+const LIGHTS = { vertexShader: `attribute float gone, open; uniform float run, size, least; varying float on;
+void main() { float d = fract((run - gone) / 5.); on = mix(.26, 1., pow(1. - d, 5.)) * mix(1., step(.5, fract(gone / .72)) * .7, open); vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = clamp(size * mix(.08, .16, on) / -p.z, least * mix(1., 2.2, on), 40.); }`,
+fragmentShader: `uniform vec3 color; varying float on; void main() { float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; gl_FragColor = vec4(mix(color, vec3(1.), .55 * smoothstep(.7, 1., on) * (1. - r)), on * (1. - smoothstep(.75, 1., r))); }` };
+
+export function starter(D, view) {
+  const pose = rig({ pivot: { low: [0, 0, 0], high: [0, 1, 0] }, axis: [0, 0, 0], base: 1, track: 1, turns: 1, bar: 0, ...D }, view.hasNode), belts = D.belts.map(b => ({ b, m: marks(D, b) }));
+  const s = { crank: 0, speed: 0, set: Object.fromEntries(Object.keys(D.reach).map(k => [k, 0])), run: 0 }; let step = null, lights = [], asked = 0, last = 0, left = 0, onEnd = null;
+  const points = n => view.hasNode(n) ? view.cloudsOf(n).flatMap(c => Array.from({ length: c.n }, (_, i) => [c.p[i * 3], c.p[i * 3 + 1], c.p[i * 3 + 2]])) : [];
+  function light(f) {
+    const w = way(f.path, points), g = new THREE.BufferGeometry(), put = (name, k, list) => g.setAttribute(name, new THREE.Float32BufferAttribute(list, k)); put('position', 3, w.flatMap(p => p.at)); put('gone', 1, w.map(p => p.gone)); put('open', 1, w.map(p => p.open));
+    const m = new THREE.Points(g, new THREE.ShaderMaterial({ ...LIGHTS, uniforms: { run: { value: 0 }, size: { value: 1 }, least: { value: 3 * Math.min(devicePixelRatio, 2) }, color: { value: new THREE.Color(D.kinds[f.kind][1]).convertLinearToSRGB() } }, transparent: true, depthTest: false, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 9; return m;
+  }
+  const clear = () => { for (const m of lights) { view.scene.remove(m); m.geometry.dispose(); m.material.dispose(); } lights = []; };
+  function paint() {
+    const canvas = document.getElementById('gl'), size = canvas.height / Math.tan(view.camera.fov * RAD / 2) / 2; for (const m of lights) { m.material.uniforms.run.value = s.run; m.material.uniforms.size.value = size; }
+    for (const { b, m } of belts) { m.visible = view.onShow(b.node); if (m.visible) m.run(s.crank); }
+    const both = v => ({ 1: v, [-1]: v }), shown = { crank: s.crank, shaft: 0, fore: 0, front: both(0), rear: both(0) }; for (const k in s.set) shown[k] = both(s.set[k] * D.reach[k] * RAD);
+    view.drive(pose({ shown, steer: 0, travel: { front: both(0), rear: both(0) }, rpm: 0, gas: 0, brake: 0, v: 0, angle: () => 0 }), []);
+  }
+  function frame(now) {
+    const gone = last ? (now - last) / 1000 : 0, dt = Math.min(.05, gone); last = now; tick(dt); paint(); asked = requestAnimationFrame(frame);
+    if (onEnd && (left -= Math.min(1, gone)) <= 0) { const f = onEnd; onEnd = null; f(); }
+  }
+  function tick(dt) {
+    s.speed = still ? 0 : near(s.speed, step.crank || 0, dt * .4); s.crank += s.speed * 2 * Math.PI * dt; s.run += still ? 0 : dt * 6;
+    for (const k in s.set) s.set[k] = near(s.set[k], step.set?.[k] || 0, still ? 1 : dt * 1.4);
+  }
+  return {
+    // `then` is called once there was time to read the step
+    show(i, then) {
+      step = D.steps[i]; clear(); view.stage(nodesOf(step), step.around, step); view.scene.add(...belts.map(b => b.m)); lights = (step.flows || []).map(light); if (lights.length) view.scene.add(...lights);
+      left = 3 + (step.do + step.text).split(' ').length * .3; onEnd = then; last = 0; cancelAnimationFrame(asked); tick(0); paint(); asked = requestAnimationFrame(frame);
+    },
+    needs: i => [...nodesOf(D.steps[i]), ...D.steps[i].around || []],
+    // Play or Pause while a step is on show
+    then(f) { onEnd = f; },
+    stop() { if (!step) return; step = onEnd = null; cancelAnimationFrame(asked); clear(); view.scene.remove(...belts.map(b => b.m)); view.drive({}, []); },
+    state: s, tick(dt) { tick(dt); paint(); }, ways: () => lights.map(m => m.geometry.attributes.position.count),
+  };
+}

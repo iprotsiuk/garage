@@ -42,6 +42,7 @@ summary::after{content:"";width:9px;height:9px;margin:-5px 4px 0 2px;border:soli
 .tick{display:flex;gap:12px;padding:11px 0;cursor:pointer}.tick input{flex:none;width:19px;height:19px;margin:2px 0 0;accent-color:var(--mark)}.tick b,.tick small{display:block}.tick b{line-height:1.25;font-weight:600}.tick small{margin-top:3px;font-size:15px;color:var(--soft)}
 .option{display:flex;align-items:center;gap:10px}.option .tick{flex:1}.option .quiet{flex:none;margin:0 -8px 0 0}.option~p{margin:-4px 0 11px 31px;font-size:15px;color:var(--soft)}
 .clash{margin:0 0 20px}.clash,.option~.clash{padding-left:10px;border-left:3px solid var(--ink);color:var(--ink)}
+#now .why{margin:0 0 16px;text-wrap:pretty}#kinds{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;padding:0;list-style:none;font-size:15px}#kinds li{display:flex;align-items:center;gap:8px}#kinds i{width:11px;height:11px;border-radius:50%}
 #does{margin:0 0 20px;text-wrap:pretty}
 /* the steps that need a tool, beside its row */
 .row[aria-expanded=true]{background:var(--over)}.tool{display:block}.tool+.tool{margin-top:3px}
