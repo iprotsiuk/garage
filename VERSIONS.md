@@ -1,6 +1,6 @@
 # Versions
 
-Live: v45, page 1798656711-e022
+Live: v46, page 1798711613-9c57
 
 `Live` is the version on the app page. Each version ends with a commit named after it, for example `v2: ...` (v1 is the first commit). How to save one or go back: `./update.py --help`. Times are UTC. The history in git starts at v28, so `back` can't go further back than that.
 
@@ -51,4 +51,4 @@ Live: v45, page 1798656711-e022
 | v43 | 2026-12-29 18:14 | The 2023 Ram 1500, a car that turns much more smoothly, and a small * for what is still to confirm<br>New car: the 2023 Ram 1500 Big Horn crew cab, inside and out, with 28 jobs from oil and brakes to coolant and battery. Built by the truck's owner.<br>The car turns much more smoothly, above all on phones and with the body hidden.<br>What nobody has confirmed on a real car yet now has a small * instead of a boxed label.<br>Two wiper checks of the 1995 GMC Sonoma are shorter and fit on the screen. |
 | v44 | 2026-12-29 22:08 | The 2014 Jeep Wrangler Unlimited, and the builders of the Jeep and the Ram by name<br>New car: the 2014 Jeep Wrangler Unlimited, built by @TheBoatsy, with 15 wiring circuits you can follow in 3D. It has no jobs yet<br>The 2023 Ram 1500 now names its builder, @jesseshearin-code<br>The garage now has six cars |
 | v45 | 2026-12-30 18:45 | The 2006 Mazda MX-5 NC 1.8, and seven more guides for the 2023 Ram 1500<br>New car: the 2006 Mazda MX-5 NC 1.8, built by @andreffborges from their own scans, with 96 jobs and 35 wiring circuits<br>The 2023 Ram 1500 has seven new guides that find the cause first, from an engine that won't start to a shake at highway speed, by @vibe-coder-jesse<br>The Ram's light jobs now cover its LED lights |
-| v46 | 2026-12-31 10:05 | Start the engine, step by step from the key to the gears, and the wiring of the engine computer |
+| v46 | 2026-12-31 10:05 | Start the engine, step by step from the key to the gears, and the wiring of the engine computer<br>New for the 2005 Mazdaspeed MX-5: "Start the engine" shows in 20 steps what happens from turning the key to the engine running, with the key, gauges, starter, fuel pump and spark<br>See inside: cylinder 1 cut open through all four strokes, the timing belt moving, and a slider that shifts the gears one by one<br>Five new wiring circuits for the engine computer: main relay, fuel pump, sensors, ignition coils and injectors<br>Cars that are still being worked on now say "Early model" on the Cars screen<br>A lit part no longer stays invisible after the page loads |
