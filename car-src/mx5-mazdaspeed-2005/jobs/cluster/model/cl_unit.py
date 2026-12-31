@@ -71,7 +71,7 @@ mat('cl_white',(226,227,222),.5,uvs=.3);mat('cl_plate',(37,38,41),.62,0,GR,1.0,u
 mat('cl_silver',(181,183,185),.46,.25,tex=W+'/cl_speck.png',uvs=.8);mat('cl_cream',(238,233,215),.55);mat('cl_ink',(37,38,45),.6);mat('cl_inkblk',(20,20,22),.6);mat('cl_zone',(214,64,46),.55);mat('cl_zonew',(232,226,222),.55)
 mat('cl_smoke',(62,64,69),.5);mat('cl_lamp',(34,37,41),.42);mat('cl_screen',(25,26,29),.7);mat('cl_needle',(214,42,40),.28,coat=.4);mat('cl_needlehi',(240,112,104),.25);mat('cl_lcd',(178,184,128),.32,coat=.3)
 mat('cl_glass',(170,176,180),.04,0,alpha=.04);mat('cl_clear',(214,221,224),.08,0,alpha=.3);mat('cl_copper',(196,122,78),.35,.85);mat('cl_solder',(168,166,158),.3,.9);mat('cl_screwst',(186,178,156),.32,.9);mat('cl_bulbgrey',(92,92,88),.6)
-mat('cl_purple',(66,40,126),.5);mat('cl_plugw',(226,222,206),.5);mat('cl_plugk',(28,28,30),.5);mat('cl_tape',(23,23,25),.68,0,GR,.4,uvs=.35);mat('cl_blkscrew',(24,24,26),.4,.4);mat('cl_blue',(24,92,176),.35,coat=.4)
+mat('cl_sign',(58,60,64),.5);mat('cl_purple',(66,40,126),.5);mat('cl_plugw',(226,222,206),.5);mat('cl_plugk',(28,28,30),.5);mat('cl_tape',(23,23,25),.68,0,GR,.4,uvs=.35);mat('cl_blkscrew',(24,24,26),.4,.4);mat('cl_blue',(24,92,176),.35,coat=.4)
 WC={'or':(206,112,40),'gn':(44,126,84),'gy':(120,124,132),'br':(112,74,52),'rd':(178,44,42),'ye':(212,178,60),'wh':(214,212,204),'bu':(52,86,160),'pu':(118,80,130),'bk':(34,34,36),'pk':(206,140,148),'lg':(128,186,120)}
 for k,c in WC.items():mat('cl_w'+k,c,.45)
 def make(name,g,mt,ang=33):
@@ -239,6 +239,10 @@ def pan(x,y,z,r,h,mt,a=20,washer=0,n=18):
     if washer:g=g+rod((0,0,-.05),(0,0,.045),washer,n)
     return paint(g,mt).translate((x,y,z))
 # ------------------------------------------------------------------ dials with their screws
+def pin(x,y,a):
+    """the stop that the needle at angle a leans on"""
+    d=a+90;q=(x+2.33*math.cos(rad(a))+.13*math.cos(rad(d)),y+2.33*math.sin(rad(a))+.13*math.sin(rad(d)))
+    return paint(rev([(0,-.02),(.17,-.02),(.17,.05),(.12,.1),(.045,.12),(.036,.95),(.02,1.0),(0,1.0)],(*q,0),N3,14),'cl_black')
 SM=lambda k:[(-1.23,-.6),(1.23,-.6)] if k=='oil' else [(-1.33,-.62),(1.33,-.62)]
 def faces(which):
     new=which=='new';base='cl_silver' if new else 'cl_cream';ink='cl_ink' if new else 'cl_inkblk';lamp='cl_smoke' if new else 'cl_lamp';P=[]
@@ -248,7 +252,7 @@ def faces(which):
     s=[]
     for c in(TACH,SPEED):s+=[pan(c[0]+d*1.24,c[1]+.02,0,.155,.15,'cl_blkscrew',12,.185) for d in(-1,1)]
     for k,(c,*_) in SMALL.items():s+=[pan(c[0]+a,c[1]+b,0,.155,.15,'cl_blkscrew',30,.18) for a,b in SM(k)]
-    P.append(make('b',union(s),'cl_blkscrew'));return join(f'cluster_{which}_faces',P)
+    s+=[pin(*TACH,TA(0)),pin(*SPEED,SA(0))];P.append(make('b',union(s),'cl_blkscrew'));return join(f'cluster_{which}_faces',P)
 # ------------------------------------------------------------------ needles
 def needle(l0,l1,w0,w1,z,tail=0):
     """red bar with a ridge, from -l0 (tail) to l1"""
@@ -261,18 +265,30 @@ def needle(l0,l1,w0,w1,z,tail=0):
     f+=[tuple(range(5,-1,-1)),tuple(range(18,24))];mi+=[0,0];o=obj('n',v,f,None,False);bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(o.data);bm.free()
     for x in('cl_needle','cl_needlehi'):o.data.materials.append(MATS[x])
     o.data.polygons.foreach_set('material_index',mi);return o
+GAUGES={'tach':(TACH,TA(0),(1.72,3.36,.2,.13,.62,.25),.735,1.28,40),'speed':(SPEED,SA(0),(1.72,3.36,.2,.13,.62,.25),.735,1.28,40),
+    **{k:((SMALL[k][0][0],SMALL[k][0][1]+PIV[k]),a,(.2,1.62 if k=='oil' else 1.82,.15,.1,.5),.57 if k=='oil' else .65,1.08,32) for k,a in(('oil',133.5),('fuel',130),('temp',138))}}   # axis, angle at rest, needle, hub
 def needles(which):
-    P=[];s=[]
-    def hub(x,y,r,h,seg):
-        s.append(paint(rev([(0,.32),(r*1.0,.32),(r*1.0,h-.08),(r*.93,h),(0,h)],(x,y,0),N3,seg),'cl_black'));s.append(paint(rod((x,y,-.02),(x,y,.4),.13,12),'cl_black'))
+    """each needle with its hub is an object of its own, because it turns on its own axis"""
+    for k,((x,y),a,n,r,h,seg) in GAUGES.items():
+        s=[paint(rev([(0,.32),(r*1.0,.32),(r*1.0,h-.08),(r*.93,h),(0,h)],(x,y,0),N3,seg),'cl_black'),paint(rod((x,y,-.02),(x,y,.4),.13,12),'cl_black')]
         if which=='old':s.append(paint(rev([(0,h-.01),(r*1.03,h-.01),(r*1.03,h+.07),(r*.98,h+.12),(r*.88,h+.13),(r*.84,h+.105),(0,h+.12)],(x,y,0),N3,seg),'cl_chrome'))
-    for c,a in((TACH,TA(0)),(SPEED,SA(0))):
-        hub(*c,.735,1.28,40);P.append(move(needle(1.72,3.36,.2,.13,.62,.25),*c,0,a))
-        d=a+90;q=(c[0]+2.33*math.cos(rad(a))+.13*math.cos(rad(d)),c[1]+2.33*math.sin(rad(a))+.13*math.sin(rad(d)))      # the needle leans on the pin
-        s.append(paint(rev([(0,-.02),(.17,-.02),(.17,.05),(.12,.1),(.045,.12),(.036,.95),(.02,1.0),(0,1.0)],(*q,0),N3,14),'cl_black'))
-    for k,a in(('oil',133.5),('fuel',130),('temp',138)):
-        c=SMALL[k][0];x,y=c[0],c[1]+PIV[k];L=1.62 if k=='oil' else 1.82;hub(x,y,.57 if k=='oil' else .65,1.08,32);P.append(move(needle(.2,L,.15,.1,.5),x,y,0,a))
-    P.append(make('h',union(s),'cl_black'));return join(f'cluster_{which}_needles',P)
+        J[f'cluster_{which}_needle_{k}']=dict(p=[x,y,0],d=[0,0,1],size=.26)
+        yield join(f'cluster_{which}_needle_{k}',[move(needle(*n),x,y,0,a),make('h',union(s),'cl_black')]),(x,y,0)
+# ------------------------------------------------------------------ warning lights: the signs that light up on the dark windows
+def arcs(r,w,a=52):return [sector(c-a,c+a,r-w/2,r+w/2,14) for c in(0,180)]
+def ring_(x,y,r,w):return circ(x,y,r+w/2,32)-circ(x,y,r-w/2,32)
+def sign_charge():
+    b=lambda x0,x1,y0,y1:pol([(x0,y0),(x1,y0),(x1,y1),(x0,y1)])
+    return add(stroke([(-.4,-.26),(.4,-.26),(.4,.2),(-.4,.2)],.055,True),b(-.3,-.14,.2,.3),b(.14,.3,.2,.3),b(-.3,-.12,-.05,.0),b(.12,.3,-.05,.0),b(.185,.235,-.115,.065))
+def sign_brake():return add(ring_(0,.1,.23,.05),*[c.translate((0,.1)) for c in arcs(.35,.05)],pol([(-.03,.06),(.03,.06),(.04,.24),(-.04,.24)]),circ(0,-.01,.038,12),word('BRAKE',.17,'Inter-Bold.otf',0,-.33,1.05))
+def sign_airbag():return add(circ(-.2,.06,.17,28),circ(.14,.27,.09,20),stroke([(.17,.1),(.1,-.18),(-.22,-.24)],.13),stroke([(.33,.12),(.22,-.32),(-.1,-.36)],.05),stroke([(-.42,-.1),(-.3,-.3)],.05))
+def sign_abs():return add(ring_(0,0,.29,.05),*arcs(.41,.05),word('ABS',.17,'Inter-Bold.otf',0,0,1.05))
+def sign_engine():return add(stroke([(-.24,.16),(.12,.16),(.2,.07),(.3,.07),(.3,-.2),(.2,-.2),(.12,-.28),(-.14,-.28),(-.24,-.18)],.055,True),stroke([(-.05,.16),(-.05,.28)],.055),stroke([(-.17,.29),(.07,.29)],.055),stroke([(-.24,-.03),(-.37,-.03)],.055),stroke([(-.38,.1),(-.38,-.16)],.055),stroke([(.4,.12),(.4,-.24)],.055),stroke([(.3,-.06),(.4,-.06)],.055))
+# which light is in which window: the drawing of the instrument cluster in Mazda's 2005 MX-5 Quick Tips, page 4
+LIGHT={'charge':(sign_charge,(-.5,-2.3,.2),'plate'),'brake':(sign_brake,(-.56,-3.36,.2),'plate'),'airbag':(sign_airbag,(.5,-2.3,.2),'plate'),'abs':(sign_abs,(TACH[0]-.28,TACH[1]-2.62,0),'faces'),'engine':(sign_engine,(SPEED[0]+.28,SPEED[1]-2.62,0),'faces')}
+SIGN={'engine':.92}
+def light(k):
+    f,(x,y,z),on=LIGHT[k];J['light_'+k]=dict(p=[x,y,z],d=[0,0,1],size=.8,on=on);g=f();return make('cluster_old_light_'+k,ex(g.scale((SIGN.get(k,1),)*2).simplify(.002),-.02,.02).translate((x,y,z)),'cl_sign'),(x,y,z)
 # ------------------------------------------------------------------ window plate
 
 def window():
@@ -554,7 +570,9 @@ def place(o,p=(0,0,0),local=False):
 def main():
     tracks();t={}
     for w in('old','new'):
-        for f in(faces,needles,plate):place(f(w))
+        for f in(faces,plate):place(f(w))
+        for o,p in needles(w):place(o,p)
+    for k in LIGHT:o,p=light(k);place(o,p);q=twin(o,'cluster_new_light_'+k);q.location=o.location;OUT.append(q)
     for n,f in(('case',caseg),('circuit',circuit),('odometer',odometer),('glass',glass)):
         o=f();o.name='cluster_old_'+n;place(o);q=twin(o,'cluster_new_'+n);q.location=o.location;OUT.append(q)
     sc=make('cluster_screw_1',cscrew(),'cl_screwst',38);place(sc,SEAT[1],True)

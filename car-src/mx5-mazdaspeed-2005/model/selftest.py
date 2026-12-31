@@ -2,8 +2,8 @@
 Run it after a change to one of them."""
 import os,sys,subprocess,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from check import *
-import bmesh
-bad=0
+import bmesh,anchors
+bad=0;SEAT=anchors.at('head.injector.1')
 obs={o.name:o for o in load()};D=WORK+'/selftest';os.makedirs(D,exist_ok=True)
 def move(o,d,sel=None):
     for v in o.data.vertices:
@@ -12,6 +12,7 @@ CASES=[('moved_away','turbocharger',lambda o:move(o,(12,0,6)),'FLOATS'),
  ('poked_in','alternator',lambda o:move(o,(-2,0,0)),'APART'),
  ('cut_in_two','oil_pan',lambda o:cut(o),'IN PIECES'),
  ('beside_hole','iat_sensor_1',lambda o:move(o,(0,.6,0)),'NO SEAT'),
+ ('injector_beside_hole','fuel_distributor_fittings',lambda o:move(o,(0,.6,0),lambda p:(p-SEAT).length<6 and abs(p.y-SEAT.y)<1.6),'NO SEAT'),
  ('one_bolt_off','gearbox_bolts',lambda o:far(o),'FLOATS')]
 def cut(o):
     bm=bmesh.new();bm.from_mesh(o.data);y=sum(v.co.y for v in bm.verts)/len(bm.verts);bmesh.ops.delete(bm,geom=[f for f in bm.faces if abs(f.calc_center_median().y-y)<2.5 or min(v.co.y for v in f.verts)<y<max(v.co.y for v in f.verts)],context='FACES');bm.to_mesh(o.data);bm.free()

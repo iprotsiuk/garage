@@ -37,7 +37,7 @@ Other cars are in `cars/KEY/` and `car-src/KEY/`, see `car-src/README.md`. Their
 
 Rules for the content: `docs/jobs.md`, `docs/checks.md`, `docs/joints.md`.
 
-Never edit these by hand: `data/joins.js` (approving rebuilds it; in a conflict take main's side) and `VERSIONS.md` (publishing writes it). `checks/known.json` holds the known notes: `./update.py check --accept` adds yours, commit it with your change.
+Never edit these by hand: the first car's `data/joins.js` (approving rebuilds it; in a conflict take main's side) and `VERSIONS.md` (publishing writes it). `checks/known.json` holds the known notes: `./update.py check --accept` adds yours, commit it with your change.
 
 Never commit photos, car scans, manual pages, rendered check pictures, keys or the VIN.
 
