@@ -7,5 +7,13 @@ export default {
   exhaustCamshaft: { does: 'Opens the exhaust valves. The timing belt turns it at half the speed of the crankshaft.' },
   intakeValves: { does: 'Let air and fuel into the cylinders. Springs close them.' },
   exhaustValves: { does: 'Let the exhaust gas out of the cylinders. Springs close them.' },
+  flywheel: { does: 'Keeps the engine turning evenly. The starter turns the engine by the teeth around it, and the clutch presses against its rear side.' },
+  clutchDisc: { does: 'Passes the turning of the engine on to the transmission while it is pressed against the flywheel.' },
+  clutchCover: { does: 'Its spring presses the clutch disc against the flywheel. With the pedal down, the spring lets go.' },
+  clutchReleaseBearing: { does: 'Pushes on the spring of the clutch cover when you press the pedal, while the cover keeps turning.' },
+  starterPinion: { does: 'Goes into the teeth of the flywheel only while the starter runs, and turns the engine.' },
+  starterFork: { does: 'Pushes the drive pinion into the flywheel when the magnetic switch pulls.' },
+  starterSwitch: { does: 'Moves the drive pinion and then connects the battery cable to the motor of the starter.' },
+  starterArmature: { does: 'The part of the starter motor that turns.' },
   sparkPlugs: { does: 'Light the air and fuel in the cylinders.' },
 };

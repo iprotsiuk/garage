@@ -1,15 +1,19 @@
 # Inside of the engine (file key `engine`)
-Crankshaft, main bearings, connecting rods, pistons, camshafts, valves, springs and spark plugs. "Start the engine" shows them, on the car they stay hidden (`spare`). The app turns them by the numbers in `data/start.js`: change both together.
+Crankshaft, main bearings, connecting rods, pistons, camshafts, valves, springs and spark plugs, and in `model/starter.py` the inside of the starter, the flywheel and the clutch. "Start the engine" shows them, on the car they stay hidden (`spare`). The app turns them by the numbers in `data/start.js`: change both together.
 
 Build: `./b.sh jobs/engine/model/x_engine.py`, copy `work/x_engine.blend` here, then `./b.sh model/export_area.py -- engine - 16 0`. The script also writes `anchors.json` and `kinds.json`. The crankshaft stands with cylinder 1 at the top as it fires.
 
 ## Where the sizes come from
 - 2005 Mazdaspeed service manual: bore 83 mm, connecting rod 132.9 mm between centers, piston pin 20 mm, main journals 50 mm, crank pins 45 mm, cam lobes 44.8 and 44.9 mm high, spark plug gap 0.7 to 0.8 mm.
 - Moss Miata, 2005 specifications: stroke 85 mm, firing order 1-3-4-2. Haltech's page for the 2001 to 2005 engine has the same order, and the coil pairs 1+4 and 2+3.
-- Estimates: when the valves open and the curve of their lift, valve angles, crank webs, shape of pistons, rods and plugs.
+- Shops that sell clutches for the 1994 to 2005 car with this engine: clutch disc 215 mm. Not confirmed for the Mazdaspeed.
+- Estimates: when the valves open and the curve of their lift, valve angles, crank webs, shape of pistons, rods and plugs, everything in the starter, and the number of teeth: 9 on the pinion, 126 on the ring gear.
 
 ## Made to fit the engine that is modeled
 - The head is lower than the real one, so the valves are about 72 mm long, not 102 mm.
 - The pistons end below the joint of block and head, which is modeled about 3 cm too high.
 - The big end of cylinder 1 reaches 1.7 cm into the shallow front of the oil pan.
 - The camshafts lie in solid metal: the head has no bearing caps.
+- The starter stands 17.1 cm from the crankshaft, so the ring gear got 32 cm across to reach its pinion. The real one is probably smaller.
+- The transmission housing is modeled too narrow for a flywheel. That is why the steps with the starter leave it out.
+- The starter is one solid body with a pinion of its own that never moves. Its inside only makes sense while the body is see-through.

@@ -517,7 +517,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     look(v) { reset(v?.only ? but(v.only.flatMap(id => parts[id].nodes)) : null); mark(); settle(); look = true; if (v) go(v); else go(areas.car.view); },
     // a moment of what is shown step by step: these objects stay solid, `around` them only those, or the whole car, see-through. One part can be marked
     // the whole car without `around`, but no bolts and other small parts: see-through, each one costs as much time as a door
-    stage(list, around, { part, look, fit }) { reset(but([...list, ...around || Object.keys(nodes).filter(n => !spare(n) && nodes[n].meshes.some(m => m.userData.r > .8))])); trace = list.filter(n => nodes[n]); if (part) focus = { id: part }; mark(); go({ fit: (fit || trace).filter(n => nodes[n]), look }); }, cloudsOf: n => cloudsOf(nodes[n]),
+    stage(list, around, { part, look, fit }) { reset(around ? but([...list, ...around]) : { has: n => !list.includes(n) && !!nodes[n] && (spare(n) || nodes[n].meshes.every(m => m.userData.r <= .8)) }); trace = list.filter(n => nodes[n]); if (part) focus = { id: part }; mark(); go({ fit: (fit || trace).filter(n => nodes[n]), look }); }, cloudsOf: n => cloudsOf(nodes[n]),
     isHidden: id => parts[id].nodes.every(n => gone.has(n)), isolated: () => iso, needed: id => !sel || sel.id !== id ? false : list(id).some(n => need.has(n)), peeled: () => hidden.length > 0 || !!iso,
     zoomTo: frameUp, inset(px) { cover = canvas.clientWidth ? px / canvas.clientWidth : 0; },
     hasHood: () => [...lid].some(n => nodes[n]) && !lidOff() && !stripped(), raised: () => !!raise.to, raiseHood(on) { raise.to = on ? 1 : 0; look = true; dirty = 3; settle(); },
