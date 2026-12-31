@@ -186,6 +186,6 @@ J={};rl=lambda a:[round(float(i),3) for i in a]
 for k,(p,d,f,_,r) in SW.items():
     J[f'{k}.gearbox']=dict(a='gearbox',b=k,type='bore' if k=='speed_sensor' else 'thread',at=rl(p+d*f),dir=rl(d),size=2*r,src='manual 535976730',by='itself')
 J['gearbox_shift_housing_bolts.gearbox']=dict(a='gearbox',b='gearbox_shift_housing_bolts',type='thread',at=rl((*SB[0],HZ)),dir=[0,0,1],size=.8,src='manual 533696253',by='itself')
-J['gearbox.shifter']=dict(a='gearbox',b='dash_shift_lever',type='bore',at=rl((TX,TY,TZ)),dir=[0,0,1],size=2*TR,src='photo, place from the scan; manual page 2484',by=['dash_shift_lever_bolts'])
+J['gearbox.shifter']=dict(a='gearbox',b='dash_shift_lever_plate',type='bore',at=rl((TX,TY,TZ)),dir=[0,0,1],size=2*TR,src='photo, place from the scan; manual page 2484',by=['dash_shift_lever_bolts'])
 os.makedirs(f'{WORK}/../../joints3',exist_ok=True);json.dump(J,open(f'{WORK}/../../joints3/gbx.json','w'),indent=1)
 save('gbx')

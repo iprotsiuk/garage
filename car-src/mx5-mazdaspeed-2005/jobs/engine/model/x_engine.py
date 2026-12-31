@@ -21,6 +21,7 @@ KIND=dict(i='intake',e='exhaust')
 HOME={'pwr_starter.starter_armature':(None,None,-44.8),'crankshaft.flywheel':(None,None,-40.8),'gearbox.gear_bearings':(None,None,-54.8),'clutch_release_cylinder.clutch_release_rod':(-18.8,-48.4,-54.4),'fuel_tank.fuel_pump':(13.6,-19.6,-212)}
 ROOTS=['main_bearings.crankshaft','pwr_starter.starter_winding',*HOME,*[f'cylinder_head.{k}_camshaft' for k in KIND.values()],*[f'cylinder_head.spark_plugs.{n}' for n in FIRES],*[f'cylinder_head.{k}_valves_{n}.{i}' for k in KIND.values() for n in FIRES for i in(1,2)]]
 JOBS=ROOT+'/jobs/engine/anchors.json';OLD=json.load(open(JOBS));anchors.add([])
+OTHERS=['fuel_pump_relay.bracket']                                    # joints of parts here that hang on a part of another job
 def place(i):p=anchors.at(i);return np.array((p.x,p.z,-p.y))            # x, y up, z forward
 CRANK=tuple(place(ROOTS[0])[:2]);CAMS={k:place(f'cylinder_head.{v}_camshaft')[:2] for k,v in KIND.items()}
 PLUG={n:place(f'cylinder_head.spark_plugs.{n}') for n in(1,2,3,4)};CYL=[float(PLUG[n][2]) for n in PLUG];BX=float(PLUG[1][0])
@@ -115,6 +116,7 @@ for k,name in(('i','intake'),('e','exhaust')):
      for i,z in((1,z0+PAIR),(2,z0-PAIR)):joint(f'{name}_camshaft',f'{name}_valves_{n}','rest',(*(C-u*(BASE+lift(k,n))),z),(*-u,0),1.5,'itself',id=f'.{i}',on=f'cylinder_head.{name}_camshaft');joint('cylinder_head',f'{name}_valves_{n}','bore',(*S,z),(*-u,0),0,'itself',id=f'.{i}');joint(f'{name}_valves_{n}',f'{name}_valve_springs_{n}','rest',(*(C-u*(BASE+lift(k,n)+.3)),z),(*-u,0),2.0,'itself',id=f'.{i}',on=f'cylinder_head.{name}_valves_{n}.{i}')
 [joint('cylinder_head','spark_plugs','thread',(BX,-17.6,z),(0,-1,0),1.4,'itself',id=f'.{n}') for n,z in enumerate(CYL,1)]
 ports.joints(joint,E,TIP);starter.joints(joint,CRANK,STARTER,SWITCH,hang);fuel.joints(joint,hang);gears.joints(joint,CRANK,hang);hang()
+J.update({k:OLD[k] for k in OTHERS})
 json.dump(J,open(ROOT+'/jobs/engine/anchors.json','w'),indent=1)
 json.dump({'solid':[n for n in out if n.startswith(('crankshaft','connecting','pistons','flywheel')) or n.endswith('camshaft')],'set':[n for n in out if 'valve' in n or n in('main_bearings','spark_plugs') or n.startswith(('starter_','clutch_','fuel_','gear_'))]},open(ROOT+'/jobs/engine/kinds.json','w'),indent=1)
 for o in out.values():o['sys']='engine'
@@ -123,6 +125,6 @@ os.makedirs(ROOT+'/work',exist_ok=True);bpy.data.libraries.write(ROOT+'/work/x_e
 q=lambda p:[round(float(p[0]-cx)/10,4),round(float(p[1]-cy)/10,4)]
 def valve(k):C,S=E['cam'][k],SEAT[k];L=np.linalg.norm(C-S);u=(C-S)/L;return dict(slide=[*(round(-float(v),4) for v in u),0],foot=[*q(S+u*FOOT),0],long=round((L-BASE-.47-FOOT)/10,4),high=LIFT/10,peak=PEAK[k])
 port=lambda k:dict(pair=round(PAIR/10,4),way=[[*q(w),round(w[2]/10,3),w[3]] for w in WAYS[k]])
-D=dict(at=[round(cx/10,4),round(cy/10,4),0],cylinders=[round(z/10,4) for z in CYL],counter=[*map(float,BOX['counter']),0],idler=[*map(float,BOX['idler']),0],starter=[round(float(v)/10,4) for v in STARTER]+[0],fork=[round(float(v)/10,4) for v in(SWITCH[0],INSIDE['fork_pivot'],place('pwr_starter.starter_armature')[2]+6.95)],cams={KIND[k]:[round(float(v)/10,4) for v in CAMS[k]]+[0] for k in KIND},valves={KIND[k]:valve(k) for k in KIND},burn=dict(x=round((BX-.1-cx)/10,4),radius=round(BORE/20,4),crown=CROWN/10,roof=q((0,DECK+ROOF))[1],plug=q((0,DECK-.2))[1],**{'in':dict(port('i'),tip=q(TIP),meet=q(MEET)),'out':port('e')}))
+D=dict(at=[round(cx/10,4),round(cy/10,4),0],cylinders=[round(z/10,4) for z in CYL],counter=[*map(float,BOX['counter']),0],idler=[*map(float,BOX['idler']),0],shift=BOX['moves'],starter=[round(float(v)/10,4) for v in STARTER]+[0],fork=[round(float(v)/10,4) for v in(SWITCH[0],INSIDE['fork_pivot'],place('pwr_starter.starter_armature')[2]+6.95)],cams={KIND[k]:[round(float(v)/10,4) for v in CAMS[k]]+[0] for k in KIND},valves={KIND[k]:valve(k) for k in KIND},burn=dict(x=round((BX-.1-cx)/10,4),radius=round(BORE/20,4),crown=CROWN/10,roof=q((0,DECK+ROOF))[1],plug=q((0,DECK-.2))[1],**{'in':dict(port('i'),tip=q(TIP),meet=q(MEET)),'out':port('e')}))
 APP=os.environ.get('CAR') or ROOT.replace('car-src','cars');open(APP+'/data/engine/inside.js','w').write('// Written by jobs/engine/model/x_engine.py from the joints of the 3D model. Change it there. dm: driver\'s side, up\nexport default '+json.dumps(D,indent=1)+';\n')
 print(len(out),'objects',sum(len(o.data.polygons) for o in out.values()),'triangles')

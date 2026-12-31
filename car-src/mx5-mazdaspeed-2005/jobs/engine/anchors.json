@@ -1854,9 +1854,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    1.9,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -1873,9 +1873,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    8.7,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -1892,9 +1892,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    27.2,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -1911,9 +1911,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    20.8,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -1930,9 +1930,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    17.7,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -1949,9 +1949,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    11.6,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -1968,9 +1968,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    32.4,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -2006,9 +2006,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    -0.6,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -2025,9 +2025,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    8.7,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -2063,9 +2063,9 @@
   "type": "rest",
   "on": "gearbox.gear_bearings",
   "at": [
-   0.0,
+   -3.467,
    5.06,
-   3.5
+   0.479
   ],
   "dir": [
    0.0,
@@ -2101,9 +2101,9 @@
   "type": "rest",
   "on": "gearbox.gear_bearings",
   "at": [
-   0.0,
+   -3.467,
    23.66,
-   3.5
+   0.479
   ],
   "dir": [
    0.0,
@@ -2120,9 +2120,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    14.6,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -2139,9 +2139,9 @@
   "type": "rest",
   "on": "gearbox.gear_bearings",
   "at": [
-   -4.7,
+   -2.49,
    14.26,
-   -6.222
+   -6.616
   ],
   "dir": [
    0.0,
@@ -2158,9 +2158,9 @@
   "type": "bore",
   "on": "gearbox.gear_bearings",
   "at": [
-   -1.5,
+   0.7,
    35.5,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -2177,9 +2177,9 @@
   "type": "rest",
   "on": "gearbox.gear_bearings",
   "at": [
-   -4.7,
+   -1.899,
    35.16,
-   -6.222
+   -8.229
   ],
   "dir": [
    0.0,
@@ -2272,9 +2272,9 @@
   "type": "rest",
   "on": "gearbox.gear_bearings",
   "at": [
-   0.8,
+   3.0,
    13.65,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -2291,9 +2291,9 @@
   "type": "rest",
   "on": "gearbox.gear_bearings",
   "at": [
-   0.8,
+   3.0,
    15.55,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -2310,9 +2310,9 @@
   "type": "rest",
   "on": "gearbox.gear_bearings",
   "at": [
-   0.8,
+   3.0,
    34.55,
-   -6.222
+   -6.362
   ],
   "dir": [
    0.0,
@@ -2321,6 +2321,196 @@
   ],
   "size": 1,
   "src": "estimate",
+  "by": "itself"
+ },
+ "dash_shift_lever.gear_control_rod": {
+  "a": "dash_shift_lever",
+  "b": "gear_control_rod",
+  "type": "rest",
+  "on": "gearbox.gear_bearings",
+  "at": [
+   -0.82,
+   68.8,
+   3.1
+  ],
+  "dir": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "size": 1.4,
+  "src": "manual 2521",
+  "by": "itself"
+ },
+ "gear_control_rod.gear_shift_rod_upper": {
+  "a": "gear_control_rod",
+  "b": "gear_shift_rod_upper",
+  "type": "rest",
+  "on": "gearbox.gear_bearings",
+  "at": [
+   -3.589,
+   41.7,
+   1.403
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.8,
+  "src": "manual 2521",
+  "by": "itself"
+ },
+ "gear_shift_rod_upper.gear_interlock": {
+  "a": "gear_shift_rod_upper",
+  "b": "gear_interlock",
+  "type": "bore",
+  "on": "gearbox.gear_bearings",
+  "at": [
+   -5.79,
+   16.4,
+   0.85
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.72,
+  "src": "manual 2521",
+  "by": "itself"
+ },
+ "gear_shift_rod_upper.gear_fork_5r.rod": {
+  "a": "gear_shift_rod_upper",
+  "b": "gear_fork_5r",
+  "type": "bore",
+  "on": "gearbox.gear_bearings",
+  "at": [
+   -5.95,
+   5.4,
+   0.85
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.72,
+  "src": "manual 2521",
+  "by": "itself"
+ },
+ "gear_shift_rod_upper.gear_fork_12.rod": {
+  "a": "gear_shift_rod_upper",
+  "b": "gear_fork_12",
+  "type": "bore",
+  "on": "gearbox.gear_bearings",
+  "at": [
+   -5.95,
+   24.0,
+   0.85
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.72,
+  "src": "manual 2521",
+  "by": "itself"
+ },
+ "gear_shift_rod_lower.gear_fork_34.rod": {
+  "a": "gear_shift_rod_lower",
+  "b": "gear_fork_34",
+  "type": "bore",
+  "on": "gearbox.gear_bearings",
+  "at": [
+   -3.35,
+   14.6,
+   -6.7
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.72,
+  "src": "manual 2521",
+  "by": "itself"
+ },
+ "gear_shift_rod_lower.gear_shift_arm.rod": {
+  "a": "gear_shift_rod_lower",
+  "b": "gear_shift_arm",
+  "type": "bore",
+  "on": "gearbox.gear_bearings",
+  "at": [
+   -3.35,
+   17.2,
+   -6.7
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.72,
+  "src": "manual 2521",
+  "by": "itself"
+ },
+ "gear_shift_arm.gear_fork_6.rod": {
+  "a": "gear_shift_arm",
+  "b": "gear_fork_6",
+  "type": "bore",
+  "on": "gearbox.gear_bearings",
+  "at": [
+   -3.25,
+   17.2,
+   -9.2
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.72,
+  "src": "manual 2521",
+  "by": "itself"
+ },
+ "gear_shift_rod_lower.gear_counter_lever": {
+  "a": "gear_shift_rod_lower",
+  "b": "gear_counter_lever",
+  "type": "bore",
+  "on": "gearbox.gear_bearings",
+  "at": [
+   -5.6,
+   5.4,
+   -7.39
+  ],
+  "dir": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "size": 0.56,
+  "src": "manual 2521",
+  "by": "itself"
+ },
+ "gear_counter_lever.gear_fork_5r": {
+  "a": "gear_counter_lever",
+  "b": "gear_fork_5r",
+  "type": "bore",
+  "on": "gearbox.gear_bearings",
+  "at": [
+   -5.6,
+   5.4,
+   -0.81
+  ],
+  "dir": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "size": 0.56,
+  "src": "manual 2521",
   "by": "itself"
  },
  "fuel_pump_relay.bracket": {

@@ -40,7 +40,7 @@ export default {
   ...dash('dash_tunnel', 'Console bracket'),
   ...dash('dash_shift_boot', 'Shift lever boot', { anchor: [0.27, -2.39, -12.93], was: { dash_shift_boot: [0, -2.46, -12.69] } }),
   ...dash('dash_shift_knob', 'Shift knob', { axis: [-0.037, 0.986, 0.165], specs: [['Fits on', 'Thread of the shift lever']] }),
-  ...dash('dash_shift_lever', 'Shift lever', { anchor: [-0.01, -2.05, -12.19], was: { dash_shift_lever: [0, -3.12, -12.4] } }),
+  ...dash('dash_shift_lever', 'Shift lever', { nodes: ['dash_shift_lever', 'dash_shift_lever_plate'], anchor: [-0.01, -2.05, -12.19], was: { dash_shift_lever: [0, -3.12, -12.4] } }),
   ...dash('dash_shift_dust_boot', 'Shift lever dust boot', { anchor: [0.2, -3.75, -12.2], specs: [['Location', 'On the transmission, under the console']], number: 'M513-17-480A', was: { dash_shift_dust_boot: [0, -3.72, -12.4] } }),
   ...dash('dash_shift_lever_bolts', 'Shift lever bolts', { axis: [0, 1, 0], anchor: [0.275, -3.8, -12.19], specs: [['Quantity', '3'], ['Torque', '70–95 in-lb (7.9–10.7 N·m)']], manual: [2485], was: { dash_shift_lever_bolts: [0, -3.9, -12.43] } }),
   ...dash('dash_fuel_lever', 'Fuel door lever', { anchor: [0.094, -3.257, -18.05], specs: [['Location', 'In the storage box of the console, driver’s side', 'check'], ['To open', 'Lift the front of the lever']] }),

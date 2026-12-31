@@ -2,9 +2,10 @@
 Which gear sits where is from the drawings in the 2005 manual: 5th is straight through, 3rd, 4th and 6th are shifted on the countershaft. `goes` in cars/.../data/start.js holds the same numbers of teeth."""
 import math
 import numpy as np
+import shift
 from csg import paint,union,cut,rod,loft
 
-APART,ASIDE=6.4,-1.5                  # from the mainshaft to the countershaft, and how far that is off to the side
+APART,ASIDE=6.4,.7                    # from the mainshaft to the countershaft, and how far that is off to the side: from the open clutch housing on page 2531
 # teeth of each pair: on the mainshaft or the input shaft, on the countershaft. Front and back of the pair
 PAIRS=dict(drive=(22,32,-55.6,-57.8),four=(25,29,-65.4,-67.2),three=(26,23,-71.6,-73.4),two=(28,18,-74.6,-76.6),one=(31,12,-81.0,-83.2),six=(18,31,-86.3,-88.1))
 REVERSE=(32,15,13,-62.6,-64.4);RM=.25    # mainshaft, idler, countershaft, and millimeters of pitch radius a tooth takes, in cm / 2
@@ -54,18 +55,20 @@ def build(part,mat,R,flat,A,crank,hang):
     # the tooth of the idler closest to the mainshaft gear, and so the gap of that one
     off=(t2-first+math.pi/i)%(2*math.pi/i)-math.pi/i
     part('gear_counter_r','tr_gear',teeth(S[1],b,rb,h,z0,z1,'tr_gear',t1)-hole(S[1],-50,-96,.9))
-    part('gear_idler','tr_gear',teeth(I,i,ri,h,z0,z1,'tr_gear',first)-hole(I,-50,-96,.6),R((*I,-60.5),(*I,-66.3),.58,'tr_shaft',24))
+    part('gear_idler','tr_gear',teeth(I,i,ri,h,z0,z1,'tr_gear',first)-hole(I,-50,-96,.6),R((*I,-60.5),(*I,-64.9),.58,'tr_shaft',24))
     part('gear_r','tr_gear',bored(union([teeth(S[0],a,ra,h,z0,z1,'tr_gear',t2+math.pi+math.pi/a+off*ri/ra),dog('5r',0)]),0,1.4))
     # synchronizer rings, sleeves and forks
     for n,h,front in(('5','5r',1),('r','5r',0),('2','12',1),('1','12',0),('4','34',1),('3','34',0),('6','6',1)):
         s,z,r,_=HUBS[h];a,b=(z+1.45,z+1.0) if front else (z-1.0,z-1.45);part(f'gear_ring_{n}','tr_brass',teeth(S[s],SPLINES,r,.1,a,b,'tr_brass',0)-hole(S[s],-50,-96,r-.5))
+    forks={}
     for k,(s,z,r,o) in HUBS.items():
         c=S[s];x,y=c;part(f'gear_sleeve_{k}','tr_sleeve',cut(R((*c,z+1.1),(*c,z-1.1),o,'tr_sleeve',72),[teeth(c,SPLINES,r+.03,.12,z+2,z-2,'tr_sleeve',0),R((*c,z+.4),(*c,z-.4),o+1,'tr_sleeve',72)-hole(c,-50,-96,o-.3,72)]))
-        # a half ring in the groove, on a rod: above the mainshaft, beside the countershaft
-        mid=math.pi/2 if s==0 else math.pi-.25;far=o+.55;arc=np.linspace(mid-1.45,mid+1.45,15);g_=[flat([(x+q*math.cos(t),y+q*math.sin(t)) for q,t in((o-.22,a),(o+.4,a),(o+.4,b),(o-.22,b))],z-.34,z+.34,'tr_fork') for a,b in zip(arc,arc[1:])]
-        q=(x+far*math.cos(mid),y+far*math.sin(mid));part(f'gear_fork_{k}','tr_fork',*g_,R((*q,z-1.3),(*q,z+1.3),.62,'tr_fork',28),R((*q,z-3.4),(*q,z+3.4),.36,'tr_shaft',20))
+        # a half ring in the groove, and from there to the rod it is on
+        to_=np.array(shift.FORKS[k])+(cx-x,cy-y);far=float(np.hypot(*to_));mid=math.atan2(to_[1],to_[0]);arc=np.linspace(mid-1.45,mid+1.45,15);u=to_/far;w=np.array((-u[1],u[0]))*.6
+        forks[k]=[flat([(x+q*math.cos(t),y+q*math.sin(t)) for q,t in((o-.22,a),(o+.4,a),(o+.4,b),(o-.22,b))],z-.34,z+.34,'tr_fork') for a,b in zip(arc,arc[1:])]+[flat([tuple(np.array(c)+u*q+s_*w) for q,s_ in((o+.1,1),(far-.5,1),(far-.5,-1),(o+.1,-1))],z-.34,z+.34,'tr_fork')]
+    moves=shift.build(part,R,flat,A,crank,forks)
     part('gear_bearings','tr_shaft',*[q for s,z,r,m in((0,-54.1,1.47,2.7),(1,-53.5,1.12,2.3),(0,-84,1.47,2.9),(1,-84.1,1.47,2.4)) for q in(tube(S[s],z,z-1.4,m,m-.42,'tr_shaft'),tube(S[s],z,z-1.4,r+.35,r,'tr_shaft'),*[R((S[s][0]+(r+m)/2*math.cos(t)-.02,S[s][1]+(r+m)/2*math.sin(t),z-.25),(S[s][0]+(r+m)/2*math.cos(t)-.02,S[s][1]+(r+m)/2*math.sin(t),z-1.15),(m-r)/2-.32,'tr_gear',14) for t in np.linspace(0,2*math.pi,12)[:-1]])])
-    return dict(counter=(round(lx/10,4),round(ly/10,4)),idler=tuple(round(float(v)/10,4) for v in I))
+    return dict(moves=moves,counter=(round(lx/10,4),round(ly/10,4)),idler=tuple(round(float(v)/10,4) for v in I))
 
 
 def joints(joint,crank,hang):
@@ -74,5 +77,7 @@ def joints(joint,crank,hang):
     joint('clutch_disc','gear_input','bore',(cx,cy,-44.5),back,2,'itself');joint('gear_input','gear_mainshaft','bore',(cx,cy,-58.65),back,1.5,'itself')
     for a,b,s,z,d in(('gear_mainshaft','gear_1',0,-82,3),('gear_mainshaft','gear_2',0,-75.6,3),('gear_mainshaft','gear_r',0,-63.5,3),('gear_mainshaft','gear_main_3',0,-72.5,3),('gear_mainshaft','gear_main_4',0,-66.4,3),('gear_mainshaft','gear_main_6',0,-87.2,2.6),('gear_countershaft','gear_counter_drive',1,-56.7,2),('gear_countershaft','gear_counter_r',1,-63.5,2),
         ('gear_countershaft','gear_counter_1',1,-82,2),('gear_countershaft','gear_counter_2',1,-75.6,2),('gear_countershaft','gear_3',1,-72.5,3),('gear_countershaft','gear_4',1,-66.4,3),('gear_countershaft','gear_6',1,-87.2,2.2),('gearbox','gear_bearings',0,-54.8,5.4),('gear_bearings','gear_countershaft',1,-54.2,2.2),('gear_counter_r','gear_idler',1,-63.5,2)):joint(a,b,'bore',(*S[s],z),back,d,'itself')
-    for k,(s,z,r,o) in HUBS.items():joint('gear_mainshaft' if s==0 else 'gear_countershaft',f'gear_sleeve_{k}','bore',(*S[s],z),back,2*r,'itself');joint(f'gear_sleeve_{k}',f'gear_fork_{k}','rest',(S[s][0],S[s][1]+o-.25,z+.34) if s==0 else (S[s][0]-(o-.25),S[s][1],z+.34),back,1,'itself')
+    def edge(k,s,z,o):u=np.array(shift.FORKS[k])+(cx-S[s][0],cy-S[s][1]);u=u/np.hypot(*u)*(o-.25);return S[s][0]+u[0],S[s][1]+u[1],z+.34
+    for k,(s,z,r,o) in HUBS.items():joint('gear_mainshaft' if s==0 else 'gear_countershaft',f'gear_sleeve_{k}','bore',(*S[s],z),back,2*r,'itself');joint(f'gear_sleeve_{k}',f'gear_fork_{k}','rest',edge(k,s,z,o),back,1,'itself')
     for n,h in(('5','5r'),('r','5r'),('2','12'),('1','12'),('4','34'),('3','34'),('6','6')):s,z,r,_=HUBS[h];joint('gear_mainshaft' if s==0 else 'gear_countershaft',f'gear_ring_{n}','rest',(S[s][0]+r-.3,S[s][1],z+(.95 if n in'5246' else -.95)),back,1,'itself')
+    shift.joints(joint,crank)
