@@ -195,7 +195,7 @@ let rewrite = null;
 function redraw() { const text = draft?.text(); draft = null; (screen || home)(); if (text != null) rewrite?.(text); }
 // `section`: the part of the app this screen belongs to, `far`: how much of the job is behind, from 0 to 1
 function frame({ mode, title = '', up, stage = '', count = '', tag = '', section = 'jobs', far = 0 }) {
-  shutPart(); motor?.stop(); settle($('sheet')); $('noteOpen')?.remove();
+  shutPart(); motor?.stop(); flow?.stop(); settle($('sheet')); $('noteOpen')?.remove();
   document.body.dataset.mode = mode; $('title').textContent = title; $('stage').textContent = stage; $('count').textContent = count; $('sub').hidden = !stage && !count;
   $('up').hidden = !up; if (up) { $('upText').textContent = up[0]; $('up').onclick = up[1]; }
   for (const b of $('sections').children) if (b.dataset.section === section) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -317,13 +317,15 @@ function legOf({ name, branch, path }) {
   }
   return [name && el('h2', { textContent: name }), el('ol', { className: 'circuit' }, ...list)];
 }
+let flow = null; // the lights along its wires
 function openCircuit(id) {
   leave();
   const c = circuits[id], nodes = [...new Set(stopsOf(c).map(s => s.node).filter(Boolean))], need = [...new Set([...nodes, ...(c.with || [])].map(n => partAt(n)).filter(Boolean).map(fileOf))];
   if (live.mode === 'job' || live.mode === 'guide') view?.showAll();
   screen = () => openCircuit(id); frame({ mode: 'circuit', title: c.name, up: ['Wiring', openWiring], section: 'wiring' }); awake(false);
   $('sheet').replaceChildren(el('p', { id: 'does', textContent: c.does }), ...c.legs.flatMap(legOf).filter(Boolean));
-  when(need, 'wiring', () => { view.enter('car'); view.circuit([...nodes, ...(c.with || [])], c.look); bodyButtons(); });
+  const run = async () => { flow ||= (await import('./flow.js')).current(view); if (live.mode === 'circuit' && title === $('title').textContent) flow.show(c.legs.map(l => onNow(l.path).map(s => s.node).filter(Boolean)), '#e0342b'); }, title = c.name; // current is red, as in Start the engine
+  when(need, 'wiring', () => { view.enter('car'); view.circuit([...nodes, ...(c.with || [])], c.look); bodyButtons(); run(); });
 }
 
 // ---- one part: its details open on the right, over the 3D view. The job or step on the left stays
@@ -650,5 +652,5 @@ try {
   const paths = await (await fetch(pathsFile)).json();
   const inside = await fetch(insideFile).then(r => r.ok ? r.json() : null).catch(() => null); // not every car has one
   view = await createViewer($('gl'), { paths, parts, areas, files, inside, absent, resting: atRest, onPeel: peel, onFrame: p => { callout(p); speed?.(); }, onMoved: () => { $('reset').hidden = false; }, onHover: hover, onPick: (id, point) => id ? openPart(id, point, true) : closePart() });
-  $('view').classList.add('ready'); redraw(); window.garage = { ...view, guide, motor: () => motor, openJob, openJobs, openWiring, openFitted, openCars, at: shown.at, find, openCircuit, openPart, closePart, home, plan, check: runCheck, finish, ready: () => $('load').hidden, loaded: () => !busy && $('load').hidden && here.size > 0 };
+  $('view').classList.add('ready'); redraw(); window.garage = { ...view, guide, motor: () => motor, flow: () => flow, openJob, openJobs, openWiring, openFitted, openCars, at: shown.at, find, openCircuit, openPart, closePart, home, plan, check: runCheck, finish, ready: () => $('load').hidden, loaded: () => !busy && $('load').hidden && here.size > 0 };
 } catch (e) { console.error(e); $('load').textContent = 'The 3D view didn’t load. Reload the page to try again.'; }

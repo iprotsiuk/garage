@@ -527,7 +527,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     hasHood: () => [...lid].some(n => nodes[n]) && !lidOff() && !stripped(), raised: () => !!raise.to, raiseHood(on) { raise.to = on ? 1 : 0; look = true; dirty = 3; settle(); },
     hold() { moved = true; }, // no more fitting the car into the picture while the rest of it loads
     largest, inSight,
-    recentre() { if (last) go(last); },
+    recentre() { if (last) go(last); }, redraw() { dirty = Math.max(dirty, 1); },
     debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ whole, pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, home, brisk(on) { brisk = on; dirty = 3; }, joined, whole: () => !loading && !taking && !joined.busy(), join(on, coarse = true) { joined.on = on; joined.coarse = coarse; dirty = 3; }, beat, holds: () => inner.look(camera.position), slow: () => slow, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
   };
 }
