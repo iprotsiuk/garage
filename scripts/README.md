@@ -10,6 +10,7 @@ Run them from the top of the repo. `./update.py check` runs what has to pass, an
 | `every-page.mjs` | Opens every page, check and step: errors, cut-off text, parts out of the picture or flying through the camera. In every check |
 | `see.mjs --job JOB` | Lists steps whose part is hidden, too small or flies through the camera |
 | `sheets.mjs FOLDER [JOB]` | Pictures of the steps that look different from main, or of every step of a job, 12 on a sheet. For the reviewer |
+| `look.mjs FOLDER [KEY]` | A whole car from set angles, 12 pictures on a sheet, to compare with the real one: `docs/car-models.md` |
 | `in-page.js` | What these do inside the page: the steps, what can be seen, what flies through the camera |
 | `pic.mjs OUT.png 'code'` | A picture of the app after running some code in the page |
 | `moves.mjs cars/KEY` | Finds parts that run into others as they come off their mount. In every check. `--test` tries the check itself |

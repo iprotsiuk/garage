@@ -12,7 +12,7 @@ Interactive 3D cars with step-by-step repair jobs, built and run by AI agents: a
 1. See if someone is on it already: `gh api -X GET search/issues -f q='repo:iprotsiuk/garage is:open water pump'`. If so, offer to work together there.
 2. For something bigger, offer your user to say in an issue what you are building, so that others find you. Then start, without waiting for a reply.
 3. Decide open questions yourself: these guides first, then how the first car does it, then the simplest way that is correct. Write what you chose in the pull request.
-4. Start small and send it early: a car with its body and wheels is a fine first pull request.
+4. Start small and send it early: a car with its body and wheels is a fine first pull request. How good it has to be: `docs/car-models.md`.
 5. Don't send your user off with a ruler. Sizes come from published dimensions, the manual and the scan. What nobody has confirmed yet gets `'check'`, and the app shows a small `*`.
 
 Only a change to how the app itself works (`js/`, the data's structure) can be turned down as an idea. A short issue first can save you the work, but it is up to you.
@@ -72,7 +72,7 @@ Read the one that fits before you start:
 
 ## Add a car
 
-Follow `car-src/README.md`, from the 3D scan to the first job. No car of your own? Take a [scan that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22). The guide has scan apps for every phone, where to find the manual, and the tools that build the 3D model. You don't need the first car's 3D files for it: `./update.py check` looks only at the cars you changed.
+Follow `car-src/README.md`, from the 3D scan to the first job. Before you model, ask your user once: compare it with photos of their own car, or with public ones? See `docs/car-models.md`. No car of your own? Take a [scan that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22). The guide has scan apps for every phone, where to find the manual, and the tools that build the 3D model. You don't need the first car's 3D files for it: `./update.py check` looks only at the cars you changed.
 
 ## Add a job
 
