@@ -1,4 +1,4 @@
-// The cars in the garage. The first one shows until the user picks another. `at`: the folder with its data/ and model/. `by`: who built it, GitHub names only. `early`: the Cars screen says "Early model" until it reaches level 2 of docs/car-models.md.
+// The cars in the garage. The first one shows until the user picks another. `at`: the folder with its data/ and model/. `by`: who built it, GitHub names only. `early: true`: the Cars screen says "Early model", for a car below level 2 of docs/car-models.md.
 // To add one: node scripts/new-car.mjs, which also writes its line here. Guide: car-src/README.md
 export default [
   { id: 'mx5-mazdaspeed-2005', name: '2005 Mazda MX-5 Mazdaspeed', at: 'cars/mx5-mazdaspeed-2005/', by: ['iprotsiuk'], saved: '' }, // was here before there were others, so what people saved for it has no prefix: leave saved: '' as it is

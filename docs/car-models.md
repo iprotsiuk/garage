@@ -1,6 +1,6 @@
 # How good a car model has to be
 
-There are two levels. A first version may be simple: the body and the wheels are enough. The public page is for models that people recognize as their car. The example to aim for is the first car, the 2005 MX-5.
+There are two levels. A first version may be simple: the body and the wheels are enough. The second level is a model that people recognize as their car. The example to aim for is the first car, the 2005 MX-5.
 
 ## Level 1: it can be merged
 
@@ -10,7 +10,7 @@ There are two levels. A first version may be simple: the body and the wheels are
 4. **Nothing loose:** no part floats, ends in the air or sticks out through another one, also with the body hidden. `./update.py check` finds no new `join: ...` lines ([joints.md](joints.md)). Only the wheels may stand free, as long as nothing is modeled between them and the body: accept those lines with `./update.py check --accept`.
 5. **Honest:** the car's README says which shapes are estimates.
 
-## Level 2: it can go on the public page
+## Level 2: it needs no label
 
 Level 1, and seen from 1.5 m away:
 
@@ -24,7 +24,7 @@ Level 1, and seen from 1.5 m away:
 8. **Under the body:** "Hide body" shows what the car has there: engine, frame or floor, suspension, seats. No box in place of an engine.
 9. **What a job touches** looks like the real part: its shape, its fasteners and their number, what it is mounted to, and enough around it to find it on the car.
 
-Until then the Cars screen says "Early model" beside the car: `early: true` in `cars/index.js`, which `new-car.mjs` writes. Take it out in the pull request that reaches level 2.
+**Not there yet? You choose.** The reviewer writes on the pull request what is missing and asks whether you want to improve it now, or take the label "Early model" and improve it later. Both are fine. The label stands beside the car on the Cars screen: `early: true` in its line of `cars/index.js`. Take it out in the pull request that reaches level 2. You can also set it yourself from the start.
 
 Something is missing on purpose, or nobody can know it yet? Say so in the pull request. A reviewer decides on the whole, not by counting points.
 
