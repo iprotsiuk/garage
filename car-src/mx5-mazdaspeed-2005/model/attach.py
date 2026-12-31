@@ -154,7 +154,7 @@ def main():
         if miss:
             wait.append((i,miss));up|={(k,n) for k in(x,y) if k in P for n in range(P[k].k)};continue
         if j.get('mirror') and any(not k.endswith(('_r','_right')) and P[k].lo[0]>0 for k in(x,y)):continue       # a part that the car has on the driver's side only
-        shown=c.holds(i) and not any(c.fastener(k) or k in soft or P[k].role in('line','clamp','fitting') for k in(x,y))
+        stiff=c.holds(i) and not any(c.fastener(k) or k in soft or P[k].role in('line','clamp') for k in(x,y));shown=stiff and not any(P[k].role=='fitting' for k in(x,y))
         if (P[x].lo>P[y].hi+2).any() or (P[y].lo>P[x].hi+2).any():
             why[x].append(i+' (apart)');why[y].append(i+' (apart)')
             if shown:F.append(('NO SEAT',i,seat_gap(P[x],P[y]),f'{y} stands beside {x}, they should meet at {f3(j["pos"])}'))
@@ -166,7 +166,7 @@ def main():
         if not c.holds(i):why[y].append(i+' (only rests)');continue
         if shown and not m:
             g=seat_gap(P[x],P[y]);F.append(('NO SEAT',i,g,f'{y} stands beside {x}, they should meet at {f3(j["pos"])}') if g>.13 else ('JOINT OFF',i,max(P[k].dist(V(j['pos'])) for k in(x,y)),f'{x} and {y} meet, but not where the joint says, {f3(j["pos"])}'))
-        elif shown and c.type(i) in('bore','plug'):
+        elif shown and c.type(i) in('bore','plug') or stiff and m and c.type(i)=='bore':      # what sits in a bore is looked at on the fittings of a line too, such as an injector
             g=off_axis(P[x],P[y],j)
             if g is not None and g>.3:F.append(('NO SEAT',i,g,f'{y} sits beside the opening of {x} at {f3(j["pos"])}'))
         if not m:why[x].append(i+' (no contact)');why[y].append(i+' (no contact)')

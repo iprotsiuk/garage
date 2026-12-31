@@ -68,7 +68,7 @@ Read the one that fits before you start:
 - Any job, part, view, tool or mod: `docs/jobs.md`. One that finds the cause first, or has versions: `docs/checks.md` too
 - Any value, or the shape of a part: `.claude/skills/find-sources/SKILL.md`. Read it as a plain file if your agent doesn't load skills
 - Get, change or send in 3D files: `docs/3d-files.md`
-- 3D models and how parts join: `car-src/mx5-mazdaspeed-2005/README.md` and `docs/joints.md`
+- 3D parts and where they go: `.claude/skills/place-parts/SKILL.md`, then `docs/joints.md` and, for the first car, `car-src/mx5-mazdaspeed-2005/README.md`
 
 ## Add a car
 
@@ -105,7 +105,7 @@ Copy the pattern of a small one: `data/battery/` (steps) or `data/jacking/` (a c
 
 ## Don't touch
 
-- `data/joins.js` and `VERSIONS.md`: written by tools. If a check changed `joins.js`, leave it out of your commit.
+- `VERSIONS.md` and the first car's `data/joins.js`: written by tools. If a check changed that `joins.js`, leave it out of your commit. In every other car you write `joins.js` yourself.
 - `.github/`, `update.py`, `scripts/` and `lib/`, unless that is what the pull request is about.
 - `.blend` and `.glb.txt` files of the first car, unless the change is about them: git can't merge them, and every version is kept forever. If you change a source, bring the exported file along. From a fork they go beside the pull request: `docs/3d-files.md`.
 
