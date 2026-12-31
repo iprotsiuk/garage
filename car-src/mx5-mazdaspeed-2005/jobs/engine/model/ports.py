@@ -46,20 +46,20 @@ def build(part,mat,R,plate,A,E):
     meet=tip+d*(np.dot(np.array(W['i'][2][:2])-tip,d)-1)
     # ---- cylinder 1 cut open: through the rear pair of valves, and at both flanges through the middle of the port
     mat('in_section',(.50,.50,.49),.55,.6);mat('in_cut',(.52,.24,.17),.1,.75)
-    mid=E['z'];cz=mid-E['pair'];back=cz-3.1;fx,ex=W['i'][0][0],W['e'][0][0];deck=at('head.deck').z;top={k:E['cam'][k][1] for k in'ie'};wx,vx=E['cam']['i'][0]-E['reach']-.35,E['cam']['e'][0]+E['reach']+.35
-    def block(p,z0):                                     # the face where it is cut has its own color
-        return cut(plate(p,back,z0+.5,'in_section'),[paint(m.Manifold.cube((80,2,80),True).translate(A(0,p[0][1],z0+1)),'in_cut')])
+    mid=E['z'];cz=mid-E['pair'];back=cz-3.1;hind=mid-5.3;fx,ex=W['i'][0][0],W['e'][0][0];deck=at('head.deck').z;top={k:E['cam'][k][1] for k in'ie'};wx,vx=E['cam']['i'][0]-E['reach']-.35,E['cam']['e'][0]+E['reach']+.35
+    def block(p,z0,deep=hind):                                     # the face where it is cut has its own color
+        return cut(plate(p,deep,z0+.5,'in_section'),[paint(m.Manifold.cube((80,2,80),True).translate(A(0,p[0][1],z0+1)),'in_cut')])
     hi=seat[1]+1.3;ho=W['e'][0][1]+2.4
     body=union([block([(fx,deck),(ex,deck),(ex,top['e']),(fx,top['i'])],cz),block([(fx,deck),(wx,deck),(wx,hi),(fx,hi)],mid),block([(vx,deck),(ex,deck),(ex,ho),(vx,ho)],mid)])
     holes=[rod(A(E['bore'],deck-1,mid),A(E['bore'],E['roof'],mid),E['radius'],72)]
     for k in'ie':
         S,C=E['seat'][k],E['cam'][k];u=(C-S)/np.linalg.norm(C-S);P=lambda h:A(*(S+u*h),cz);w=smooth(W[k])
-        holes+=[tunnel(A,[(x,y,mid-E['pair']*q,r) for x,y,r,q in w]),tunnel(A,[(x,y,mid,r*.98) for x,y,r,q in w[:10]]),rod(P(E['foot']-.25),P(20),1.47,48),rod(P(0),P(E['foot']),.32,24),rod(P(-1),P(.3),E['valve'][k]+.04,48),rod(A(*C,5),A(*C,-60),E['reach']+.12,64)]
+        holes+=[tunnel(A,[(x,y,mid-E['pair']*q,r) for x,y,r,q in w]),tunnel(A,[(x,y,mid,r*.98) for x,y,r,q in w[:10]]),rod(P(E['foot']-.25),P(20),1.47,48),rod(P(0),P(E['foot']),.32,24),rod(P(-1),P(.3),E['valve'][k]+.04,48),rod(A(*C,5),A(*C,mid-3.5),E['reach']+.12,64),rod(A(*C,5),A(*C,-60),1.56,48)]   # the lobes, and behind them the bearing of the camshaft
     q=lambda h:(*(seat+d*h),iz)
     holes+=[rod(A(*q(-4)),A(*q(.45)),.75,32),rod(A(*q(.4)),A(*q(TIP+.1)),.46,24),tunnel(A,[(*q(TIP),.4),(*meet,mid,.75)])]
     head=cut(body,[paint(h,'in_section') for h in holes])
     x0,x1,low=E['bore']-6.9,E['bore']+6.9,deck-13
-    wall=cut(block([(x0,low),(x1,low),(x1,deck-.12),(x0,deck-.12)],cz),[paint(rod(A(E['bore'],low-1,mid),A(E['bore'],deck+1,mid),E['radius'],72),'in_section')])
+    wall=cut(block([(x0,low),(x1,low),(x1,deck-.12),(x0,deck-.12)],cz,back),[paint(rod(A(E['bore'],low-1,mid),A(E['bore'],deck+1,mid),E['radius'],72),'in_section')])
     part('head_section','in_section',head);part('block_section','in_section',wall)
     return W,tip,meet
 
