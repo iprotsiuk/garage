@@ -61,12 +61,12 @@ In all guides `data/` and `model/` are in the car's folder, `cars/KEY/`. The exa
 | `model/` | 3D files the app loads, listed in `data/areas.js` |
 | `car-src/mx5-mazdaspeed-2005/` | The first car's Blender sources and model checks. Start with its README |
 | `scripts/`, `update.py`, `checks/` | Checks and tools, listed in `scripts/README.md` |
-| `docs/` | The rules for jobs, checks and 3D joints |
+| `docs/`, `.claude/skills/` | The rules for jobs, checks and 3D joints, and how to do one kind of work |
 
 Read the one that fits before you start:
 
-- Any job, part, view, tool or mod: `docs/jobs.md`
-- A job that finds the cause first, or has versions: `docs/checks.md`
+- Any job, part, view, tool or mod: `docs/jobs.md`. One that finds the cause first, or has versions: `docs/checks.md` too
+- Any value, or the shape of a part: `.claude/skills/find-sources/SKILL.md`. Read it as a plain file if your agent doesn't load skills
 - Get, change or send in 3D files: `docs/3d-files.md`
 - 3D models and how parts join: `car-src/mx5-mazdaspeed-2005/README.md` and `docs/joints.md`
 
