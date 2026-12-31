@@ -82,7 +82,7 @@ export function joiner(renderer, scene, root, camera) {
     const mesh = new Joined(g, look(base, table), depth(table), list.length); mesh.list = list;
     // its shader is made in the background first, so that nothing stops for it
     const started = life, waits = renderer.extensions.has('KHR_parallel_shader_compile'); // without it three.js warns, and there is nothing to wait for
-    Promise.resolve().then(() => renderer[waits ? 'compileAsync' : 'compile'](mesh, camera, scene)).catch(() => {}).then(() => { if (started !== life) return; scene.add(mesh); batches.push(mesh); for (const e of list) e.m.geometry.dispose(); making--; api.onBuilt?.(); });
+    Promise.resolve().then(() => renderer[waits ? 'compileAsync' : 'compile'](mesh, camera, scene)).catch(() => {}).then(() => { if (started !== life) return; scene.add(mesh); batches.push(mesh); for (const e of list) e.m.geometry.dispose(); renderer.info.render.frame++; making--; api.onBuilt?.(); }); // three.js fills a buffer again only in a picture with a new number, and counts late: without this a part that then lights up stays invisible
   }
   function build() {
     clearTimeout(timer); if (!queue.length) return; making++; fill(queue.shift()); timer = setTimeout(build, 30); // a pause for pictures and taps in between
