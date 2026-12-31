@@ -16,33 +16,38 @@ const DOTS = { vertexShader: `attribute vec4 tint; attribute vec2 kind; uniform 
 void main() { color = tint; soft = kind.y; vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = tint.a > 0. ? max(kind.x * size / -p.z, 2.) : 0.; }`,
 fragmentShader: `varying vec4 color; varying float soft; void main() { float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; gl_FragColor = vec4(color.rgb, color.a * mix(1. - smoothstep(.7, 1., r), (1. - r) * (1. - r), soft)); }` };
 const GLASS = { vertexShader: 'varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); n = normalMatrix * normal; v = p.xyz; gl_Position = projectionMatrix * p; }',
-  fragmentShader: 'varying vec3 n, v; void main() { float rim = 1. - abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(vec3(.27, .33, .38), .1 + .6 * rim * rim * rim); }' };
+  fragmentShader: 'varying vec3 n, v; void main() { float rim = 1. - abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(vec3(.2, .3, .4), .14 + .7 * rim * rim); }' };
 
 // `names`: which cylinders. `colors`: of air and fuel. `cold`: only the air and the fuel, no flame and no burnt gas
 export function strokes({ engine: E, burn: B }, names, colors, cold) {
   const all = new THREE.Group(), AIR = rgb(colors.air), FUEL = rgb(colors.fuel), low = E.rod - E.stroke / 2 + B.crown - .3, size = { value: 1 }, junk = []; all.position.set(...E.at); all.rotation.x = -E.tilt * RAD;
   const keep = o => { junk.push(o); return o; }, tube = keep(new THREE.CylinderGeometry(B.radius, B.radius, B.roof - low, 64, 1, true).translate(B.x, (B.roof + low) / 2, 0)), ring = keep(new THREE.TorusGeometry(B.radius, .008, 6, 64).rotateX(Math.PI / 2));
   const glass = keep(new THREE.ShaderMaterial({ ...GLASS, transparent: true, depthWrite: false, side: THREE.DoubleSide })), edge = keep(new THREE.MeshBasicMaterial({ color: '#5c6a74' })), paint = keep(new THREE.ShaderMaterial({ ...DOTS, uniforms: { size }, transparent: true, depthWrite: false }));
-  // the port splits in front of its two valves. The injector sprays in from above
-  const { mouth, tip, seat, port } = B.in, pipe = (r, ...way) => keep(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(way.map(p => new THREE.Vector3(...p))), 20, r, 24, false)), fork = [port[0], port[1], 0];
-  const ports = [pipe(.17, [...mouth, 0], mix([...mouth, 0], fork, .5), fork), ...[1, -1].map(k => pipe(.125, mix([...mouth, 0], fork, .85), [port[0], port[1], k * B.in.pair * .6], mix([...port, k * B.in.pair], [...seat, k * B.in.pair], .6), [seat[0], seat[1] + .03, k * B.in.pair]))];
+  // each port is a way of points (x, y, radius, how far apart its two halves are), one half for each of the two valves
+  const smooth = way => { const c = new THREE.CatmullRomCurve3(way.map(p => new THREE.Vector3(p[0], p[1], p[3]))), n = 16; return Array.from({ length: n + 1 }, (_, i) => { const t = i / n * (way.length - 1), k = Math.min(way.length - 2, Math.floor(t)), p = c.getPoint(i / n); return [p.x, p.y, mix([way[k][2]], [way[k + 1][2]], t - k)[0], p.z]; }); };
+  const half = ({ way, pair }, side) => { const g = keep(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(way.map(p => new THREE.Vector3(p[0], p[1], side * pair * p[3]))), way.length - 1, 1, 24, false)), at = g.attributes.position, c = g.parameters.path, v = new THREE.Vector3(); // as wide as the port is there
+    way.forEach((p, i) => { const o = c.getPointAt(i / (way.length - 1)); for (let k = i * 25; k < i * 25 + 25; k++) { v.fromBufferAttribute(at, k).sub(o).multiplyScalar(p[2]).add(o); at.setXYZ(k, v.x, v.y, v.z); } }); return g; };
+  const inn = { pair: B.in.pair, way: smooth(B.in.way) }, out = { pair: B.out.pair, way: smooth(B.out.way) }, ports = [inn, out].flatMap(p => [half(p, 1), half(p, -1)]), { tip, meet } = B.in;
+  // a place in a port beside its middle: `d.off` within a circle of 1, so nothing leaves the port
+  const beside = (port, i, d, k = .72) => { const w = port.way, p = w[i], a = w[Math.max(0, i - 1)], b = w[Math.min(w.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, r = p[2] * k; return [p[0] - (b[1] - a[1]) / l * d.off[0] * r, p[1] + (b[0] - a[0]) / l * d.off[0] * r, d.side * port.pair * p[3] + d.off[1] * r]; };
   const list = E.cylinders.filter(c => names.includes(c.name)).map(c => {
     const bank = new THREE.Group(), g = keep(new THREE.BufferGeometry()), n = DROPS + 3, put = (name, k) => { const a = new THREE.BufferAttribute(new Float32Array(n * k), k); g.setAttribute(name, a); return a; }, dots = new THREE.Points(g, paint), at = put('position', 3), tint = put('tint', 4), kind = put('kind', 2);
     bank.rotation.z = (c.bank - 90) * RAD; bank.position.z = c.z; dots.frustumCulled = false; dots.renderOrder = 6; for (const p of ports) { const m = new THREE.Mesh(p, glass); m.renderOrder = 5; bank.add(m); } const wall = new THREE.Mesh(tube, glass); wall.renderOrder = 5; bank.add(wall, dots); for (const y of [low, B.roof]) { const m = new THREE.Mesh(ring, edge); m.position.set(B.x, y, 0); bank.add(m); } all.add(bank);
     let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    const drops = Array.from({ length: DROPS }, (_, i) => { const r = Math.sqrt(rnd()) * B.radius * .9, a = rnd() * 2 * Math.PI, side = i % 2 ? 1 : -1; return { x: B.x + r * Math.cos(a), z: r * Math.sin(a), h: .03 + .94 * rnd(), when: rnd(), fuel: i % 4 === 0, side, wait: rnd() * 6 }; });
+    const drops = Array.from({ length: DROPS }, (_, i) => { const r = Math.sqrt(rnd()) * B.radius * .9, a = rnd() * 2 * Math.PI, side = i % 2 ? 1 : -1; const d = { x: B.x + r * Math.cos(a), z: r * Math.sin(a), h: .03 + .94 * rnd(), when: rnd(), fuel: i % 4 === 0, side, wait: rnd() * 6 }, q = rnd() * 2 * Math.PI, far = Math.sqrt(rnd()); d.off = [far * Math.cos(q), far * Math.sin(q)];
+      d.in = inn.way.map((_, i) => beside(inn, i, d)); d.out = out.way.map((_, i) => beside(out, i, d)); if (d.fuel) { const k = inn.way.findIndex(p => p[0] > meet[0]), z = d.in[k][2]; d.stay = [meet[0] + d.off[0] * .05, meet[1] + d.off[0] * .08, z]; d.in = [d.stay, ...d.in.slice(k + 1)]; } return d; });
     const set = (i, p, color, a, s, soft) => { at.setXYZ(i, ...p); tint.setXYZW(i, ...color, a); kind.setXY(i, s, soft); };
     return { c, run(q, lone) {
       const a = q * RAD, top = E.stroke / 2 * Math.cos(a) + Math.sqrt(E.rod ** 2 - (E.stroke / 2 * Math.sin(a)) ** 2) + B.crown, H = Math.max(.02, B.roof - top - .03), plug = [B.x, B.plug, 0], stroke = strokeAt(q).name;
       drops.forEach((d, i) => {
-        const home = [d.x + .012 * Math.sin(a * 3 + d.wait), top + .02 + d.h * H, d.z], gate = (g, k) => [g[0], g[1], d.side * k], round = [(d.h - .5) * .2, (d.when - .5) * .2, Math.sin(d.wait) * .1], near = (p, k) => p.map((v, i) => v + round[i] * k);
-        const wait = near(gate(port, B.in.pair * .6), .9), feed = [near(d.fuel ? wait : [...mouth, 0], 1), ...d.fuel ? [] : [near(fork, 1)], near(gate(seat, B.in.pair), .5), home], out = [gate(B.out.port, B.out.pair), gate(B.out.seat, B.out.pair), home];
+        const home = [d.x + .012 * Math.sin(a * 3 + d.wait), top + .02 + d.h * H, d.z];
+        const wait = d.stay, feed = [...d.in, home], leave = [...d.out, home];
         // the fuel waits in the port until the valves open
         if (d.fuel && q >= 270 && q < 360) { const t = clamp((q - 275 - 50 * d.when) / 22); return set(i, mix([...tip, 0], wait, t), FUEL, t ? .95 : 0, .045, 0); }
         if (cold && (stroke === 'Power' || stroke === 'Exhaust')) return set(i, home, AIR, 0, 0, 0);
         if (stroke === 'Intake') { const t = clamp((q - 360 - 135 * d.when) / 45); return set(i, along(feed, t), d.fuel ? FUEL : AIR, t || d.fuel ? .95 : 0, d.fuel ? .05 : .042, 0); }
         if (stroke === 'Compression') return set(i, home, d.fuel ? FUEL : AIR, .95, d.fuel ? .05 : .042, 0);
-        if (stroke === 'Exhaust') { const t = clamp((q - 180 - (d.fuel ? 45 : 130) * d.when) / 45); return set(i, along(out, 1 - t), BURNT, t < 1 ? .6 * Math.min(1, 3 * (1 - t)) : 0, .1, .5); }
+        if (stroke === 'Exhaust') { const t = clamp((q - 180 - (d.fuel ? 45 : 130) * d.when) / 45); return set(i, along(leave, 1 - t), BURNT, t < 1 ? .6 * Math.min(1, 3 * (1 - t)) : 0, .1, .5); }
         // the flame grows from the plug, then the hot gas cools down as it pushes
         const lit = clamp((q / 32 * B.radius * 2.2 - Math.hypot(home[0] - plug[0], home[1] - plug[1], home[2])) / .12), heat = 1.05 - q / 175 - .25 * d.when; set(i, home, lit ? glow(heat) : d.fuel ? FUEL : AIR, lit ? .8 - .3 * q / 180 : .95, lit ? .1 + .1 * clamp(1 - q / 200) : .045, lit * .6);
       });

@@ -27,6 +27,8 @@ def engine_set(col,mats):
         for s in o.material_slots:
             n=s.material.name.split('.')[0]
             if n!='alternator_enamel':s.material=mats[n]                      # that one comes with the file
+    from part import Part                                     # the holes for the nozzles of the injectors
+    p=Part(bpy.data.objects['cylinder_head']);h=[(A.at(f'head.injector.{k}'),A.axis(f'head.injector.{k}')) for k in(1,2,3,4)];p.g=cut(p.g,[p.paint(rod(q+d*.6,q-d*.1,.5,28)+rod(q,q-d*2.2,.4,24),'dark') for q,d in h]);p.write()
 def structure(col,mats):
     """the car round the engine: parts/body.blend, built by body/*.py on the shared outline model/body_if.py"""
     with bpy.data.libraries.load(f'{A.ROOT}/parts/body.blend') as(a,b):b.objects=list(a.objects)
