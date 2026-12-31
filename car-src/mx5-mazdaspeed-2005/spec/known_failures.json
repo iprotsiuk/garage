@@ -1186,5 +1186,13 @@
  "attach: NO SEAT | cylinder_head.exhaust_camshaft": [
   0.46,
   "the cylinder head has no bearing caps, so the camshaft lies in solid metal"
+ ],
+ "attach: POKES IN | pwr_starter.starter_winding": [
+  1.7,
+  "the starter is modeled as a solid body, its inside only shows when the body is see-through"
+ ],
+ "attach: POKES IN | pwr_starter.starter_contacts": [
+  1.11,
+  "the starter is modeled as a solid body, its inside only shows when the body is see-through"
  ]
 }

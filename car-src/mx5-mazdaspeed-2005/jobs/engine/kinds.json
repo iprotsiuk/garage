@@ -10,7 +10,8 @@
   "connecting_rods_4",
   "pistons_4",
   "intake_camshaft",
-  "exhaust_camshaft"
+  "exhaust_camshaft",
+  "flywheel"
  ],
  "set": [
   "main_bearings",
@@ -30,6 +31,19 @@
   "exhaust_valve_springs_3",
   "exhaust_valves_4",
   "exhaust_valve_springs_4",
-  "spark_plugs"
+  "spark_plugs",
+  "starter_armature",
+  "starter_brushes",
+  "starter_pinion",
+  "starter_winding",
+  "starter_plunger",
+  "starter_contacts",
+  "starter_fork",
+  "clutch_disc",
+  "clutch_pressure_plate",
+  "clutch_cover",
+  "clutch_diaphragm",
+  "clutch_release_bearing",
+  "clutch_fork_arm"
  ]
 }

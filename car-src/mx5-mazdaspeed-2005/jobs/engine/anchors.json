@@ -939,5 +939,293 @@
   "size": 1.4,
   "src": "estimate",
   "by": "itself"
+ },
+ "crankshaft.flywheel": {
+  "a": "crankshaft",
+  "b": "flywheel",
+  "type": "face",
+  "at": [
+   4.3,
+   40.8,
+   -44.5
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "flywheel.clutch_disc": {
+  "a": "flywheel",
+  "b": "clutch_disc",
+  "type": "rest",
+  "at": [
+   9.7,
+   43.61,
+   -44.0
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "clutch_disc.clutch_pressure_plate": {
+  "a": "clutch_disc",
+  "b": "clutch_pressure_plate",
+  "type": "rest",
+  "at": [
+   9.7,
+   44.385,
+   -44.0
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "flywheel.clutch_cover": {
+  "a": "flywheel",
+  "b": "clutch_cover",
+  "type": "face",
+  "at": [
+   13.3,
+   43.6,
+   -41.9
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "clutch_cover.clutch_diaphragm": {
+  "a": "clutch_cover",
+  "b": "clutch_diaphragm",
+  "type": "rest",
+  "at": [
+   8.3,
+   47.1,
+   -44.5
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "clutch_diaphragm.clutch_release_bearing": {
+  "a": "clutch_diaphragm",
+  "b": "clutch_release_bearing",
+  "type": "rest",
+  "at": [
+   3.4,
+   48.45,
+   -44.5
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.8,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "clutch_release_bearing.clutch_fork_arm": {
+  "a": "clutch_release_bearing",
+  "b": "clutch_fork_arm",
+  "type": "rest",
+  "at": [
+   0.7,
+   50.45,
+   -41.4
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.8,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "clutch_fork_arm.clutch_release_fork": {
+  "a": "clutch_fork_arm",
+  "b": "clutch_release_fork",
+  "type": "weld",
+  "at": [
+   -8.5,
+   51.5,
+   -47.9
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "starter_armature.starter_pinion": {
+  "a": "starter_armature",
+  "b": "starter_pinion",
+  "type": "bore",
+  "at": [
+   -14.3,
+   39.5,
+   -36.2
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "starter_armature.starter_brushes": {
+  "a": "starter_armature",
+  "b": "starter_brushes",
+  "type": "rest",
+  "at": [
+   -13.232,
+   25.0,
+   -35.132
+  ],
+  "dir": [
+   0.7071,
+   0.0,
+   0.7071
+  ],
+  "size": 0.7,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "starter_pinion.starter_fork": {
+  "a": "starter_pinion",
+  "b": "starter_fork",
+  "type": "rest",
+  "at": [
+   -13.15,
+   37.85,
+   -36.2
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.6,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "starter_plunger.starter_fork": {
+  "a": "starter_plunger",
+  "b": "starter_fork",
+  "type": "rest",
+  "at": [
+   -14.9,
+   37.85,
+   -30.25
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.4,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "pwr_starter.starter_armature": {
+  "a": "pwr_starter",
+  "b": "starter_armature",
+  "type": "bore",
+  "at": [
+   -14.3,
+   44.8,
+   -36.2
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "pwr_starter.starter_winding": {
+  "a": "pwr_starter",
+  "b": "starter_winding",
+  "type": "face",
+  "at": [
+   -14.9,
+   35.5,
+   -31.95
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "pwr_starter.starter_contacts": {
+  "a": "pwr_starter",
+  "b": "starter_contacts",
+  "type": "face",
+  "at": [
+   -14.9,
+   29.2,
+   -29.4
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "starter_winding.starter_plunger": {
+  "a": "starter_winding",
+  "b": "starter_plunger",
+  "type": "bore",
+  "at": [
+   -14.9,
+   34.0,
+   -30.35
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1.9,
+  "src": "estimate",
+  "by": "itself"
  }
 }

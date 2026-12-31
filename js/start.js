@@ -30,12 +30,12 @@ function way(stops, points) {
   return line.map((o, i) => { const w = Math.min(WIDE, i, line.length - 1 - i); return { at: middle(line.slice(i - w, i + w + 1).map(p => p.q)), gone: i * GAP, open: o.open }; });
 }
 const LIGHTS = { vertexShader: `attribute float gone, open; uniform float run, size, least; varying float on;
-void main() { float d = fract((run - gone) / 5.); on = mix(.26, 1., pow(1. - d, 5.)) * mix(1., step(.5, fract(gone / .72)) * .7, open); vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = clamp(size * mix(.08, .16, on) / -p.z, least * mix(1., 2.2, on), 40.); }`,
+void main() { float d = fract((run - gone) / 5.); on = mix(.26, 1., pow(1. - d, 5.)) * mix(1., step(.5, fract(gone / .72)) * .7, open); vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = clamp(size * mix(.08, .16, on) / -p.z, least * mix(1., 2.2, on), 22.); }`,
 fragmentShader: `uniform vec3 color; varying float on; void main() { float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; gl_FragColor = vec4(mix(color, vec3(1.), .55 * smoothstep(.7, 1., on) * (1. - r)), on * (1. - smoothstep(.75, 1., r))); }` };
 
 export function starter(D, view) {
   const pose = rig({ pivot: { low: [0, 0, 0], high: [0, 1, 0] }, axis: [0, 0, 0], base: 1, track: 1, turns: 1, bar: 0, ...D }, view.hasNode), belts = D.belts.map(b => ({ b, m: marks(D, b) }));
-  const s = { crank: 0, speed: 0, set: Object.fromEntries(Object.keys(D.reach).map(k => [k, 0])), run: 0 }; let step = null, lights = [], asked = 0, last = 0, left = 0, onEnd = null;
+  const none = () => Object.fromEntries(Object.keys(D.reach).map(k => [k, 0])), s = { crank: 0, speed: 0, set: none(), on: none(), off: none(), run: 0 }; let step = null, lights = [], asked = 0, last = 0, left = 0, onEnd = null;
   const points = n => view.hasNode(n) ? view.cloudsOf(n).flatMap(c => Array.from({ length: c.n }, (_, i) => [c.p[i * 3], c.p[i * 3 + 1], c.p[i * 3 + 2]])) : [];
   function light(f) {
     const w = way(f.path, points), g = new THREE.BufferGeometry(), put = (name, k, list) => g.setAttribute(name, new THREE.Float32BufferAttribute(list, k)); put('position', 3, w.flatMap(p => p.at)); put('gone', 1, w.map(p => p.gone)); put('open', 1, w.map(p => p.open));
@@ -45,7 +45,7 @@ export function starter(D, view) {
   function paint() {
     const canvas = document.getElementById('gl'), size = canvas.height / Math.tan(view.camera.fov * RAD / 2) / 2; for (const m of lights) { m.material.uniforms.run.value = s.run; m.material.uniforms.size.value = size; }
     for (const { b, m } of belts) { m.visible = view.onShow(b.node); if (m.visible) m.run(s.crank); }
-    const both = v => ({ 1: v, [-1]: v }), shown = { crank: s.crank, shaft: 0, fore: 0, front: both(0), rear: both(0) }; for (const k in s.set) shown[k] = both(s.set[k] * D.reach[k] * RAD);
+    const both = v => ({ 1: v, [-1]: v }), shown = { crank: s.crank, shaft: 0, fore: 0, front: both(0), rear: both(0) }; for (const k in s.set) { shown[k] = both(s.set[k] * D.reach[k] * RAD); shown[k + '.on'] = both(-s.on[k]); shown[k + '.off'] = both(-s.off[k]); } shown.set = s.set;
     view.drive(pose({ shown, steer: 0, travel: { front: both(0), rear: both(0) }, rpm: 0, gas: 0, brake: 0, v: 0, angle: () => 0 }), []);
   }
   function frame(now) {
@@ -53,8 +53,8 @@ export function starter(D, view) {
     if (onEnd && (left -= Math.min(1, gone)) <= 0) { const f = onEnd; onEnd = null; f(); }
   }
   function tick(dt) {
-    s.speed = still ? 0 : near(s.speed, step.crank || 0, dt * .4); s.crank += s.speed * 2 * Math.PI * dt; s.run += still ? 0 : dt * 6;
-    for (const k in s.set) s.set[k] = near(s.set[k], step.set?.[k] || 0, still ? 1 : dt * 1.4);
+    s.speed = still ? 0 : near(s.speed, step.crank || 0, dt * .4); const turn = s.speed * 2 * Math.PI * dt; s.crank += turn; s.run += still ? 0 : dt * 6;
+    for (const k in s.set) { s.set[k] = near(s.set[k], step.set?.[k] || 0, still ? 1 : dt * 1.4); if (step.set?.[k]) s.on[k] = s.crank; s.off[k] += turn * (1 - s.set[k]); } // on: gears stay in mesh, off: a clutch slips
   }
   return {
     // `then` is called once there was time to read the step
