@@ -2,8 +2,9 @@
 // kinds: what runs along the wires and pipes: [name, color, 'wide' if the pipes are].
 // moves, belts, engine: what turns, written as in the data/drive.js of a car that drives. `reach`: how far a part goes that `set` of a step moves, in degrees.
 // steps: `do` and `text` are read. `part` is the one that is marked, `parts` stay solid, and so does everything on a flow. `around`: what is seen through, without it the whole car.
-// look: from where it is seen, [driver's side, up, forward]. fit: what the picture has to hold, else all solid parts. crank: turns of the crankshaft in a second, slowed down. flows: 3D object names in the order it takes them, `beat` = pulses in one turn of the crankshaft. strokes: the cylinders to look into. cold: without the flame. sway: this goes back and forth. gears: 1 has a button for each gear.
+// look: from where it is seen, [driver's side, up, forward]. fit: what the picture has to hold, else all solid parts. crank: turns of the crankshaft in a second, slowed down. flows: 3D object names in the order it takes them, `beat` = pulses in one turn of the crankshaft. strokes: the cylinders to look into. cold: without the flame. sway: this goes back and forth. gears: 1 has a button for each gear. key: turns the key, see cluster/start.js.
 import circuits from './power/circuits.js';
+import * as dash from './cluster/start.js';
 import inner from './engine/inside.js';
 
 const leg = (circuit, i) => circuits[circuit].legs[i].path.map(s => typeof s === 'string' ? s : s.node).filter(Boolean);
@@ -36,6 +37,7 @@ export default {
   },
   burn: inner.burn,
   moves: [
+    ...dash.moves,
     { nodes: [...pulley, ...sprocket, 'crankshaft', 'flywheel', 'clutch_cover'], by: 'crank', at: inner.at, axis: [0, 0, 1] },
     { nodes: ['cam_sprocket_exhaust', 'exhaust_camshaft'], by: 'cam', at: inner.cams.exhaust, axis: [0, 0, 1] }, { nodes: ['cam_sprocket_intake', 'intake_camshaft'], by: 'cam', at: inner.cams.intake, axis: [0, 0, 1] },
     turns(.07, -2.94, .74, 'water_pump_pulley', 'water_pump_pulley_bolts'), turns(-1.7, -3.5, .3, 'alternator_pulley'), turns(1.7, -3.02, .57, 'power_steering_pulley'), turns(1.7, -4.6, .59, 'ac_pulley'),
@@ -69,22 +71,26 @@ export default {
       R: gear('r', 'reverse gear', -1 / K * 32 / 13, '5r', -1, [...counter, 'gear_counter_r', 'gear_idler', 'gear_r'], 'Reverse: a third gear sits between the two others. It turns the mainshaft the other way around.'),
     },
   },
-  reach: { pedal: -23.5, starter: 26.4 },
+  reach: { pedal: -23.5, starter: 26.4, ...dash.reach }, pace: dash.pace, lamps: dash.lamps,
   // pulleys: x and y from the crankshaft, radius and 1 for counterclockwise or -1, in order around the belt. `turn`: how far the belt goes for a turn of the crankshaft by one radian
   belts: [
     { node: 'timing_belt', turn: .24, z: -.124, wide: .2, long: .14, pulleys: [[0, 0, .22, 1], [.795, 1.7, .29, -1], [.67, 3.09, .43, 1], [-.605, 3.085, .43, 1], [-.795, 1.7, .29, -1]] },
     { node: 'alternator_belt', turn: CRANK, z: .45, wide: .12, long: .14, pulleys: [[0, 0, .66, 1], [0, 1.51, .69, 1], [-1.77, .95, .23, 1]] },
     { node: 'power_steering_belt', turn: CRANK, z: .7, wide: .12, long: .14, pulleys: [[0, 0, .64, 1], [1.63, -.15, .54, 1], [1.63, 1.43, .53, 1]] },
   ],
-  steps: [
+  steps: dash.turnKey([
     { do: 'The key is off', text: 'The battery in the trunk always feeds three things: the starter cable, the engine bay fuse box and the ignition switch.',
-      parts: [...battery, ...starter, 'wire_fuses', 'cluster_column'], look: [-.75, .85, -.5], flows: [wire('battery', 'mainPower', 0), wire('battery', 'startKey', 0)] },
-    { do: 'Turn the key to ON', text: 'The ignition switch passes power on to the interior fuse box. The engine computer switches on the main relay, which gives it full power. The charge warning light comes on.',
-      parts: ['wire_fuses', 'cluster_column', 'cluster_new_case', 'pwr_pcm', 'pwr_pcm_plug'], look: [-.4, .8, -.8], fit: ['pwr_pcm', 'wire_x03', 'fuse_box', 'wire_fuse_block', 'cluster_column'], flows: [wire('battery', 'startKey', 0), wire('battery', 'mainPower', 4), wire('signal', 'charging', 3)] },
+      parts: [...battery, ...starter, 'wire_fuses', 'cluster_column', ...dash.lock], look: [-.75, .85, -.5], flows: [wire('battery', 'mainPower', 0), wire('battery', 'startKey', 0)] },
+    { do: 'Turn the key to ON', text: 'The key turns the lock cylinder in the steering column, from LOCK past ACC to ON. The warning lights come on, so you can see that they work. The fuel gauge shows how much is in the tank.', specs: [['ABS and brake lights', 'Go out after 3 seconds'], ['Airbag light', 'Goes out after about 6 seconds'], ['Charge and check engine lights', 'Stay on until the engine runs']],
+      ...dash.seat, key: 'ON' },
+    { do: 'The ignition switch passes the power on', text: 'With the key at ON, it feeds the interior fuse box. The engine computer switches on the main relay, which gives it full power. The computer also grounds the charge warning light, and the light stays on.',
+      parts: ['wire_fuses', 'cluster_column', ...dash.seat.parts, 'pwr_pcm', 'pwr_pcm_plug'], look: [-.2, .8, -1], key: 'ON', was: 'LOCK', fit: ['pwr_pcm', 'wire_x03', 'wire_fuse_block', 'cluster_column', ...dash.lock, ...dash.cases], flows: [wire('battery', 'mainPower', 4), wire('signal', 'charging', 3)] },
     { do: 'Press the clutch pedal all the way down', text: 'The pedal pushes fluid to the release cylinder, which moves the release fork. The fork pushes the release bearing against the spring fingers. The pressure plate comes off, and the clutch disc is free on both sides. The gaps are drawn larger than they are. The pedal also closes the starter interlock switch. Without it, the starter gets no signal.',
       parts: [...pedal, ...rod, 'pedal_bracket', 'pedal_interlock_switch', ...clutch.filter(n => n !== 'clutch_cover'), 'clutch_release_rod', 'clutch_release_cylinder', 'flywheel'], around: ['clutch_cover', 'gearbox', 'clutch_master_cylinder'], look: [-1, .25, -.4], fit: ['pedal_clutch', 'flywheel', 'clutch_release_bearing'], sway: 'pedal', flows: [flow('fluid', 'clutch_master_cylinder', 'clutch_pipe', 'clutch_hose', 'clutch_release_cylinder')] },
-    { do: 'Turn the key to START', text: 'The ignition switch sends 12 V through the closed interlock switch to terminal S of the starter.',
-      parts: [...pedal, ...rod, ...starter, 'cluster_column'], look: [-.5, 1, .7], set: { pedal: 1 }, flows: [wire('signal', 'startKey', 1), wire('signal', 'startKey', 2)] },
+    { do: 'Turn the key to START', text: 'Turn the key against its spring and hold it there until the engine runs. The brake light comes on again as a test. The tachometer needle lifts just off zero, because the starter turns the engine slowly.', specs: [['Hold the key', '10 seconds at most']],
+      ...dash.seat, key: 'START', set: { pedal: 1 } },
+    { do: 'The signal goes to the starter', text: 'The ignition switch sends 12 V through the closed interlock switch to terminal S of the starter.',
+      parts: [...pedal, ...rod, ...starter, 'cluster_column', ...dash.lock], look: [-.5, 1, .7], set: { pedal: 1 }, flows: [wire('signal', 'startKey', 1), wire('signal', 'startKey', 2)] },
     { do: 'The starter engages', text: 'The magnetic switch pulls in its plunger. The fork pushes the drive pinion, a small gear, into the teeth around the flywheel. Then the plunger connects the battery cable to the motor, and the motor turns.',
       part: 'starterPinion', parts: [...drive, 'flywheel'], around: [...starter, 'pwr_starter_plug', 'pwr_start_e', 'engine_block', 'oil_pan'], look: [-1, .3, .2], fit: starter, set: { pedal: 1, starter: 1 }, crank: .1, flows: [flow('signal', 'pwr_start_e', 'pwr_starter_plug', 'starter_winding'), flow('battery', 'pwr_cable_battery', 'pwr_starter_boot', 'starter_contacts', 'starter_brushes')] },
     { do: 'The starter turns the engine', text: 'The crankshaft moves the pistons. The timing belt turns both camshafts, which open the valves. A camshaft turns once for every two turns of the crankshaft.',
@@ -104,9 +110,11 @@ export default {
       parts: ['crankshaft', 'pistons_1', 'connecting_rods_1', 'intake_camshaft', 'exhaust_camshaft', ...one, ...cutaway, 'spark_plugs', 'fuel_distributor', 'fuel_distributor_fittings'], around: ['intake_manifold'], look: [-.35, .1, 1], fit: ['pistons_1', 'connecting_rods_1', ...one, ...cutaway], set: { pedal: 1, starter: 1 }, crank: .12, strokes: [1] },
     { do: 'The spark plugs fire', text: 'The cylinders fire in the order 1, 3, 4, 2, so one of them is always pushing. Each ignition coil fires two plugs at the same time: 1 and 4, or 2 and 3. Only one of the two cylinders holds a mixture to burn. The other is letting out its burnt gas, and the spark there does nothing. Now the engine turns by itself.',
       part: 'coils', parts: [...inside, 'ignition_coils'], around: ['intake_manifold'], look: [-1, .28, .4], fit: [...inside], set: { pedal: 1, starter: 1 }, crank: .16, strokes: [1, 2, 3, 4], flows: [flow('signal', 'pwr_pcm_plug', 'engine_harness', 'ignition_harness_branch')] },
-    { do: 'Release the key', text: 'The key springs back to ON and the signal to the starter stops. A spring pushes the plunger back, the drive pinion comes out of the flywheel, and the starter stops. The engine keeps running.',
+    { do: 'Release the key', text: 'The key springs back to ON. The engine runs by itself now, and the tachometer climbs to idle speed. The oil pressure needle rises to about the middle. The charge and check engine lights go out.', specs: [['Idle speed', '750–850 rpm']],
+      ...dash.seat, key: 'RUNS', set: { pedal: 1 }, crank: .8 },
+    { do: 'The starter lets go', text: 'The signal to the starter has stopped. A spring pushes the plunger back, the drive pinion comes out of the flywheel, and the starter stops. The engine keeps running.',
       part: 'starterPinion', parts: [...drive, 'flywheel', ...inside, ...timing, ...front], around: [...block, ...starter, 'pwr_starter_plug', 'pwr_start_e'], look: [-1, .4, .75], set: { pedal: 1 }, crank: .8 },
-    { do: 'The alternator charges the battery', text: 'The alternator belt turns the alternator. The alternator supplies the car and charges the battery through the fuse box under the hood, and the charge warning light goes out.', specs: [['Idle speed', '750–850 rpm']],
+    { do: 'The alternator charges the battery', text: 'The alternator belt turns the alternator. The alternator supplies the car and charges the battery through the fuse box under the hood. As long as it charges, the charge warning light stays off.',
       part: 'alternator', parts: [...battery, ...front], look: [-.75, .85, .5], set: { pedal: 1 }, crank: .8, flows: [wire('charge', 'charging', 0)] },
     { do: 'Let the clutch pedal up in neutral', text: 'The clutch presses its disc against the flywheel again, and the engine turns the gears in the transmission. In neutral none of them is locked to the shaft that goes to the rear wheels, and the car stands still.',
       parts: [...pedal, ...rod, ...timing, ...front, ...inside, 'flywheel', ...clutch.filter(n => n !== 'clutch_cover'), 'clutch_release_rod', ...gearing, 'propeller_shaft', 'differential', 'rear_drive_shaft', 'rear_drive_shaft_r'], look: [-.8, .5, .35], fit: ['crank_pulley', 'intake_camshaft', ...clutch, 'gear_bearings'], crank: .8 },
@@ -114,5 +122,5 @@ export default {
       part: 'clutchDisc', parts: ['flywheel', ...clutch.filter(n => n !== 'clutch_cover'), 'gear_input', 'clutch_release_cylinder', 'clutch_release_rod'], around: ['clutch_cover', 'gearbox'], look: [-1, .35, -.75], fit: ['flywheel', 'clutch_release_bearing'], crank: .35, sway: 'pedal', flows: [flow('fluid', 'clutch_hose', 'clutch_release_cylinder')] },
     { do: 'Shift through the gears', text: 'Pick a gear. The parts that carry the power light up.',
       parts: ['flywheel', ...clutch.filter(n => n !== 'clutch_cover'), ...gearing, 'propeller_shaft'], around: ['clutch_cover', 'gearbox'], look: [-1, .35, .12], fit: ['clutch_disc', 'gear_sleeve_6', 'gear_bearings'], crank: .4, gears: 1 },
-  ],
+  ]),
 };
