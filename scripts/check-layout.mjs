@@ -30,6 +30,9 @@ let bad = 0; const no = (...a) => { bad++; console.log('WRONG', ...a); };
 // 1. The top of the repo
 for (const t of new Set(files.map(f => f.split('/')[0]))) if (!(t in TOP)) no(`${t}: has no place at the top of the repo. Folders and what goes in them: AGENTS.md, "Where things are"`);
 
+// A skill is a text. Settings, hooks and commands in .claude/ would run on the computer of whoever opens the repo
+for (const f of files.filter(f => f.startsWith('.claude/') && !/^\.claude\/skills\/[a-z0-9-]+\/[\w-]+\.md$/.test(f))) no(`${f}: only .claude/skills/NAME/*.md may be in .claude/`);
+
 // 2. No copies. By git's own hash, so that a 3D file and the pointer to it count as the same
 const same = {};
 const staged = new Set();

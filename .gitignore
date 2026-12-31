@@ -4,6 +4,7 @@ __pycache__/
 *.blend[0-9]
 .DS_Store
 .env*
+.claude/settings.local.json
 
 # made by the build and the checks
 dist/
