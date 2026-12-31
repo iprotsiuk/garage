@@ -53,5 +53,5 @@ const q = s => `'${s.replace(/[\\']/g, '\\$&')}'`, example = 'cars/mx5-mazdaspee
 fs.mkdirSync(dir + '/data', { recursive: true }); fs.mkdirSync(dir + '/model');
 for (const f in files) fs.writeFileSync(`${dir}/data/${f}.js`, files[f]);
 fs.writeFileSync(dir + '/model/base.glb.txt', Buffer.concat([head, body]).toString('base64')); fs.writeFileSync(dir + '/model/paths.json', '{}\n');
-fs.writeFileSync(index, fs.readFileSync(index, 'utf8').replace(/\];\s*$/, `  { id: ${q(key)}, name: ${q(name)}, at: 'cars/${key}/'${by ? `, by: ['${by}']` : ''} },\n];\n`));
+fs.writeFileSync(index, fs.readFileSync(index, 'utf8').replace(/\];\s*$/, `  { id: ${q(key)}, name: ${q(name)}, at: 'cars/${key}/'${by ? `, by: ['${by}']` : ''}, early: true },\n];\n`));
 console.log(`cars/${key} is ready. Look at it: python3 -m http.server 8000, then http://localhost:8000/?car=${key}\nNext: car-src/README.md, from step 3`);

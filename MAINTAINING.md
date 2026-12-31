@@ -94,7 +94,7 @@ If GitHub's check on main fails after a merge, its author fixes it at once or ta
 A merge doesn't change the public page. There are two pages:
 
 - **The private test page** shows what was merged, and experiments. There is one, it gets overwritten, and its title can't be mistaken for the public one. Its link stays out of this repo, pull requests and issues.
-- **The public page** changes only in a release, which bundles finished work. When one is ready, tell the owner in a line what is in it and wait for their go.
+- **The public page** changes only in a release, which bundles finished work. When one is ready, tell the owner in a line what is in it and wait for their go. A new car goes public once it reaches level 2 of `docs/car-models.md`. Cars that were public before that rule stay, marked `early`.
 
 Release what is on main:
 
