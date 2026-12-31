@@ -37,7 +37,7 @@ void main() { float d = fract((run - gone) / 5.); on = mix(.26, 1., pow(1. - d, 
 fragmentShader: `uniform vec3 color; varying float on; void main() { float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; gl_FragColor = vec4(mix(color, vec3(1.), .55 * smoothstep(.7, 1., on) * (1. - r)), on * (1. - smoothstep(.75, 1., r))); }` };
 
 export function starter(D, view) {
-  const pose = rig({ pivot: { low: [0, 0, 0], high: [0, 1, 0] }, axis: [0, 0, 0], base: 1, track: 1, turns: 1, bar: 0, ...D }, view.hasNode), belts = D.belts.map(b => ({ b, m: marks(D, b) }));
+  const pose = rig({ pivot: { low: [0, 0, 0], high: [0, 1, 0] }, axis: [0, 0, 0], base: 1, track: 1, turns: 1, bar: 0, ...D }, view.hasNode), belts = D.belts.map(b => ({ b, m: marks(D, b, view) }));
   const none = () => Object.fromEntries(Object.keys(D.reach).map(k => [k, 0])), s = { crank: 0, speed: 0, set: none(), on: none(), run: 0, in: 0, out: 0, time: 0 }, box = D.gearbox && shifter(D.gearbox); let lit = '', step = null, fire = null, tell = null, held = false, lights = [], asked = 0, last = 0;
   const points = n => view.hasNode(n) ? view.cloudsOf(n).flatMap(c => Array.from({ length: c.n }, (_, i) => [c.p[i * 3], c.p[i * 3 + 1], c.p[i * 3 + 2]])) : [];
   function light(f) {
@@ -75,7 +75,7 @@ export function starter(D, view) {
     watch(f) { tell = f; }, turn(to) { held = to !== undefined; if (held) s.crank = to * RAD; },
     // the transmission: shift(gear), or shift(null) for neutral. `f` of watch gets what it does and the gear that was picked
     shift(g) { box.select(g); },
-    stop() { if (!step) return; step = null; cancelAnimationFrame(asked); clear(); view.scene.remove(...belts.map(b => b.m)); view.drive({}, []); },
+    stop() { if (!step) return; step = null; cancelAnimationFrame(asked); clear(); view.scene.remove(...belts.map(b => b.m)); for (const { m } of belts) m.rest(); view.drive({}, []); },
     state: s, tick(dt) { tick(dt); paint(); }, ways: () => lights.map(m => m.geometry.attributes.position.count),
   };
 }

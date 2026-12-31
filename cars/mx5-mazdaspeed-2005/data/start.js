@@ -70,9 +70,9 @@ export default {
     },
   },
   reach: { pedal: -23.5, starter: 26.4 },
-  // pulleys: x and y from the crankshaft, radius and 1 for counterclockwise or -1, in order around the belt. `turn`: how far the belt goes for a turn of the crankshaft by one radian
+  // pulleys: x and y from the crankshaft, radius and 1 for counterclockwise or -1, in order around the belt. `turn`: how far the belt goes for a turn of the crankshaft by one radian. `teeth`: of a toothed belt, on the sprocket of the crankshaft
   belts: [
-    { node: 'timing_belt', turn: .24, z: -.124, wide: .2, long: .14, pulleys: [[0, 0, .22, 1], [.795, 1.7, .29, -1], [.67, 3.09, .43, 1], [-.605, 3.085, .43, 1], [-.795, 1.7, .29, -1]] },
+    { node: 'timing_belt', turn: .24, teeth: 22, z: -.124, wide: .2, long: .14, pulleys: [[0, 0, .22, 1], [.795, 1.7, .29, -1], [.67, 3.09, .43, 1], [-.605, 3.085, .43, 1], [-.795, 1.7, .29, -1]] },
     { node: 'alternator_belt', turn: CRANK, z: .45, wide: .12, long: .14, pulleys: [[0, 0, .66, 1], [0, 1.51, .69, 1], [-1.77, .95, .23, 1]] },
     { node: 'power_steering_belt', turn: CRANK, z: .7, wide: .12, long: .14, pulleys: [[0, 0, .64, 1], [1.63, -.15, .54, 1], [1.63, 1.43, .53, 1]] },
   ],
