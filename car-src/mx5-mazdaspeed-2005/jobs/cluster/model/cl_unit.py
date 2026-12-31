@@ -284,8 +284,8 @@ def sign_brake():return add(ring_(0,.1,.23,.05),*[c.translate((0,.1)) for c in a
 def sign_airbag():return add(circ(-.2,.06,.17,28),circ(.14,.27,.09,20),stroke([(.17,.1),(.1,-.18),(-.22,-.24)],.13),stroke([(.33,.12),(.22,-.32),(-.1,-.36)],.05),stroke([(-.42,-.1),(-.3,-.3)],.05))
 def sign_abs():return add(ring_(0,0,.29,.05),*arcs(.41,.05),word('ABS',.17,'Inter-Bold.otf',0,0,1.05))
 def sign_engine():return add(stroke([(-.24,.16),(.12,.16),(.2,.07),(.3,.07),(.3,-.2),(.2,-.2),(.12,-.28),(-.14,-.28),(-.24,-.18)],.055,True),stroke([(-.05,.16),(-.05,.28)],.055),stroke([(-.17,.29),(.07,.29)],.055),stroke([(-.24,-.03),(-.37,-.03)],.055),stroke([(-.38,.1),(-.38,-.16)],.055),stroke([(.4,.12),(.4,-.24)],.055),stroke([(.3,-.06),(.4,-.06)],.055))
-# owner's manual 5-22 shows the windows, not which light is behind which: that is an estimate
-LIGHT={'charge':(sign_charge,(.56,-3.36,.2),'plate'),'brake':(sign_brake,(-.56,-3.36,.2),'plate'),'airbag':(sign_airbag,(-.5,-2.3,.2),'plate'),'abs':(sign_abs,(-10.7,-1.12,.36),'plate'),'engine':(sign_engine,(TACH[0]-1.72,TACH[1]-2.62,0),'faces')}
+# which light is in which window: the drawing of the instrument cluster in Mazda's 2005 MX-5 Quick Tips, page 4
+LIGHT={'charge':(sign_charge,(-.5,-2.3,.2),'plate'),'brake':(sign_brake,(-.56,-3.36,.2),'plate'),'airbag':(sign_airbag,(.5,-2.3,.2),'plate'),'abs':(sign_abs,(TACH[0]-.28,TACH[1]-2.62,0),'faces'),'engine':(sign_engine,(SPEED[0]+.28,SPEED[1]-2.62,0),'faces')}
 SIGN={'engine':.92}
 def light(k):
     f,(x,y,z),on=LIGHT[k];J['light_'+k]=dict(p=[x,y,z],d=[0,0,1],size=.8,on=on);g=f();return make('cluster_old_light_'+k,ex(g.scale((SIGN.get(k,1),)*2).simplify(.002),-.02,.02).translate((x,y,z)),'cl_sign'),(x,y,z)

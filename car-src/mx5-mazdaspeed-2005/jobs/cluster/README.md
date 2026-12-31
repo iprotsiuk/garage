@@ -20,7 +20,7 @@ Takes the standard cluster out and fits a 2004-2005 Mazdaspeed one. 48 steps wit
 
 ## Key, needles and warning lights
 - The key, the lock cylinder and each needle are objects of their own with their origin on their axis, drawn at LOCK and at rest. `cars/mx5-mazdaspeed-2005/data/cluster/start.js` turns them, about the same points as the joints `cluster.key` and `cluster.old.needle.*`: move both together.
-- Angles of LOCK, ACC, ON and START: read off the drawing in the owner's manual, page 5-2. The windows for the lights: page 5-22. Which light is in which window isn't given there, so the places of the signs are estimates. The size of the key is an estimate too.
+- Angles of LOCK, ACC, ON and START: read off the drawing in the owner's manual, page 5-2. Which light is in which window: the drawing of the instrument cluster in Mazda's 2005 MX-5 Quick Tips, page 4. It shows the standard cluster; that the Mazdaspeed one has the same places is an assumption. The size of the signs and of the key are estimates.
 - Oil pressure has a gauge, no warning light (manual 4286, 6284).
 
 ## Checked at the final place

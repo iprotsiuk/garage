@@ -57,7 +57,7 @@ for s in('old','new'):
     for k in('tach','speed','oil','fuel','temp'):            # each needle on its axis, in the middle of its hub
         u=U[f'cluster_{s}_needle_{k}'];j(f'{s}.needle.{k}',f'cluster_{s}_faces',f'cluster_{s}_needle_{k}','weld',cl(*u['p']),turn(u['d']),u['size'],by='itself')
     for k in('charge','brake','airbag','abs','engine'):
-        u=U['light_'+k];j(f'{s}.light.{k}',f"cluster_{s}_{u['on']}",f'cluster_{s}_light_{k}','weld',cl(*u['p']),turn(u['d']),u['size'],by='weld')
+        u=U['light_'+k];j(f'{s}.light.{k}',f"cluster_{s}_{u['on']}",f'cluster_{s}_light_{k}','weld',cl(*u['p']),turn(u['d']),u['size'],by='weld',src='Quick Tips 2005, page 4' if s=='old' else 'estimate')
     J[f'cluster.{s}.glass']['size']=.4
     J[f'cluster.{s}.circuit'].update(at=R(cl(-1.6,-2.293,-5.407)),size=8,sink=.3)          # the board sits in a pocket of the case
 for n in range(1,8):
