@@ -570,17 +570,25 @@ function openStart(at) {
   const to = k => openStart(k), next = () => end ? home() : to(at + 1), back = () => at ? to(at - 1) : home();
   const prev = el('button', { on: back, title: 'Left arrow key' }, arrow()); prev.setAttribute('aria-label', 'Previous step');
   const list = fold('steps', 'All steps', '', el('ol', { id: 'outline' }, ...steps.map((x, k) => { const b = el('button', { className: k < at ? 'past' : '', on: () => to(k) }, el('b', { textContent: k + 1 }), el('span', { textContent: x.do })); if (k === at) b.setAttribute('aria-current', 'step'); return el('li', {}, b); }))); list.addEventListener('toggle', centre);
-  $('sheet').replaceChildren(el('div', { id: 'now' }, el('p', { id: 'do', textContent: s.do }), el('p', { className: 'why', textContent: s.text }), s.specs && specTable(s.specs), el('ul', { id: 'kinds' }, ...[...new Set([...(s.flows || []).map(f => f.kind), ...s.strokes ? ['air', 'fuel'] : []])].map(k => { const dot = el('i', {}); dot.style.background = kinds[k][1]; return el('li', {}, dot, kinds[k][0]); })), s.strokes && cylinders(s.strokes.length === 1), s.crank && el('small', { textContent: 'Slowed down' })), list, el('nav', {}, prev, nextButton(end ? 'Finish' : 'Next', next)));
+  $('sheet').replaceChildren(el('div', { id: 'now' }, el('p', { id: 'do', textContent: s.do }), el('p', { className: 'why', textContent: s.text }), s.specs && specTable(s.specs), el('ul', { id: 'kinds' }, ...[...new Set([...(s.flows || []).map(f => f.kind), ...s.strokes ? ['air', 'fuel'] : []])].map(k => { const dot = el('i', {}); dot.style.background = kinds[k][1]; return el('li', {}, dot, kinds[k][0]); })), s.strokes && !s.cold && cylinders(s.strokes.length === 1), s.gears && gears(), s.crank && el('small', { textContent: 'Slowed down' })), list, el('nav', {}, prev, nextButton(end ? 'Finish' : 'Next', next)));
   live = { mode: 'start', next, back }; centre(); view.enter('car');
-  when([...new Set(motor.needs(at).map(partAt).filter(Boolean).map(fileOf))], 'car', () => { motor.show(at); if (s.strokes) $('strokes').follow(); bodyButtons(); });
+  when([...new Set(motor.needs(at).map(partAt).filter(Boolean).map(fileOf))], 'car', () => { motor.show(at); (s.strokes && !s.cold ? $('strokes') : s.gears && $('gears'))?.follow(); bodyButtons(); });
 }
 // what each cylinder does right now, and a slider to turn the crankshaft by hand. `one`: only one cylinder, with all four strokes in the list
 function cylinders(one) {
   const rows = el('ul', { className: one ? 'one' : '' }), says = one && el('p', {}), slide = el('input', { type: 'range', min: 0, max: 720, step: 2 }), run = el('button', { textContent: 'Stop' }), hold = on => { run.textContent = on ? 'Turn' : 'Stop'; };
   slide.oninput = () => { motor.turn(+slide.value); hold(true); }; run.onclick = () => { const on = run.textContent === 'Stop'; motor.turn(on ? +slide.value : undefined); hold(on); };
-  const box = el('div', { id: 'strokes' }, rows, says, el('label', {}, 'Crankshaft, two turns', slide), run); let was = '';
+  const box = el('div', { id: 'strokes' }, el('label', {}, 'Crankshaft, two turns', slide), run, rows, says); let was = '';
   box.follow = () => motor.watch((list, at) => { if (document.activeElement !== slide || run.textContent === 'Stop') slide.value = at; const is = list.map(c => c.stroke).join(); if (is === was) return; was = is; if (one) says.textContent = STROKES.find(s => s.name === is).text;
     rows.replaceChildren(...(one ? STROKES : list).map(c => { const dot = el('i', {}); dot.style.background = c.color; return el('li', { className: one && c.name === is ? 'now' : '' }, dot, el('b', { textContent: c.name }), c.stroke || ''); })); });
+  return box;
+}
+
+// a button for each gear, and what the transmission does right now
+function gears() {
+  const all = car.start.gearbox.gears, says = el('p', {}), ratio = el('p', { className: 'ratio' }), row = el('div', { role: 'group' }, ...['N', ...car.start.gearbox.order].map(g => el('button', { textContent: g, on: () => motor.shift(g === 'N' ? null : g) })));
+  row.setAttribute('aria-label', 'Gear'); const box = el('div', { id: 'gears' }, row, says, ratio); let was = '';
+  box.follow = () => motor.watch((now, want) => { const is = now.text + want + now.gear; if (is === was) return; was = is; says.textContent = now.text; ratio.textContent = now.gear && now.gear === want ? all[now.gear].turns || '' : ''; for (const b of row.children) b.setAttribute('aria-pressed', b.textContent === (want || 'N')); });
   return box;
 }
 
@@ -640,5 +648,5 @@ try {
   const paths = await (await fetch(pathsFile)).json();
   const inside = await fetch(insideFile).then(r => r.ok ? r.json() : null).catch(() => null); // not every car has one
   view = await createViewer($('gl'), { paths, parts, areas, files, inside, absent, resting: atRest, onPeel: peel, onFrame: p => { callout(p); speed?.(); }, onMoved: () => { $('reset').hidden = false; }, onHover: hover, onPick: (id, point) => id ? openPart(id, point, true) : closePart() });
-  $('view').classList.add('ready'); redraw(); window.garage = { ...view, guide, openJob, openJobs, openWiring, openFitted, openCars, at: shown.at, find, openCircuit, openPart, closePart, home, plan, check: runCheck, finish, ready: () => $('load').hidden, loaded: () => !busy && $('load').hidden && here.size > 0 };
+  $('view').classList.add('ready'); redraw(); window.garage = { ...view, guide, motor: () => motor, openJob, openJobs, openWiring, openFitted, openCars, at: shown.at, find, openCircuit, openPart, closePart, home, plan, check: runCheck, finish, ready: () => $('load').hidden, loaded: () => !busy && $('load').hidden && here.size > 0 };
 } catch (e) { console.error(e); $('load').textContent = 'The 3D view didn’t load. Reload the page to try again.'; }

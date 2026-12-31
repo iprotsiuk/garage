@@ -1,5 +1,5 @@
 # Inside of the engine (file key `engine`)
-Crankshaft, main bearings, connecting rods, pistons, camshafts, valves, springs and spark plugs, and in `model/starter.py` the inside of the starter, the flywheel and the clutch, in `model/fuel.py` the fuel pump and its relay. "Start the engine" shows them, on the car they stay hidden (`spare`). The app turns them by the numbers in `data/start.js`: change both together.
+Crankshaft, main bearings, connecting rods, pistons, camshafts, valves, springs and spark plugs, and in `model/starter.py` the inside of the starter, the flywheel and the clutch, in `model/fuel.py` the fuel pump and its relay, in `model/gears.py` the inside of the transmission. "Start the engine" shows them, on the car they stay hidden (`spare`). The app turns them by the numbers in `data/start.js`: change both together.
 
 Build: `./b.sh jobs/engine/model/x_engine.py`, copy `work/x_engine.blend` here, then `./b.sh model/export_area.py -- engine - 16 0`. The script also writes `anchors.json` and `kinds.json`. The crankshaft stands with cylinder 1 at the top as it fires.
 
@@ -8,11 +8,16 @@ Build: `./b.sh jobs/engine/model/x_engine.py`, copy `work/x_engine.blend` here, 
 - Moss Miata, 2005 specifications: stroke 85 mm, firing order 1-3-4-2. Haltech's page for the 2001 to 2005 engine has the same order, and the coil pairs 1+4 and 2+3.
 - Shops that sell clutches for the 1994 to 2005 car with this engine: clutch disc 215 mm. Not confirmed for the Mazdaspeed.
 - 2005 manual, fuel system: the pump hangs in the tank below the service hole cover, the pressure regulator is part of it, the relay sits above the accelerator pedal. The drawing for taking the pump apart gives its shape, but no sizes: those are estimates.
+- 2005 manual, overhaul of the Y16M-D transmission: which gears sit on which shaft, which sleeve locks which gears, and the third gear for reverse. The drawings have no sizes.
+- Moss Miata, 2005 specifications: ratios 3.760, 2.269, 1.645, 1.257, 1.000 and 0.843. They list none for reverse, so the app shows none.
+- Estimates in the transmission: the number of teeth (chosen to meet those ratios within 0.6 %), 64 mm between the shafts, and all other sizes. The app turns the gears by these teeth.
 - Estimates: when the valves open and the curve of their lift, valve angles, crank webs, shape of pistons, rods and plugs, everything in the starter, and the number of teeth: 9 on the pinion, 126 on the ring gear.
 
 ## Made to fit the engine that is modeled
 - The head is lower than the real one, so the valves are about 72 mm long, not 102 mm.
-- The pistons end below the joint of block and head, which is modeled about 3 cm too high.
+- The pistons end below the joint of block and head, which is modeled about 3 cm too high. That is why the steps that look into the cylinders leave block and head out.
+- With the clutch pedal down, the pressure plate and the disc go about three times as far as in the car, or nobody would see the gaps.
+- The intake ports are drawn by the app (`burn` in `data/start.js`), from the flange of the manifold to the valves. The head itself has none inside.
 - The big end of cylinder 1 reaches 1.7 cm into the shallow front of the oil pan.
 - The camshafts lie in solid metal: the head has no bearing caps.
 - The starter stands 17.1 cm from the crankshaft, so the ring gear got 32 cm across to reach its pinion. The real one is probably smaller.
