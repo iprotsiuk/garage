@@ -26,7 +26,7 @@
 "at": [
 0.787,
 21.5,
--19.0
+-22.0
 ],
 "dir": [
 0.0,
@@ -40,44 +40,44 @@
 "src": "manual 6287",
 "pads": [
 [
-10.11,
--18.37,
--0.0
+8.0,
+-15.0,
+0
 ],
 [
--10.11,
-18.37,
--0.0
+-7.5,
+-15.0,
+0
 ],
 [
--6.71,
--3.38,
--0.0
+8.0,
+15.0,
+0
 ],
 [
-10.61,
-17.5,
--0.0
+-7.5,
+15.0,
+0
 ],
 [
--9.64,
--18.5,
--0.0
+7.6,
+0,
+0
 ],
 [
-10.55,
--3.44,
-0.02
+-7.4,
+0,
+0
 ],
 [
--0.13,
-8.94,
--0.03
+4.0,
+-17.8,
+0
 ],
 [
-1.92,
--9.51,
--0.0
+-3,
+17.8,
+0
 ]
 ]
 },
@@ -89,7 +89,7 @@
 "at": [
 -12.187,
 0.1,
-4.5
+7.5
 ],
 "dir": [
 -1,
@@ -929,7 +929,7 @@
 "at": [
 10.717,
 -0.145,
-4.325
+7.325
 ],
 "dir": [
 1.0,
@@ -992,7 +992,7 @@
 "at": [
 8.713,
 21.5,
-3.0
+6.0
 ],
 "dir": [
 0.998,
@@ -1107,7 +1107,7 @@
 "at": [
 -6.187,
 -18.5,
-4.699
+7.699
 ],
 "dir": [
 -0.0,
@@ -1170,7 +1170,7 @@
 "at": [
 6.613,
 -18.5,
-4.701
+7.701
 ],
 "dir": [
 -0.0,
@@ -1233,7 +1233,7 @@
 "at": [
 -8.147,
 -18.503,
-0.374
+3.374
 ],
 "dir": [
 0.0,
@@ -1299,7 +1299,7 @@
 "at": [
 -0.352,
 1.18,
-11.901
+14.901
 ],
 "dir": [
 0.0,
@@ -1363,7 +1363,7 @@
 "at": [
 0.125,
 -18.545,
-2.038
+5.038
 ],
 "dir": [
 0.841,
@@ -1750,15 +1750,15 @@
 "src": "estimate",
 "by": "itself"
 },
-"engine_block.dipstick_tube_fittings.2": {
-"a": "engine_block",
+"cylinder_head.dipstick_tube_fittings.2": {
+"a": "cylinder_head",
 "b": "dipstick_tube_fittings",
 "type": "face",
-"on": "block",
+"on": "head.deck",
 "at": [
-10.834,
-39.03,
--20.497
+10.047,
+17.53,
+1.503
 ],
 "dir": [
 0.0,
@@ -3672,14 +3672,14 @@
 "on": "block",
 "by": "itself"
 },
-"engine_block.timing_cover_upper": {
-"a": "engine_block",
+"cylinder_head.timing_cover_upper": {
+"a": "cylinder_head",
 "b": "timing_cover_upper",
 "type": "face",
 "at": [
--1.371,
-3.026,
--20.17
+-2.158,
+-18.474,
+1.83
 ],
 "dir": [
 0.0,
@@ -3733,16 +3733,16 @@
 ]
 ],
 "src": "estimate",
-"on": "block",
+"on": "head.deck",
 "by": [
 "timing_cover_upper_bolts"
 ]
 },
-"engine_block.timing_cover_upper_bolts.2": {
-"a": "engine_block",
+"cylinder_head.timing_cover_upper_bolts.2": {
+"a": "cylinder_head",
 "b": "timing_cover_upper_bolts",
 "type": "thread",
-"on": "block",
+"on": "head.deck",
 "dir": [
 0,
 -1,
@@ -3773,17 +3773,17 @@
 ],
 "src": "estimate",
 "at": [
-12.2,
-3.25,
--19.6
+11.413,
+-18.25,
+2.4
 ],
 "by": "itself"
 },
-"engine_block.timing_cover_upper_bolts.1": {
-"a": "engine_block",
+"cylinder_head.timing_cover_upper_bolts.1": {
+"a": "cylinder_head",
 "b": "timing_cover_upper_bolts",
 "type": "thread",
-"on": "block",
+"on": "head.deck",
 "dir": [
 0,
 -1,
@@ -3814,9 +3814,9 @@
 ],
 "src": "estimate",
 "at": [
--9.4,
-3.25,
--19.6
+-10.187,
+-18.25,
+2.4
 ],
 "by": "itself"
 },
