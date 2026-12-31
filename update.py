@@ -380,7 +380,7 @@ def cars():
     return json.loads(r.stdout)
 
 
-NO_PAGE = re.compile(r'.*\.md$|(docs|checks|\.github/ISSUE_TEMPLATE)/|LICENSE|cars/cover\.png$|scripts/(?!every-page|in-page|serve|check-data|moves|package)')      # no page of the app can look different after a change to these
+NO_PAGE = re.compile(r'.*\.md$|(docs|checks|\.github/ISSUE_TEMPLATE)/|LICENSE|cars/cover\.png$|scripts/(?!every-page|in-page|serve|check-data|moves|joins|shapes|package)')      # no page of the app can look different after a change to these
 FOR_SEARCH = re.compile(r'<title>[^<]*</title>|<meta name="(?:description|claude:search)" content="[^"]*">')
 
 
@@ -482,7 +482,7 @@ def check_app():
     n, which = page_parts(), cars_to_check()
     print('cars checked:', ', '.join(which) or 'none, no page can look different', flush=True)
     with cf.ThreadPoolExecutor(n + 1) as ex:
-        for j in [ex.submit(f, c) for c in which for f in (check_data, check_moves)] + [ex.submit(check_pages, k, n, FIRST) for k in range(n) if FIRST in which] + [ex.submit(check_pages, 0, 1, c) for c in which if c != FIRST]:
+        for j in [ex.submit(f, c) for c in which for f in (check_data, check_moves, check_joins)] + [ex.submit(check_pages, k, n, FIRST) for k in range(n) if FIRST in which] + [ex.submit(check_pages, 0, 1, c) for c in which if c != FIRST]:
             b, s = j.result()
             bad += b
             notes += s
@@ -500,6 +500,15 @@ def check_moves(car):
     r = run('node', 'scripts/moves.mjs', f'cars/{car}', ok=True)
     found = [l.split(' | ') for l in r.stdout.split('\n') if l.startswith('MOVES INTO | ')]
     return [f'moves {car} did not finish: ' + r.stdout[-300:]] if r.returncode else [], [f"move: {car}: {step} into {', '.join(sorted(x.split()[0] for x in into.split(', ')))}" for _, step, into, _ in found]
+
+
+def check_joins(car):
+    """Parts that hang on nothing, or don't meet what they hang on. The first car has joints of its own, checked with its sources."""
+    if car == FIRST:
+        return [], []
+    r = run('node', 'scripts/joins.mjs', f'cars/{car}', ok=True)
+    found = [l.split(' | ') for l in r.stdout.split('\n') if re.match(r'(NO JOIN|APART|FLOATS) \| ', l)]
+    return [f'joins {car} did not finish: ' + r.stdout[-300:]] if r.returncode else [], [f'join: {car}: {kind} {what}' for kind, what, *_ in found]
 
 
 def check_pages(k, of, car):
@@ -551,7 +560,7 @@ def check(accept, model, before):
     def ran(note):                                           # whether this run would have found the note again
         if note.startswith('page: '):
             return next((k for k in keys if note.startswith(f'page: {k}: ')), FIRST) in which
-        if note.startswith('move: '):
+        if note.startswith(('move: ', 'join: ')):
             return note.split(': ')[1] in which
         return model is not None and note.startswith('model: ')
     ask += [s for s in dict.fromkeys(seen) if s not in known]

@@ -109,7 +109,7 @@ Put in your car's numbers, then look at both pictures side by side and correct u
 - Commit the scripts, so that others can change the parts. Blender files aren't taken: they are stored in Git LFS, and GitHub accepts none from forks. How 3D files are stored: `docs/3d-files.md`.
 - Every part that comes off, turns or is adjusted in a step is its own object with its own name, down to each group of bolts. What never comes off can be one object.
 - The number of bolts, nuts and clamps has to be right. The manual doesn't show it? Look in a [parts catalog](#7-add-repair-jobs). A shape can be an estimate; then say so in your README.
-- Nothing floats and nothing ends in the air: a hose reaches both of its fittings.
+- Nothing floats and nothing ends in the air: a hose reaches both of its fittings. `node scripts/joins.mjs cars/KEY` finds what does, once step 6 is done.
 - Left and right the same? Model the left one, and add the right one as a mirrored copy with `_r` at the end of its name.
 - Export only your parts, never the scan, as GLB with "+Y up", then:
 
@@ -130,11 +130,11 @@ In `cars/KEY/data/`:
     // joins.js
     oilFilter: { on: ['engineBlock'] },
 
-`nodes` are the object names from step 5. `axis` points out of the head of what gets turned. Take the `placeholder` part out once your own model is in. Every object needs a part and every part an entry in `details.js`.
+`nodes` are the object names from step 5. `axis` points out of the head of what gets turned. Take the `placeholder` part out once your own model is in. Every object needs a part, and every part an entry in `details.js` and a join: what it is mounted `on`, what a bolt `holds`, what a hose `ends` at.
 
 ## 7. Add repair jobs
 
-Look up the job in the manual for your exact car. Take the facts and write them in your own words.
+Look up the job in the manual for your exact car. Take the facts and write them in your own words. Which source answers what, and what to do when two disagree: `.claude/skills/find-sources/SKILL.md`.
 
 | Where | What it covers |
 |---|---|
