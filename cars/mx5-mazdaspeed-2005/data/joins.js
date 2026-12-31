@@ -504,6 +504,8 @@ export default {
   clusterPlug3: { on: ['clusterOld', 'clusterHarness'] },
   clusterHarness: { on: ['dash_lower'] },
   clusterColumn: { on: ['dash_crossbar', 'pedalColumnSupport'] },
+  ignitionLock: { on: ['clusterColumn'] },
+  ignitionKey: { on: ['ignitionLock'] },
   steeringShaft: { on: ['clusterColumn'] },
   steeringShaftCoupling: { on: ['steeringGear', 'steeringShaft'] },
   steeringShaftBolts: { holds: ['steeringShaftCoupling', 'steeringShaft'] },
