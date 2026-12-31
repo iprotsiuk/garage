@@ -51,7 +51,7 @@ export function starter(D, view) {
     for (const { b, m } of belts) { m.visible = view.onShow(b.node); if (m.visible) m.run(s.crank); }
     if (fire) { const now = fire.run(s.crank, size); tell?.(now, ((s.crank / RAD) % 720 + 720) % 720); }
     const both = v => ({ 1: v, [-1]: v }), shown = { crank: s.crank, shaft: 0, fore: 0, front: both(0), rear: both(0) }; for (const k in s.set) { shown[k] = both(s.set[k] * D.reach[k] * RAD); shown[k + '.on'] = both(-s.on[k]); } shown.in = both(-s.in); shown.out = both(-s.out); shown.set = { ...s.set, ...box?.state.sleeves };
-    if (step.gears) { const b = box.state, is = b.lit.join() + b.text; if (is !== lit) { lit = is; view.tint(b.lit); } tell?.(b, box.chosen()); }
+    if (step.gears) { const b = box.state, is = b.lit.join() + b.text; if (is !== lit) { lit = is; view.tint(b.lit); } tell?.(b, box.chosen(), box.held()); }
     view.drive(pose({ shown, steer: 0, travel: { front: both(0), rear: both(0) }, rpm: 0, gas: 0, brake: 0, v: 0, angle: () => 0 }), Object.entries(D.lamps || {}).flatMap(([k, l]) => l.nodes.map(n => [n, l.materials, l.color, shines(k) ? 1.6 : 0])));
   }
   // warning lights: { name: seconds it stays on, 0 for as long as the step lasts }
@@ -77,8 +77,8 @@ export function starter(D, view) {
     needs: i => [...nodesOf(D.steps[i]), ...D.steps[i].around || []],
     // the four strokes: `f` gets what each cylinder does and the degrees of the crankshaft, from 0 to 720. turn(degrees) stops there, turn() lets it run
     watch(f) { tell = f; }, turn(to) { held = to !== undefined; if (held) s.crank = to * RAD; },
-    // the transmission: shift(gear), or shift(null) for neutral. `f` of watch gets what it does and the gear that was picked
-    shift(g) { box.select(g); },
+    // the transmission: shift(gear), or shift(null) for neutral. hold(0 to 1) stops the gear change there, hold() lets it go on. `f` of watch gets what it does, the gear that was picked and whether it is held
+    shift(g) { box.select(g); }, hold(at) { box.hold(at); },
     stop() { if (!step) return; step = null; cancelAnimationFrame(asked); clear(); view.scene.remove(...belts.map(b => b.m)); for (const { m } of belts) m.rest(); view.drive({}, []); },
     state: s, tick(dt) { tick(dt); paint(); }, ways: () => lights.map(m => m.geometry.attributes.position.count),
   };

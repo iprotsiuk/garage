@@ -5,7 +5,7 @@ import numpy as np
 import shift
 from csg import paint,union,cut,rod,loft
 
-APART,ASIDE=6.4,-1.5                  # from the mainshaft to the countershaft, and how far that is off to the side
+APART,ASIDE=6.4,.7                    # from the mainshaft to the countershaft, and how far that is off to the side: from the open clutch housing on page 2531
 # teeth of each pair: on the mainshaft or the input shaft, on the countershaft. Front and back of the pair
 PAIRS=dict(drive=(22,32,-55.6,-57.8),four=(25,29,-65.4,-67.2),three=(26,23,-71.6,-73.4),two=(28,18,-74.6,-76.6),one=(31,12,-81.0,-83.2),six=(18,31,-86.3,-88.1))
 REVERSE=(32,15,13,-62.6,-64.4);RM=.25    # mainshaft, idler, countershaft, and millimeters of pitch radius a tooth takes, in cm / 2
@@ -55,7 +55,7 @@ def build(part,mat,R,flat,A,crank,hang):
     # the tooth of the idler closest to the mainshaft gear, and so the gap of that one
     off=(t2-first+math.pi/i)%(2*math.pi/i)-math.pi/i
     part('gear_counter_r','tr_gear',teeth(S[1],b,rb,h,z0,z1,'tr_gear',t1)-hole(S[1],-50,-96,.9))
-    part('gear_idler','tr_gear',teeth(I,i,ri,h,z0,z1,'tr_gear',first)-hole(I,-50,-96,.6),R((*I,-60.5),(*I,-66.3),.58,'tr_shaft',24))
+    part('gear_idler','tr_gear',teeth(I,i,ri,h,z0,z1,'tr_gear',first)-hole(I,-50,-96,.6),R((*I,-60.5),(*I,-64.9),.58,'tr_shaft',24))
     part('gear_r','tr_gear',bored(union([teeth(S[0],a,ra,h,z0,z1,'tr_gear',t2+math.pi+math.pi/a+off*ri/ra),dog('5r',0)]),0,1.4))
     # synchronizer rings, sleeves and forks
     for n,h,front in(('5','5r',1),('r','5r',0),('2','12',1),('1','12',0),('4','34',1),('3','34',0),('6','6',1)):

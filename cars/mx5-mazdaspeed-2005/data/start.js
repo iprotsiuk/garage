@@ -2,7 +2,7 @@
 // kinds: what runs along the wires and pipes: [name, color, 'wide' if the pipes are].
 // moves, belts, engine: what turns, written as in the data/drive.js of a car that drives. `reach`: how far a part goes that `set` of a step moves, in degrees.
 // steps: `do` and `text` are read. `part` is the one that is marked, `parts` stay solid, and so does everything on a flow. `around`: what is seen through, without it the whole car.
-// look: from where it is seen, [driver's side, up, forward]. fit: what the picture has to hold, else all solid parts. crank: turns of the crankshaft in a second, slowed down. flows: 3D object names in the order it takes them, `beat` = pulses in one turn of the crankshaft. strokes: the cylinders to look into. cold: without the flame. sway: this goes back and forth. gears: 1 has a button for each gear. key: turns the key, see cluster/start.js.
+// look: from where it is seen, [driver's side, up, forward]. fit: what the picture has to hold, 3D objects or a point, else all solid parts. crank: turns of the crankshaft in a second, slowed down. flows: 3D object names in the order it takes them, `beat` = pulses in one turn of the crankshaft. strokes: the cylinders to look into. cold: without the flame. sway: this goes back and forth. gears: 1 has a button for each gear. key: turns the key, see cluster/start.js.
 import circuits from './power/circuits.js';
 import * as dash from './cluster/start.js';
 import inner from './engine/inside.js';
@@ -27,7 +27,7 @@ const linkage = ['gear_control_rod', 'gear_shift_rod_upper', 'gear_interlock', '
 const gearing = [...linkage, ...shaft, ...counter, ...main, 'gear_counter_r', 'gear_counter_1', 'gear_counter_2', 'gear_main_3', 'gear_main_4', 'gear_main_6', 'gear_1', 'gear_2', 'gear_3', 'gear_4', 'gear_6', 'gear_r', 'gear_idler', 'gear_bearings', ...hubs.flatMap(h => ['gear_sleeve_' + h, 'gear_fork_' + h]), ...ringed.map(r => 'gear_ring_' + r)];
 // how the lever finds the fork: how far it goes sideways, where the finger and the arm for 5th and 6th go, and what is between
 const row = (gate, fork, ...via) => (to, arm) => ({ gate, fork, along: { fore: to, ...(arm ? { arm } : {}) }, hand: ['dash_shift_lever', 'gear_control_rod', 'gear_shift_rod_upper', ...via] });
-const rows = { 12: row(-1, 'the notch of the 1st and 2nd gear fork', 'gear_fork_12'), 34: row(-1 / 3, 'the notch of the 3rd and 4th gear fork', 'gear_fork_34'), 5: row(1 / 3, 'the arm for 5th and 6th gear', 'gear_shift_arm', 'gear_shift_rod_lower', 'gear_counter_lever', 'gear_fork_5r'), 6: row(1 / 3, 'the arm for 5th and 6th gear', 'gear_shift_arm', 'gear_fork_6'), r: row(1, 'the arm for reverse', 'gear_shift_rod_lower', 'gear_counter_lever', 'gear_fork_5r') };
+const rows = { 12: row(-1, 'the notch of the 1st and 2nd gear fork', 'gear_fork_12'), 34: row(0, 'the notch of the 3rd and 4th gear fork', 'gear_fork_34'), 5: row(1, 'the arm for 5th and 6th gear', 'gear_shift_arm', 'gear_shift_rod_lower', 'gear_counter_lever', 'gear_fork_5r'), 6: row(1, 'the arm for 5th and 6th gear', 'gear_shift_arm', 'gear_fork_6'), r: row(2, 'the arm for reverse', 'gear_shift_rod_lower', 'gear_counter_lever', 'gear_fork_5r') };
 const gear = (n, name, ratio, hub, to, on, text, turns) => ({ ...(n === '5' ? rows[5](-1, -1) : n === '6' ? rows[6](1, 1) : n === 'r' ? rows.r(1) : rows[hub](to)), name, ratio, sleeve: 's' + hub, to, ring: 'gear_ring_' + n, lit: [...shaft, ...on, 'gear_sleeve_' + hub, ...main, 'propeller_shaft'], text, turns: turns && `The engine turns ${turns} times for one turn of the propeller shaft.` });
 const opens = kind => { const { slide, foot, long, high, peak } = inner.valves[kind]; return Object.keys(FIRES).map(n => ({ peak: (FIRES[n] + peak) % 720, high, parts: [{ nodes: [`${kind}_valves_${n}`], slide }, { nodes: [`${kind}_valve_springs_${n}`], at: foot, along: slide.map(v => -v), long, squeeze: 1 }] })); };
 const sensorWires = ['engine_harness_front', 'engine_harness', 'pwr_pcm_plug', 'pwr_pcm'];
@@ -69,6 +69,7 @@ export default {
   ],
   // written for js/gears.js. The ratios come from the teeth of the 3D gears, `turns` has the published ones
   gearbox: {
+    clutch: ['pedal_clutch', 'pedal_pad', 'clutch_disc'],
     order: ['1', '2', '3', '4', '5', '6', 'R'],
     gears: {
       1: gear('1', '1st gear', 1 / K * 31 / 12, '12', -1, [...counter, 'gear_counter_1', 'gear_1'], '1st gear: the smallest gear on the countershaft drives the largest one on the mainshaft. The propeller shaft turns slowly, but with the most force.', '3.76'),
@@ -80,7 +81,7 @@ export default {
       R: gear('r', 'reverse gear', -1 / K * 32 / 13, '5r', -1, [...counter, 'gear_counter_r', 'gear_idler', 'gear_r'], 'Reverse: a third gear sits between the two others. It turns the mainshaft the other way around.'),
     },
   },
-  reach: { pedal: -23.5, starter: 26.4, gate: inner.shift.swing[0], fore: -24.6, s5r: 15.5, ...dash.reach }, pace: dash.pace, lamps: dash.lamps,
+  reach: { pedal: -23.5, starter: 26.4, gate: inner.shift.swing[0], fore: -24.6, s5r: 18.7, ...dash.reach }, pace: dash.pace, lamps: dash.lamps,
   // pulleys: x and y from the crankshaft, radius and 1 for counterclockwise or -1, in order around the belt. `turn`: how far the belt goes for a turn of the crankshaft by one radian. `teeth`: of a toothed belt, on the sprocket of the crankshaft
   belts: [
     { node: 'timing_belt', turn: .24, teeth: 22, z: -.124, wide: .2, long: .14, pulleys: [[0, 0, .22, 1], [.795, 1.7, .29, -1], [.67, 3.09, .43, 1], [-.605, 3.085, .43, 1], [-.795, 1.7, .29, -1]] },
@@ -129,7 +130,7 @@ export default {
       parts: [...pedal, ...rod, ...timing, ...front, ...inside, 'flywheel', ...clutch.filter(n => n !== 'clutch_cover'), 'clutch_release_rod', ...gearing, 'propeller_shaft', 'differential', 'rear_drive_shaft', 'rear_drive_shaft_r'], look: [-.8, .5, .35], fit: ['crank_pulley', 'intake_camshaft', ...clutch, 'gear_bearings'], crank: .8 },
     { do: 'How the clutch lets go', text: 'The release bearing pushes on the spring fingers. Their outer ends pull back, and the pressure plate comes off the disc. Now the flywheel turns alone, and the disc with its shaft slows down. When the pedal comes up, the plate squeezes the disc against the flywheel, and both turn together.',
       part: 'clutchDisc', parts: ['flywheel', ...clutch.filter(n => n !== 'clutch_cover'), 'gear_input', 'clutch_release_cylinder', 'clutch_release_rod'], around: ['clutch_cover', 'gearbox'], look: [-1, .35, -.75], fit: ['flywheel', 'clutch_release_bearing'], crank: .35, sway: 'pedal', flows: [flow('fluid', 'clutch_hose', 'clutch_release_cylinder')] },
-    { do: 'Shift through the gears', text: 'Pick a gear. Moved sideways, the shift lever turns a rod, and the finger on the rod picks one fork. Moved forward or back, it slides that fork and the sleeve in it. The other forks stay locked.',
-      parts: [...pedal, ...rod, ...lever, 'dash_shift_lever_plate', 'flywheel', ...clutch.filter(n => n !== 'clutch_cover'), 'clutch_release_rod', ...gearing, 'propeller_shaft'], around: ['clutch_cover', 'gearbox', 'pedal_bracket'], look: [-1, .45, .15], fit: ['pedal_clutch', 'dash_shift_knob', 'flywheel', 'gearbox'], crank: .4, gears: 1 },
+    { do: 'Shift through the gears', text: 'Pick a gear. Sideways, the shift lever picks one of four forks. Forward or back, it slides that fork and its sleeve in one push.',
+      parts: [...pedal, ...rod, ...lever, 'dash_shift_lever_plate', 'flywheel', ...clutch.filter(n => n !== 'clutch_cover'), 'clutch_release_rod', ...gearing, 'propeller_shaft'], around: ['clutch_cover', 'gearbox', 'pedal_bracket'], look: [-1, .45, .15], fit: ['pedal_clutch', 'dash_shift_knob', [0, -2.3, -13.4], 'flywheel', 'gearbox'], crank: .4, gears: 1 },
   ]),
 };
