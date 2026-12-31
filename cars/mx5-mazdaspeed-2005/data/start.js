@@ -3,12 +3,13 @@
 // moves, belts, engine: what turns, written as in the data/drive.js of a car that drives. `reach`: how far a part goes that `set` of a step moves, in degrees.
 // steps: `do` and `text` are read. `part` is the one that is marked, `parts` stay solid, and so does everything on a flow. `around`: what is seen through, without it the whole car.
 // look: from where it is seen, [driver's side, up, forward]. fit: what the picture has to hold, 3D objects or a point, else all solid parts. crank: turns of the crankshaft in a second, slowed down. flows: 3D object names in the order it takes them, `beat` = pulses in one turn of the crankshaft. strokes: the cylinders to look into. cold: without the flame. sway: this goes back and forth. gears: 1 has a button for each gear. key: turns the key, see cluster/start.js.
-import circuits from './power/circuits.js';
+import power from './power/circuits.js';
+import engineWiring from './engine-wiring/circuits.js';
 import * as dash from './cluster/start.js';
 import inner from './engine/inside.js';
 
-const leg = (circuit, i) => circuits[circuit].legs[i].path.map(s => typeof s === 'string' ? s : s.node).filter(Boolean);
-const flow = (kind, ...path) => ({ kind, path }), wire = (kind, circuit, i) => flow(kind, ...leg(circuit, i));
+const circuits = { ...power, ...engineWiring }, leg = (circuit, i) => circuits[circuit].legs[i].path.map(s => typeof s === 'string' ? s : s.node).filter(Boolean);
+const flow = (kind, ...path) => ({ kind, path }), wire = (kind, circuit, i) => flow(kind, ...leg(circuit, i)), order = (circuit, i) => flow('signal', ...leg(circuit, i).reverse()); // order: what the engine computer switches by grounding a wire, drawn from the computer
 const CRANK = .7, turns = (x, y, r, ...nodes) => ({ nodes, by: 'crank', at: [x, y, 0], axis: [0, 0, 1], times: CRANK / r });
 
 const battery = ['pwr_battery', 'pwr_battery_tray', 'pwr_battery_clamp', 'pwr_battery_mounts'], starter = ['pwr_starter', 'pwr_starter_housing', 'pwr_starter_boot'];
@@ -30,7 +31,6 @@ const row = (gate, fork, ...via) => (to, arm) => ({ gate, fork, along: { fore: t
 const rows = { 12: row(-1, 'the notch of the 1st and 2nd gear fork', 'gear_fork_12'), 34: row(0, 'the notch of the 3rd and 4th gear fork', 'gear_fork_34'), 5: row(1, 'the arm for 5th and 6th gear', 'gear_shift_arm', 'gear_shift_rod_lower', 'gear_counter_lever', 'gear_fork_5r'), 6: row(1, 'the arm for 5th and 6th gear', 'gear_shift_arm', 'gear_fork_6'), r: row(2, 'the arm for reverse', 'gear_shift_rod_lower', 'gear_counter_lever', 'gear_fork_5r') };
 const gear = (n, name, ratio, hub, to, on, text, turns) => ({ ...(n === '5' ? rows[5](-1, -1) : n === '6' ? rows[6](1, 1) : n === 'r' ? rows.r(1) : rows[hub](to)), name, ratio, sleeve: 's' + hub, to, ring: 'gear_ring_' + n, lit: [...shaft, ...on, 'gear_sleeve_' + hub, ...main, 'propeller_shaft'], text, turns: turns && `The engine turns ${turns} times for one turn of the propeller shaft.` });
 const opens = kind => { const { slide, foot, long, high, peak } = inner.valves[kind]; return Object.keys(FIRES).map(n => ({ peak: (FIRES[n] + peak) % 720, high, parts: [{ nodes: [`${kind}_valves_${n}`], slide }, { nodes: [`${kind}_valve_springs_${n}`], at: foot, along: slide.map(v => -v), long, squeeze: 1 }] })); };
-const sensorWires = ['engine_harness_front', 'engine_harness', 'pwr_pcm_plug', 'pwr_pcm'];
 
 export default {
   name: 'Starting the engine',
@@ -107,19 +107,19 @@ export default {
       parts: [...timing, 'crank_pulley', ...inside, 'flywheel'], around: block, look: [-1, .3, .75], set: { pedal: 1, starter: 1 }, crank: .3 },
     { do: 'The sensors find the position', text: 'A toothed plate turns with the crankshaft. Each tooth that passes the crankshaft position sensor gives a pulse. The camshaft position sensor does the same for the camshafts. From both signals the engine computer works out which cylinder needs fuel and spark next.',
       part: 'crankSensorBody', parts: ['crank_sensor_plate', 'crankshaft', 'intake_camshaft', 'exhaust_camshaft', 'crank_sensor', 'cam_sensor', ...timing], around: engine, look: [-.4, .3, 1], fit: ['crank_sensor_plate', 'crank_sensor', 'cam_sensor', 'timing_belt', 'intake_camshaft', 'exhaust_camshaft'], set: { pedal: 1, starter: 1 }, crank: .2,
-      flows: [{ ...flow('signal', 'crank_sensor', 'crank_sensor_wire', 'crank_sensor_connector', 'crank_sensor_lead', ...sensorWires), beat: 4 }, { ...flow('signal', 'cam_sensor', 'cam_sensor_lead', ...sensorWires), beat: .5 }] },
+      flows: [{ ...flow('signal', 'crank_sensor', 'crank_sensor_wire', ...leg('engineSensors', 1)), beat: 4 }, { ...wire('signal', 'engineSensors', 3), beat: .5 }] },
     { do: 'The fuel pump runs', text: 'The engine computer switches on the fuel pump. The pump in the tank pushes fuel through the filter and the pipe under the car to the fuel rail on the engine, which holds the four injectors. A regulator beside the pump lets what is too much go back into the tank.', specs: [['Fuel line pressure', '53–61 psi (370–420 kPa)']],
-      parts: ['fuel_pump', 'fuel_distributor_fittings', ...valves, ...crank], look: [-.8, .75, .25], set: { pedal: 1, starter: 1 }, crank: .3, flows: [flow('fuel', 'fuel_pump', 'fuel_pump_cover', 'fuel_tank_hoses', 'fuel_filter', 'underbody_fuel_pipe', 'fuel_feed_hose_rear', 'pulsation_damper', 'fuel_feed_hose_front', 'fuel_distributor')] },
+      parts: ['fuel_pump', 'fuel_distributor_fittings', ...valves, ...crank], look: [-.8, .75, .25], set: { pedal: 1, starter: 1 }, crank: .3, flows: [order('fuelPump', 1), wire('battery', 'fuelPump', 0), flow('fuel', 'fuel_pump', 'fuel_pump_cover', 'fuel_tank_hoses', 'fuel_filter', 'underbody_fuel_pipe', 'fuel_feed_hose_rear', 'pulsation_damper', 'fuel_feed_hose_front', 'fuel_distributor')] },
     { do: 'The engine takes in air', text: 'The pistons pull in air through the air filter, the turbocharger and the intercooler. The throttle is closed, so the air takes the idle air passage around it.',
       parts: [...all('intake_valves', 'intake_valve_springs', 'pistons', 'connecting_rods'), 'intake_camshaft', 'crankshaft'], around: engine, look: [.25, .7, 1], set: { pedal: 1, starter: 1 }, crank: .3,
       flows: [flow('air', 'air_box', 'maf_sensor', 'air_hose_1', 'air_pipe_1', 'air_hose_4', 'turbocharger', 'air_pipe_2', 'air_hose_3', 'air_pipe_1', 'air_hose_2', 'air_pipe_3', 'air_hose_5', 'air_pipe_4', 'air_hose_6', 'charge_air_cooler', 'air_hose_7', 'air_pipe_5', 'air_hose_8', 'throttle_elbow', 'throttle_body', 'intake_manifold')] },
     { do: 'The injectors add fuel', text: 'This is cylinder 1, cut open. The fuel does not go straight into the cylinder. Each injector sprays it into the intake port, the passage that brings the air, right in front of the two intake valves. When the valves open, the piston on its way down pulls in the air and the fuel together.',
       parts: ['fuel_distributor', 'fuel_distributor_fittings', ...lone], around: ['intake_manifold'], look: [-.4, .22, 1], fit: ['fuel_distributor_fittings', 'head_section', 'pistons_1'], set: { pedal: 1, starter: 1 }, crank: .3, strokes: [1], cold: 1,
-      flows: [flow('fuel', 'fuel_feed_hose_front', 'fuel_distributor')] },
+      flows: [flow('fuel', 'fuel_feed_hose_front', 'fuel_distributor'), order('fuelInjectors', 1)] },
     { do: 'Inside one cylinder', text: 'This is cylinder 1 from the front. The intake valves are on the left, the exhaust valves on the right. The red faces are where the metal is cut. Every cylinder repeats these four strokes, in two turns of the crankshaft.',
       parts: ['fuel_distributor', 'fuel_distributor_fittings', ...lone], around: ['intake_manifold'], look: [-.35, .1, 1], fit: ['pistons_1', 'connecting_rods_1', ...one, ...cutaway], set: { pedal: 1, starter: 1 }, crank: .12, strokes: [1] },
     { do: 'The spark plugs fire', text: 'The cylinders fire in the order 1, 3, 4, 2, so one of them is always pushing. Each ignition coil fires two plugs at the same time: 1 and 4, or 2 and 3. Only one of the two cylinders holds a mixture to burn. The other is letting out its burnt gas, and the spark there does nothing. Now the engine turns by itself.',
-      part: 'coils', parts: [...inside, 'ignition_coils'], around: ['intake_manifold'], look: [-1, .28, .4], fit: [...inside], set: { pedal: 1, starter: 1 }, crank: .45, strokes: [1, 2, 3, 4], flows: [flow('signal', 'pwr_pcm_plug', 'engine_harness', 'ignition_harness_branch')] },
+      part: 'coils', parts: [...inside, 'ignition_coils'], around: ['intake_manifold'], look: [-1, .28, .4], fit: [...inside], set: { pedal: 1, starter: 1 }, crank: .45, strokes: [1, 2, 3, 4], flows: [wire('signal', 'ignitionCoils', 1), wire('signal', 'ignitionCoils', 2)] },
     { do: 'Release the key', text: 'The key springs back to ON. The engine runs by itself now, and the tachometer climbs to idle speed. The oil pressure needle rises to about the middle. The charge and check engine lights go out.', specs: [['Idle speed', '750–850 rpm']],
       ...dash.seat, key: 'RUNS', set: { pedal: 1 }, crank: .8 },
     { do: 'The starter lets go', text: 'The signal to the starter has stopped. A spring pushes the plunger back, the drive pinion comes out of the flywheel, and the starter stops. The engine keeps running.',
