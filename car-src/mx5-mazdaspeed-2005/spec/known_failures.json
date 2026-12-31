@@ -1198,5 +1198,13 @@
  "attach: FLOATS | fuel_pump_relay": [
   1.0,
   "no page of the manual shows how it is fastened, only that it sits above the accelerator pedal"
+ ],
+ "joints: NO JOINT | fuel_distributor_fittings x intake_manifold": [
+  0.1,
+  "the seal of an injector brushes the flange of the manifold, 0.2 mm"
+ ],
+ "joints: NO JOINT | engine_harness x fuel_distributor_fittings": [
+  0.1,
+  "the harness lies on an injector, 0.2 mm"
  ]
 }

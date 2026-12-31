@@ -9,12 +9,17 @@ GO,PULL=1.8,1.1                       # how far the drive pinion and the plunger
 DISC=10.75                            # clutch disc, 215 mm across
 
 
+def sorted_plate(flat):
+    # corners counterclockwise and from back to front, else the piece comes out inside out
+    def plate(p,z0,z1,m):
+        turned=sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(p,[*p[1:],p[0]]))<0;return flat(p[::-1] if turned else p,min(z0,z1),max(z0,z1),m)
+    return plate
+
+
 def build(part,mat,R,flat,A,crank):
     mat('in_copper',(.72,.33,.16),.85,.35);mat('in_facing',(.23,.17,.12),0,.85);mat('in_steel',(.36,.36,.38),.85,.38)
     (cx,cy),(sx,sy),(mx,my)=crank,SHAFT,SWITCH;reach=math.hypot(cx-sx,cy-sy);M=2*reach/(TEETH+RING);to=math.atan2(sy-cy,sx-cx)
-    def plate(p,z0,z1,m):
-        # corners counterclockwise and from back to front, else the piece comes out inside out
-        turned=sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(p,[*p[1:],p[0]]))<0;return flat(p[::-1] if turned else p,min(z0,z1),max(z0,z1),m)
+    plate=sorted_plate(flat)
     hole=lambda x,y,z0,z1,r,n=48:rod(A(x,y,z0),A(x,y,z1),r,n)
     tube=lambda x,y,z0,z1,r,q,m,n=48:R((x,y,z0),(x,y,z1),r,m,n)-hole(x,y,z0+1,z1-1,q,n) if z0>z1 else None
     def gear(x,y,n,z0,z1,m,at):
@@ -62,6 +67,8 @@ def build(part,mat,R,flat,A,crank):
     part('clutch_diaphragm','in_spring',*[paint(loft(q),'in_spring') for q in fing])
     part('clutch_release_bearing','in_ground',tube(cx,cy,-48.5,-49.7,3.2,1.95,'in_ground',56),tube(cx,cy,-49.6,-51.6,2.4,1.95,'in_forged',48),tube(cx,cy,-50.1,-50.4,3.3,1.95,'in_forged',48))
     split=(cx-4.2,cy-1);part('clutch_fork_arm','in_steel',*chain(1.5,-50.5,-51.1,(-9,-47.9),split),*[q for t in(-1,1) for q in chain(1.1,-50.5,-51.1,split,(cx-1.9,cy+t*3.1),(cx+1.6,cy+t*3.1))])
+    # push rod of the release cylinder. The whole rod is in its boot until the pedal goes down
+    part('clutch_release_rod','in_steel',tube(-18.8,-48.4,-51.2,-54.95,.42,.05,'in_steel',20))
     return dict(reach=round(reach,3),pinion=round(TEETH*M/2,3),ring=round(RING*M/2,3),fork_pivot=round(y0,3),fork_turn=round(math.degrees(math.atan(PULL/(my-y0))),1))
 
 
@@ -70,7 +77,7 @@ def joints(joint,crank):
     (cx,cy),(sx,sy),(mx,my)=crank,SHAFT,SWITCH;back=(0,0,-1);side=(0,1,0)
     for a,b,t,at,d,size in(('crankshaft','flywheel','face',(cx+3.6,cy,-40.8),back,1),('flywheel','clutch_disc','rest',(cx+9,cy+.5,-43.61),back,1.5),('clutch_disc','clutch_pressure_plate','rest',(cx+9,cy+.5,-44.385),back,1.5),
         ('flywheel','clutch_cover','face',(cx+12.6,cy+2.6,-43.6),back,1),('clutch_cover','clutch_diaphragm','rest',(cx+7.6,cy,-47.1),back,1),('clutch_diaphragm','clutch_release_bearing','rest',(cx+2.7,cy,-48.45),back,.8),
-        ('clutch_release_bearing','clutch_fork_arm','rest',(cx,cy+3.1,-50.45),back,.8),('clutch_fork_arm','clutch_release_fork','weld',(-8.5,-47.9,-51.5),back,1.5),
+        ('clutch_release_cylinder','clutch_release_rod','bore',(-18.8,-48.4,-54.4),back,.8),('clutch_release_bearing','clutch_fork_arm','rest',(cx,cy+3.1,-50.45),back,.8),('clutch_fork_arm','clutch_release_fork','weld',(-8.5,-47.9,-51.5),back,1.5),
         ('starter_armature','starter_pinion','bore',(sx,sy,-39.5),back,1),('starter_armature','starter_brushes','rest',(sx+1.51*.7071,sy+1.51*.7071,-25),(.7071,.7071,0),.7),
         ('starter_pinion','starter_fork','rest',(sx+1.15,sy,-37.85),back,.6),('starter_plunger','starter_fork','rest',(mx,my+.1,-37.85),back,.4),('pwr_starter','starter_armature','bore',(sx,sy,-44.8),back,1),
         ('pwr_starter','starter_winding','face',(mx,my-1.6,-35.5),back,1),('pwr_starter','starter_contacts','face',(mx,-29.4,-29.2),back,1),('starter_winding','starter_plunger','bore',(mx,my,-34),back,1.9)):joint(a,b,t,at,d,size,'itself')

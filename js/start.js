@@ -3,6 +3,7 @@
 import { THREE } from './scene.js';
 import { rig, marks } from './drive.js';
 import { strokes } from './strokes.js';
+import { shifter } from './gears.js';
 
 const RAD = Math.PI / 180, still = matchMedia('(prefers-reduced-motion: reduce)').matches, near = (a, b, d) => Math.abs(b - a) <= d ? b : a + Math.sign(b - a) * d;
 const nodesOf = s => [...new Set([...s.parts || [], ...(s.flows || []).flatMap(f => f.path)].filter(n => typeof n === 'string'))];
@@ -37,18 +38,19 @@ fragmentShader: `uniform vec3 color; varying float on; void main() { float r = l
 
 export function starter(D, view) {
   const pose = rig({ pivot: { low: [0, 0, 0], high: [0, 1, 0] }, axis: [0, 0, 0], base: 1, track: 1, turns: 1, bar: 0, ...D }, view.hasNode), belts = D.belts.map(b => ({ b, m: marks(D, b) }));
-  const none = () => Object.fromEntries(Object.keys(D.reach).map(k => [k, 0])), s = { crank: 0, speed: 0, set: none(), on: none(), off: none(), run: 0 }; let step = null, fire = null, tell = null, held = false, lights = [], asked = 0, last = 0;
+  const none = () => Object.fromEntries(Object.keys(D.reach).map(k => [k, 0])), s = { crank: 0, speed: 0, set: none(), on: none(), run: 0, in: 0, out: 0, time: 0 }, box = D.gearbox && shifter(D.gearbox); let lit = '', step = null, fire = null, tell = null, held = false, lights = [], asked = 0, last = 0;
   const points = n => view.hasNode(n) ? view.cloudsOf(n).flatMap(c => Array.from({ length: c.n }, (_, i) => [c.p[i * 3], c.p[i * 3 + 1], c.p[i * 3 + 2]])) : [];
   function light(f) {
     const w = way(f.path, points, D.kinds[f.kind][2]), g = new THREE.BufferGeometry(), put = (name, k, list) => g.setAttribute(name, new THREE.Float32BufferAttribute(list, k)); put('position', 3, w.flatMap(p => p.at)); put('gone', 1, w.map(p => p.gone)); put('open', 1, w.map(p => p.open));
     const m = new THREE.Points(g, new THREE.ShaderMaterial({ ...LIGHTS, uniforms: { run: { value: 0 }, size: { value: 1 }, least: { value: 3 * Math.min(devicePixelRatio, 2) }, color: { value: new THREE.Color(D.kinds[f.kind][1]).convertLinearToSRGB() } }, transparent: true, depthTest: false, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 9; m.userData.beat = f.beat; return m;
   }
-  const clear = () => { for (const m of lights) { view.scene.remove(m); m.geometry.dispose(); m.material.dispose(); } lights = []; if (fire) { view.scene.remove(fire.all); fire.drop(); fire = null; } tell = null; held = false; };
+  const clear = () => { for (const m of lights) { view.scene.remove(m); m.geometry.dispose(); m.material.dispose(); } lights = []; if (fire) { view.scene.remove(fire.all); fire.drop(); fire = null; } tell = null; held = false; lit = ''; view.tint([]); };
   function paint() {
     const canvas = document.getElementById('gl'), size = canvas.height / Math.tan(view.camera.fov * RAD / 2) / 2; for (const m of lights) { m.material.uniforms.run.value = m.userData.beat ? s.crank / 2 / Math.PI * m.userData.beat * 5 : s.run; m.material.uniforms.size.value = size; }
     for (const { b, m } of belts) { m.visible = view.onShow(b.node); if (m.visible) m.run(s.crank); }
     if (fire) { const now = fire.run(s.crank, size); tell?.(now, ((s.crank / RAD) % 720 + 720) % 720); }
-    const both = v => ({ 1: v, [-1]: v }), shown = { crank: s.crank, shaft: 0, fore: 0, front: both(0), rear: both(0) }; for (const k in s.set) { shown[k] = both(s.set[k] * D.reach[k] * RAD); shown[k + '.on'] = both(-s.on[k]); shown[k + '.off'] = both(-s.off[k]); } shown.set = s.set;
+    const both = v => ({ 1: v, [-1]: v }), shown = { crank: s.crank, shaft: 0, fore: 0, front: both(0), rear: both(0) }; for (const k in s.set) { shown[k] = both(s.set[k] * D.reach[k] * RAD); shown[k + '.on'] = both(-s.on[k]); } shown.in = both(-s.in); shown.out = both(-s.out); shown.set = { ...s.set, ...box?.state.sleeves };
+    if (step.gears) { const b = box.state, is = b.lit.join() + b.text; if (is !== lit) { lit = is; view.tint(b.lit); } tell?.(b, box.chosen()); }
     view.drive(pose({ shown, steer: 0, travel: { front: both(0), rear: both(0) }, rpm: 0, gas: 0, brake: 0, v: 0, angle: () => 0 }), []);
   }
   function frame(now) {
@@ -56,17 +58,23 @@ export function starter(D, view) {
   }
   function tick(dt) {
     s.speed = still ? 0 : held ? 0 : near(s.speed, step.crank || 0, dt * .4); const turn = s.speed * (fire ? fire.pace(s.crank) : 1) * 2 * Math.PI * dt; s.crank += turn; s.run += still ? 0 : dt * 6;
-    for (const k in s.set) { s.set[k] = near(s.set[k], step.set?.[k] || 0, still ? 1 : dt * 1.4); if (step.set?.[k]) s.on[k] = s.crank; s.off[k] += turn * (1 - s.set[k]); } // on: gears stay in mesh, off: a clutch slips
+    if (step.gears) { box.tick(dt, s.speed * 2 * Math.PI); s.in = box.state.in; s.out = box.state.out; s.set.pedal = box.state.pedal; for (const k in s.set) if (k !== 'pedal') s.set[k] = 0; return; }
+    // the clutch disc turns the input shaft, and slips while the pedal is down
+    s.time += dt; s.in += turn * (1 - (s.set.pedal || 0)); const sways = Math.min(1, Math.max(0, .5 - .9 * Math.cos(s.time * 1.1)));
+    for (const k in s.set) { s.set[k] = near(s.set[k], step.sway === k ? sways : step.set?.[k] || 0, still ? 1 : dt * 1.4); if (step.set?.[k]) s.on[k] = s.crank; } // on: gears stay in mesh
   }
   return {
     show(i) {
-      step = D.steps[i]; clear(); view.stage(nodesOf(step), step.around, step); view.scene.add(...belts.map(b => b.m)); lights = (step.flows || []).map(light); if (lights.length) view.scene.add(...lights); 
-      if (step.strokes) { fire = strokes(D, step.strokes, { air: D.kinds.air[1], fuel: D.kinds.fuel[1] }); view.scene.add(fire.all); s.crank = fire.begin(); }
+      step = D.steps[i]; clear(); view.stage(nodesOf(step), step.around, step); view.scene.add(...belts.map(b => b.m)); lights = (step.flows || []).map(light); if (lights.length) view.scene.add(...lights);
+      if (step.strokes) { fire = strokes(D, step.strokes, { air: D.kinds.air[1], fuel: D.kinds.fuel[1] }, step.cold); view.scene.add(fire.all); s.crank = fire.begin(); }
+      if (step.gears) { box.state.in = s.in; box.state.out = s.out; } s.time = 0;
       last = 0; cancelAnimationFrame(asked); tick(0); paint(); asked = requestAnimationFrame(frame);
     },
     needs: i => [...nodesOf(D.steps[i]), ...D.steps[i].around || []],
     // the four strokes: `f` gets what each cylinder does and the degrees of the crankshaft, from 0 to 720. turn(degrees) stops there, turn() lets it run
     watch(f) { tell = f; }, turn(to) { held = to !== undefined; if (held) s.crank = to * RAD; },
+    // the transmission: shift(gear), or shift(null) for neutral. `f` of watch gets what it does and the gear that was picked
+    shift(g) { box.select(g); },
     stop() { if (!step) return; step = null; cancelAnimationFrame(asked); clear(); view.scene.remove(...belts.map(b => b.m)); view.drive({}, []); },
     state: s, tick(dt) { tick(dt); paint(); }, ways: () => lights.map(m => m.geometry.attributes.position.count),
   };
