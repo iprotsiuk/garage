@@ -3,6 +3,7 @@ import power from './power/parts.js';
 import interior from './interior/parts.js';
 import rearBody from './rear-body/parts.js';
 import brakeFluid from './brake-fluid/parts.js';
+import engine from './engine/parts.js';
 import jacking from './jacking/parts.js';
 import spare from './spare/parts.js';
 import pedals from './pedals/parts.js';
@@ -284,6 +285,7 @@ const parts = {
   ...exterior,
   ...chassis,
   ...pedals,
+  ...engine,
   ...jacking,
   ...spare,
   ...brakeFluid,

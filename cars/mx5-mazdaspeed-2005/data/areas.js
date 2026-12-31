@@ -35,6 +35,7 @@ export const files = {
   rear_floor: { name: 'rear body', area: 'cabin', model: 'model/rear_floor.glb.txt' },
   rear_trunk: { name: 'trunk', area: 'trunk', model: 'model/rear_trunk.glb.txt' },
   spare: { name: 'spare wheel and jack', area: 'trunk', model: 'model/spare.glb.txt' },
+  engine: { name: 'inside of the engine', area: 'bay', model: 'model/engine.glb.txt' },
   jacking: { name: 'jack and stands', area: 'bay', model: 'model/jacking.glb.txt' },
   bleed: { name: 'bleeding kit', area: 'bay', model: 'model/bleed.glb.txt' },
   power: { name: 'starting and charging wiring', area: 'cabin', model: 'model/power.glb.txt' },

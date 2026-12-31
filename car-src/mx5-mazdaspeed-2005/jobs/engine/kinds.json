@@ -1,0 +1,35 @@
+{
+ "solid": [
+  "crankshaft",
+  "connecting_rods_1",
+  "pistons_1",
+  "connecting_rods_2",
+  "pistons_2",
+  "connecting_rods_3",
+  "pistons_3",
+  "connecting_rods_4",
+  "pistons_4",
+  "intake_camshaft",
+  "exhaust_camshaft"
+ ],
+ "set": [
+  "main_bearings",
+  "intake_valves_1",
+  "intake_valve_springs_1",
+  "intake_valves_2",
+  "intake_valve_springs_2",
+  "intake_valves_3",
+  "intake_valve_springs_3",
+  "intake_valves_4",
+  "intake_valve_springs_4",
+  "exhaust_valves_1",
+  "exhaust_valve_springs_1",
+  "exhaust_valves_2",
+  "exhaust_valve_springs_2",
+  "exhaust_valves_3",
+  "exhaust_valve_springs_3",
+  "exhaust_valves_4",
+  "exhaust_valve_springs_4",
+  "spark_plugs"
+ ]
+}

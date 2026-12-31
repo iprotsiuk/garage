@@ -123,7 +123,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   // a job on the body itself keeps it on
   const onBody = () => { const id = step?.part || focus?.id; return !!id && list(id).some(n => shell.has(n)); }, stripped = () => bare && !onBody();
   const mine = n => !!sel && list(sel.id).includes(n) || !!pre && list(pre.id).includes(n);
-  const shown = n => mine(n) || need.has(n) && !away?.has(n) || !away?.has(n) && !gone.has(n) && !(lid.has(n) && lidOff()) && !(stripped() && shell.has(n) && !stay.has(n)) && (away || !spare(n)); // a spare part is not on the car until a step fits it
+  const shown = n => mine(n) || need.has(n) && !away?.has(n) || !away?.has(n) && !gone.has(n) && !(lid.has(n) && lidOff()) && !(stripped() && shell.has(n) && !stay.has(n)) && (away || trace && stay.has(n) || !spare(n)); // a spare part is not on the car until a step fits it
   // bring every object in line with what is hidden and faint; `now` skips the fade
   let dark = false; const daylight = () => { scene.environmentIntensity = dark ? .17 : lone() ? 2.2 : 1.15; };
   function settle(now) {
@@ -516,7 +516,8 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     // a place to look from, with `only` some parts of the car on show, also of files that come in later
     look(v) { reset(v?.only ? but(v.only.flatMap(id => parts[id].nodes)) : null); mark(); settle(); look = true; if (v) go(v); else go(areas.car.view); },
     // a moment of what is shown step by step: these objects stay solid, `around` them only those, or the whole car, see-through. One part can be marked
-    stage(list, around, { part, look, fit }) { reset(around ? but([...list, ...around]) : null); trace = list.filter(n => nodes[n]); if (part) focus = { id: part }; mark(); go({ fit: (fit || trace).filter(n => nodes[n]), look }); }, cloudsOf: n => cloudsOf(nodes[n]),
+    // the whole car without `around`, but no bolts and other small parts: see-through, each one costs as much time as a door
+    stage(list, around, { part, look, fit }) { reset(but([...list, ...around || Object.keys(nodes).filter(n => !spare(n) && nodes[n].meshes.some(m => m.userData.r > .8))])); trace = list.filter(n => nodes[n]); if (part) focus = { id: part }; mark(); go({ fit: (fit || trace).filter(n => nodes[n]), look }); }, cloudsOf: n => cloudsOf(nodes[n]),
     isHidden: id => parts[id].nodes.every(n => gone.has(n)), isolated: () => iso, needed: id => !sel || sel.id !== id ? false : list(id).some(n => need.has(n)), peeled: () => hidden.length > 0 || !!iso,
     zoomTo: frameUp, inset(px) { cover = canvas.clientWidth ? px / canvas.clientWidth : 0; },
     hasHood: () => [...lid].some(n => nodes[n]) && !lidOff() && !stripped(), raised: () => !!raise.to, raiseHood(on) { raise.to = on ? 1 : 0; look = true; dirty = 3; settle(); },
