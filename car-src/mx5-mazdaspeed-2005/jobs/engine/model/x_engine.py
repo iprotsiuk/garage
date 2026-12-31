@@ -21,7 +21,6 @@ KIND=dict(i='intake',e='exhaust')
 HOME={'pwr_starter.starter_armature':(None,None,-44.8),'crankshaft.flywheel':(None,None,-40.8),'gearbox.gear_bearings':(None,None,-54.8),'clutch_release_cylinder.clutch_release_rod':(-18.8,-48.4,-54.4),'fuel_tank.fuel_pump':(13.6,-19.6,-212)}
 ROOTS=['main_bearings.crankshaft','pwr_starter.starter_winding',*HOME,*[f'cylinder_head.{k}_camshaft' for k in KIND.values()],*[f'cylinder_head.spark_plugs.{n}' for n in FIRES],*[f'cylinder_head.{k}_valves_{n}.{i}' for k in KIND.values() for n in FIRES for i in(1,2)]]
 JOBS=ROOT+'/jobs/engine/anchors.json';OLD=json.load(open(JOBS));anchors.add([])
-OTHERS=['fuel_pump_relay.bracket']                                    # joints of parts here that hang on a part of another job
 def place(i):p=anchors.at(i);return np.array((p.x,p.z,-p.y))            # x, y up, z forward
 CRANK=tuple(place(ROOTS[0])[:2]);CAMS={k:place(f'cylinder_head.{v}_camshaft')[:2] for k,v in KIND.items()}
 PLUG={n:place(f'cylinder_head.spark_plugs.{n}') for n in(1,2,3,4)};CYL=[float(PLUG[n][2]) for n in PLUG];BX=float(PLUG[1][0])
@@ -116,7 +115,6 @@ for k,name in(('i','intake'),('e','exhaust')):
      for i,z in((1,z0+PAIR),(2,z0-PAIR)):joint(f'{name}_camshaft',f'{name}_valves_{n}','rest',(*(C-u*(BASE+lift(k,n))),z),(*-u,0),1.5,'itself',id=f'.{i}',on=f'cylinder_head.{name}_camshaft');joint('cylinder_head',f'{name}_valves_{n}','bore',(*S,z),(*-u,0),0,'itself',id=f'.{i}');joint(f'{name}_valves_{n}',f'{name}_valve_springs_{n}','rest',(*(C-u*(BASE+lift(k,n)+.3)),z),(*-u,0),2.0,'itself',id=f'.{i}',on=f'cylinder_head.{name}_valves_{n}.{i}')
 [joint('cylinder_head','spark_plugs','thread',(BX,-17.6,z),(0,-1,0),1.4,'itself',id=f'.{n}') for n,z in enumerate(CYL,1)]
 ports.joints(joint,E,TIP);starter.joints(joint,CRANK,STARTER,SWITCH,hang);fuel.joints(joint,hang);gears.joints(joint,CRANK,hang);hang()
-J.update({k:OLD[k] for k in OTHERS})
 json.dump(J,open(ROOT+'/jobs/engine/anchors.json','w'),indent=1)
 json.dump({'solid':[n for n in out if n.startswith(('crankshaft','connecting','pistons','flywheel')) or n.endswith('camshaft')],'set':[n for n in out if 'valve' in n or n in('main_bearings','spark_plugs') or n.startswith(('starter_','clutch_','fuel_','gear_'))]},open(ROOT+'/jobs/engine/kinds.json','w'),indent=1)
 for o in out.values():o['sys']='engine'
