@@ -1182,5 +1182,9 @@
  "attach: FLOATS | lamp_low_rest_r": [
   1.0,
   "only the joint data is missing since wires no longer count as holding a part, 26 Dec"
+ ],
+ "attach: NO SEAT | cylinder_head.exhaust_camshaft": [
+  0.46,
+  "the cylinder head has no bearing caps, so the camshaft lies in solid metal"
  ]
 }
