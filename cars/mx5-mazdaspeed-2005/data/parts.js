@@ -1,5 +1,6 @@
 import lights from './lights/parts.js';
 import power from './power/parts.js';
+import engineWiring from './engine-wiring/parts.js';
 import interior from './interior/parts.js';
 import rearBody from './rear-body/parts.js';
 import brakeFluid from './brake-fluid/parts.js';
@@ -292,6 +293,7 @@ const parts = {
   ...rearBody,
   ...interior,
   ...power,
+  ...engineWiring,
   ...lights,
 };
 // middle and size of the head, for bolts whose shaft is part of the same object: arrows and labels stay on the head

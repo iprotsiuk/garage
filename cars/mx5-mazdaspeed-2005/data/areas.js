@@ -39,6 +39,7 @@ export const files = {
   jacking: { name: 'jack and stands', area: 'bay', model: 'model/jacking.glb.txt' },
   bleed: { name: 'bleeding kit', area: 'bay', model: 'model/bleed.glb.txt' },
   power: { name: 'starting and charging wiring', area: 'cabin', model: 'model/power.glb.txt' },
+  engineWiring: { name: 'engine computer wiring', area: 'cabin', model: 'model/engine-wiring.glb.txt' },
   lights: { name: 'exterior light wiring', area: 'cabin', model: 'model/lights.glb.txt' },
   wiring: { name: 'wiring', area: 'cabin', model: 'model/wiring.glb.txt' },
 };
