@@ -4,7 +4,7 @@ Got a car and a phone? Then you can add your car to the garage, wherever you liv
 
 **The easy way:** paste this into a coding agent on your computer, such as Claude Code or Codex.
 
-> I want to add my car to https://github.com/iprotsiuk/garage. Read AGENTS.md and car-src/README.md in that repo, then lead me through it one step at a time. Start by asking which car I have and which phone or camera. Do the computer work yourself: set everything up, find the sizes and the manual, build the 3D model from my scan, run the checks. Show me my car in the app, and once I like it, open the pull request from my fork.
+> I want to add my car to https://github.com/iprotsiuk/garage. Read AGENTS.md and car-src/README.md in that repo, then lead me through it one step at a time. Start by asking which car I have and which phone or camera. Do the computer work yourself: set everything up, find the sizes and the service manual, ask me if I have a Haynes manual for it, build the 3D model from my scan, run the checks. Show me my car in the app, and once I like it, open the pull request from my fork.
 
 **For agents:** read `AGENTS.md` too. Its rules on torques, sources and safety apply to every car. Your user may never have used git, Blender or a terminal, so do that part for them and ask only for what you can't find out: the scan, photos, and what they see on their car.
 
@@ -13,7 +13,7 @@ Got a car and a phone? Then you can add your car to the garage, wherever you liv
 | What | Where |
 |---|---|
 | A scan | iPhone or iPad with LiDAR, any other phone, or a camera: [step 2](#2-scan-the-car). None of these? You can start from published sizes |
-| The service manual | [lemon-manuals.la](https://lemon-manuals.la/), free, no sign-up. More sources, also for cars from elsewhere: [step 7](#7-add-repair-jobs). Not needed for the body and the wheels |
+| The service manual | [lemon-manuals.la](https://lemon-manuals.la/), free, no sign-up. A Haynes manual for your car helps too. More sources, also for cars from elsewhere: [step 7](#7-add-repair-jobs). Not needed for the body and the wheels |
 | On the computer | git, Node 22, Python and Chrome, see "Set up" in `AGENTS.md`. `pip install bpy` brings Blender's 3D tools without Blender |
 | A GitHub account | For your fork and the pull request |
 
@@ -141,7 +141,8 @@ Look up the job in the manual for your exact car. Take the facts and write them 
 | [lemon-manuals.la](https://lemon-manuals.la/) | About 10,000 cars sold in the US and Canada, 1960 to 2025. Free, no sign-up. The first car's manual is from there |
 | The same site, for a car from elsewhere | Many were sold in North America too, with another engine or on the same platform. Body, brakes and suspension often match, the engine often doesn't. Take only what is the same part, and mark it `'check'` |
 | The car maker's own repair site | The right source for cars not sold there, usually with a paid subscription, such as erWin for Volkswagen, Audi, Škoda and SEAT. In the EU car makers have to give independent repairers access |
-| A printed workshop manual, or the owner's manual | Haynes and others. The owner's manual has fluids, amounts, tire sizes and often the lift points |
+| A [Haynes manual](https://haynes.com/) | Most common cars, also many never sold in North America. Ask your user if they have it. Check that it covers your year and engine: some leave out the turbo versions. Where it differs from the car maker's manual, the car maker's wins. Name the book and the page for each value in your car's README |
+| The owner's manual | Fluids, amounts, tire sizes and often the lift points |
 | A catalog of the car maker's own parts, such as [PartSouq](https://partsouq.com/) | Exploded drawings to check bolt counts, bracket shapes and part numbers, best looked up by VIN. The drawings are copyrighted: keep them on your computer, like your scan, and never put them in this repo |
 
 Nothing found for a value? Leave the job out for now, or write `No value given` as below. Forums can point you to a value, but they aren't a source for one.
