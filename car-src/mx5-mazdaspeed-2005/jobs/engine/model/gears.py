@@ -12,7 +12,8 @@ HUBS={'5r':(0,-60.2,2.9,3.75),'12':(0,-78.8,2.9,3.75),'34':(1,-69.4,2.6,3.45),'6
 SPLINES=36
 
 
-def build(part,mat,R,flat,A,crank):
+def build(part,mat,R,flat,A,crank,hang):
+    hang('gearbox.gear_bearings')
     mat('tr_gear',(.5,.5,.52),.9,.3);mat('tr_shaft',(.62,.62,.63),.95,.24);mat('tr_brass',(.72,.5,.2),.9,.32);mat('tr_sleeve',(.3,.31,.33),.85,.35);mat('tr_fork',(.42,.42,.43),.7,.5)
     cx,cy=crank;lx,ly=cx+ASIDE,cy-math.sqrt(APART**2-ASIDE**2);to=math.atan2(ly-cy,lx-cx);S=[(cx,cy),(lx,ly)]
     hole=lambda c,z0,z1,r,n=48:rod(A(*c,z0),A(*c,z1),r,n)
@@ -67,7 +68,8 @@ def build(part,mat,R,flat,A,crank):
     return dict(counter=(round(lx/10,4),round(ly/10,4)),idler=tuple(round(float(v)/10,4) for v in I))
 
 
-def joints(joint,crank):
+def joints(joint,crank,hang):
+    hang('gearbox.gear_bearings')
     cx,cy=crank;lx,ly=cx+ASIDE,cy-math.sqrt(APART**2-ASIDE**2);back=(0,0,-1);S=[(cx,cy),(lx,ly)]
     joint('clutch_disc','gear_input','bore',(cx,cy,-44.5),back,2,'itself');joint('gear_input','gear_mainshaft','bore',(cx,cy,-58.65),back,1.5,'itself')
     for a,b,s,z,d in(('gear_mainshaft','gear_1',0,-82,3),('gear_mainshaft','gear_2',0,-75.6,3),('gear_mainshaft','gear_r',0,-63.5,3),('gear_mainshaft','gear_main_3',0,-72.5,3),('gear_mainshaft','gear_main_4',0,-66.4,3),('gear_mainshaft','gear_main_6',0,-87.2,2.6),('gear_countershaft','gear_counter_drive',1,-56.7,2),('gear_countershaft','gear_counter_r',1,-63.5,2),

@@ -1,7 +1,7 @@
 # Inside of the engine (file key `engine`)
-Crankshaft, main bearings, connecting rods, pistons, camshafts, valves, springs and spark plugs, and in `model/starter.py` the inside of the starter, the flywheel and the clutch, in `model/fuel.py` the fuel pump and its relay, in `model/gears.py` the inside of the transmission. "Start the engine" shows them, on the car they stay hidden (`spare`). The app turns them by the numbers in `data/start.js`: change both together.
+Crankshaft, main bearings, connecting rods, pistons, camshafts, valves, springs and spark plugs, and in `model/starter.py` the inside of the starter, the flywheel and the clutch, in `model/ports.py` cylinder 1 cut open, in `model/fuel.py` the fuel pump and its relay, in `model/gears.py` the inside of the transmission. "Start the engine" shows them, on the car they stay hidden (`spare`). The app moves them by `data/engine/inside.js` and by the numbers of teeth in `data/start.js`: change those together.
 
-Build: `./b.sh jobs/engine/model/x_engine.py`, copy `work/x_engine.blend` here, then `./b.sh model/export_area.py -- engine - 16 0`. The script also writes `anchors.json` and `kinds.json`. The crankshaft stands with cylinder 1 at the top as it fires.
+Build: `./b.sh jobs/engine/model/x_engine.py`, copy `work/x_engine.blend` here, then `./b.sh model/export_area.py -- engine - 16 0`. The script also writes `kinds.json`, `data/engine/inside.js` for the app, and every joint in `anchors.json` that isn't listed as `ROOTS` in the script. Crankshaft, camshafts, valves, spark plugs, starter, flywheel with clutch, gears and fuel pump stand where their joints say, and what hangs on them follows: move a joint, then build again. The crankshaft stands with cylinder 1 at the top as it fires.
 
 ## Where the sizes come from
 - 2005 Mazdaspeed service manual: bore 83 mm, connecting rod 132.9 mm between centers, piston pin 20 mm, main journals 50 mm, crank pins 45 mm, cam lobes 44.8 and 44.9 mm high, spark plug gap 0.7 to 0.8 mm.
@@ -15,9 +15,9 @@ Build: `./b.sh jobs/engine/model/x_engine.py`, copy `work/x_engine.blend` here, 
 
 ## Made to fit the engine that is modeled
 - The head is lower than the real one, so the valves are about 72 mm long, not 102 mm.
-- The pistons end below the joint of block and head, which is modeled about 3 cm too high. That is why the steps that look into the cylinders leave block and head out.
+- `head_section` and `block_section` are cylinder 1 cut open through its rear pair of valves. The ports are only modeled there; for the other cylinders the app draws them.
 - With the clutch pedal down, the pressure plate and the disc go about three times as far as in the car, or nobody would see the gaps.
-- The intake ports are drawn by the app (`burn` in `data/start.js`), from the flange of the manifold to the valves. The head itself has none inside.
+- The path of the ports, the angle of the injectors (43° from upright) and how far their nozzles reach in are estimates. The manual's drawing shows that they point down into the ports.
 - The big end of cylinder 1 reaches 1.7 cm into the shallow front of the oil pan.
 - The camshafts lie in solid metal: the head has no bearing caps.
 - The starter stands 17.1 cm from the crankshaft, so the ring gear got 32 cm across to reach its pinion. The real one is probably smaller.

@@ -1203,6 +1203,10 @@
   0.1,
   "the seal of an injector brushes the flange of the manifold, 0.2 mm"
  ],
+ "joints: NO JOINT | engine_harness_fittings x vacuum_hose": [
+  0.03,
+  "the harness connector touches the hose by 0.2 mm since it runs over the injectors"
+ ],
  "joints: NO JOINT | engine_harness x fuel_distributor_fittings": [
   0.1,
   "the harness lies on an injector, 0.2 mm"

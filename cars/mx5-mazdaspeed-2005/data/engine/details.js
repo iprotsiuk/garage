@@ -29,4 +29,6 @@ export default {
   fuelPump: { does: 'Pushes the fuel to the engine. The pressure regulator is part of it.' },
   fuelPumpRelay: { does: 'Switches the fuel pump on when the engine computer tells it to.' },
   sparkPlugs: { does: 'Light the air and fuel in the cylinders.' },
+  headCutaway: { does: 'Holds the camshafts, valves and spark plugs. Its ports lead the air and fuel in and the burnt gas out.' },
+  blockCutaway: { does: 'Holds the cylinders, in which the pistons go up and down.' },
 };

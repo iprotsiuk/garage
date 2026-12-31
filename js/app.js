@@ -587,7 +587,7 @@ function cylinders(one) {
 // a button for each gear, and what the transmission does right now
 function gears() {
   const all = car.start.gearbox.gears, says = el('p', {}), ratio = el('p', { className: 'ratio' }), row = el('div', { role: 'group' }, ...['N', ...car.start.gearbox.order].map(g => el('button', { textContent: g, on: () => motor.shift(g === 'N' ? null : g) })));
-  row.setAttribute('aria-label', 'Gear'); const box = el('div', { id: 'gears' }, row, says, ratio); let was = '';
+  row.setAttribute('aria-label', 'Gear'); const box = el('div', { id: 'gears' }, row, ratio, says); let was = '';
   box.follow = () => motor.watch((now, want) => { const is = now.text + want + now.gear; if (is === was) return; was = is; says.textContent = now.text; ratio.textContent = now.gear && now.gear === want ? all[now.gear].turns || '' : ''; for (const b of row.children) b.setAttribute('aria-pressed', b.textContent === (want || 'N')); });
   return box;
 }

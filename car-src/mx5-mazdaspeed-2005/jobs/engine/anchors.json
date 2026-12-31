@@ -3,10 +3,11 @@
   "a": "engine_block",
   "b": "main_bearings",
   "type": "face",
+  "on": "engine_block.crank_pulley_lock_bolt",
   "at": [
-   0.7,
-   4.1,
-   -41.05
+   0.0,
+   1.132,
+   3.45
   ],
   "dir": [
    0.0,
@@ -22,10 +23,11 @@
   "a": "engine_block",
   "b": "main_bearings",
   "type": "face",
+  "on": "engine_block.crank_pulley_lock_bolt",
   "at": [
-   0.7,
-   12.6,
-   -41.05
+   0.0,
+   9.632,
+   3.45
   ],
   "dir": [
    0.0,
@@ -41,10 +43,11 @@
   "a": "engine_block",
   "b": "main_bearings",
   "type": "face",
+  "on": "engine_block.crank_pulley_lock_bolt",
   "at": [
-   0.7,
-   21.6,
-   -41.05
+   0.0,
+   18.632,
+   3.45
   ],
   "dir": [
    0.0,
@@ -60,10 +63,11 @@
   "a": "engine_block",
   "b": "main_bearings",
   "type": "face",
+  "on": "engine_block.crank_pulley_lock_bolt",
   "at": [
-   0.7,
-   30.6,
-   -41.05
+   0.0,
+   27.632,
+   3.45
   ],
   "dir": [
    0.0,
@@ -79,10 +83,11 @@
   "a": "engine_block",
   "b": "main_bearings",
   "type": "face",
+  "on": "engine_block.crank_pulley_lock_bolt",
   "at": [
-   0.7,
-   38.85,
-   -41.05
+   0.0,
+   35.882,
+   3.45
   ],
   "dir": [
    0.0,
@@ -98,10 +103,11 @@
   "a": "main_bearings",
   "b": "crankshaft",
   "type": "bore",
+  "on": "engine_block.crank_pulley_lock_bolt",
   "at": [
-   0.7,
-   21.6,
-   -44.5
+   0.0,
+   18.632,
+   0.0
   ],
   "dir": [
    0.0,
@@ -116,10 +122,11 @@
   "a": "crankshaft",
   "b": "connecting_rods_1",
   "type": "bore",
+  "on": "main_bearings.crankshaft",
   "at": [
-   0.7,
-   8.1,
-   -40.25
+   0.0,
+   -13.5,
+   4.25
   ],
   "dir": [
    0.0,
@@ -134,10 +141,11 @@
   "a": "connecting_rods_1",
   "b": "pistons_1",
   "type": "bore",
+  "on": "main_bearings.crankshaft",
   "at": [
-   0.7,
-   8.1,
-   -26.96
+   0.0,
+   -13.5,
+   17.54
   ],
   "dir": [
    0.0,
@@ -152,10 +160,11 @@
   "a": "crankshaft",
   "b": "connecting_rods_2",
   "type": "bore",
+  "on": "main_bearings.crankshaft",
   "at": [
-   0.7,
-   17.1,
-   -48.75
+   0.0,
+   -4.5,
+   -4.25
   ],
   "dir": [
    0.0,
@@ -170,10 +179,11 @@
   "a": "connecting_rods_2",
   "b": "pistons_2",
   "type": "bore",
+  "on": "main_bearings.crankshaft",
   "at": [
-   0.7,
-   17.1,
-   -35.46
+   0.0,
+   -4.5,
+   9.04
   ],
   "dir": [
    0.0,
@@ -188,10 +198,11 @@
   "a": "crankshaft",
   "b": "connecting_rods_3",
   "type": "bore",
+  "on": "main_bearings.crankshaft",
   "at": [
-   0.7,
-   26.1,
-   -48.75
+   0.0,
+   4.5,
+   -4.25
   ],
   "dir": [
    0.0,
@@ -206,10 +217,11 @@
   "a": "connecting_rods_3",
   "b": "pistons_3",
   "type": "bore",
+  "on": "main_bearings.crankshaft",
   "at": [
-   0.7,
-   26.1,
-   -35.46
+   0.0,
+   4.5,
+   9.04
   ],
   "dir": [
    0.0,
@@ -224,10 +236,11 @@
   "a": "crankshaft",
   "b": "connecting_rods_4",
   "type": "bore",
+  "on": "main_bearings.crankshaft",
   "at": [
-   0.7,
-   35.1,
-   -40.25
+   -0.0,
+   13.5,
+   4.25
   ],
   "dir": [
    0.0,
@@ -242,10 +255,11 @@
   "a": "connecting_rods_4",
   "b": "pistons_4",
   "type": "bore",
+  "on": "main_bearings.crankshaft",
   "at": [
-   0.7,
-   35.1,
-   -26.96
+   0.0,
+   13.5,
+   17.54
   ],
   "dir": [
    0.0,
@@ -260,10 +274,11 @@
   "a": "cylinder_head",
   "b": "intake_camshaft",
   "type": "bore",
+  "on": "cylinder_head.cam_sprocket_intake",
   "at": [
-   -5.35,
-   12.6,
-   -13.65
+   0.05,
+   9.6,
+   0.651
   ],
   "dir": [
    0.0,
@@ -278,17 +293,37 @@
   "a": "intake_camshaft",
   "b": "intake_valves_1",
   "type": "rest",
+  "on": "cylinder_head.intake_camshaft",
   "at": [
-   -4.541,
-   6.35,
-   -15.258
+   0.809,
+   -6.25,
+   -1.608
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "cylinder_head.intake_valves_1.1": {
+  "a": "cylinder_head",
+  "b": "intake_valves_1",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   -3.105,
+   -15.15,
+   2.323
+  ],
+  "dir": [
+   0.4494,
+   0,
+   -0.8934
+  ],
+  "size": 0.6,
   "src": "estimate",
   "by": "itself"
  },
@@ -296,15 +331,16 @@
   "a": "intake_valves_1",
   "b": "intake_valve_springs_1",
   "type": "rest",
+  "on": "cylinder_head.intake_valves_1.1",
   "at": [
-   -4.406,
-   6.35,
-   -15.526
+   -2.088,
+   0.0,
+   4.151
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 2.0,
   "src": "estimate",
@@ -314,17 +350,37 @@
   "a": "intake_camshaft",
   "b": "intake_valves_1",
   "type": "rest",
+  "on": "cylinder_head.intake_camshaft",
   "at": [
-   -4.541,
-   9.85,
-   -15.258
+   0.809,
+   -2.75,
+   -1.608
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "cylinder_head.intake_valves_1.2": {
+  "a": "cylinder_head",
+  "b": "intake_valves_1",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   -3.105,
+   -11.65,
+   2.323
+  ],
+  "dir": [
+   0.4494,
+   0,
+   -0.8934
+  ],
+  "size": 0.6,
   "src": "estimate",
   "by": "itself"
  },
@@ -332,15 +388,16 @@
   "a": "intake_valves_1",
   "b": "intake_valve_springs_1",
   "type": "rest",
+  "on": "cylinder_head.intake_valves_1.2",
   "at": [
-   -4.406,
-   9.85,
-   -15.526
+   -2.088,
+   0.0,
+   4.151
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 2.0,
   "src": "estimate",
@@ -350,17 +407,37 @@
   "a": "intake_camshaft",
   "b": "intake_valves_2",
   "type": "rest",
+  "on": "cylinder_head.intake_camshaft",
   "at": [
-   -4.541,
-   15.35,
-   -15.258
+   0.809,
+   2.75,
+   -1.608
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "cylinder_head.intake_valves_2.1": {
+  "a": "cylinder_head",
+  "b": "intake_valves_2",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   -3.105,
+   -6.15,
+   2.323
+  ],
+  "dir": [
+   0.4494,
+   0,
+   -0.8934
+  ],
+  "size": 0.6,
   "src": "estimate",
   "by": "itself"
  },
@@ -368,15 +445,16 @@
   "a": "intake_valves_2",
   "b": "intake_valve_springs_2",
   "type": "rest",
+  "on": "cylinder_head.intake_valves_2.1",
   "at": [
-   -4.406,
-   15.35,
-   -15.526
+   -2.088,
+   -0.0,
+   4.151
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 2.0,
   "src": "estimate",
@@ -386,17 +464,37 @@
   "a": "intake_camshaft",
   "b": "intake_valves_2",
   "type": "rest",
+  "on": "cylinder_head.intake_camshaft",
   "at": [
-   -4.541,
-   18.85,
-   -15.258
+   0.809,
+   6.25,
+   -1.608
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "cylinder_head.intake_valves_2.2": {
+  "a": "cylinder_head",
+  "b": "intake_valves_2",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   -3.105,
+   -2.65,
+   2.323
+  ],
+  "dir": [
+   0.4494,
+   0,
+   -0.8934
+  ],
+  "size": 0.6,
   "src": "estimate",
   "by": "itself"
  },
@@ -404,15 +502,16 @@
   "a": "intake_valves_2",
   "b": "intake_valve_springs_2",
   "type": "rest",
+  "on": "cylinder_head.intake_valves_2.2",
   "at": [
-   -4.406,
-   18.85,
-   -15.526
+   -2.088,
+   0.0,
+   4.151
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 2.0,
   "src": "estimate",
@@ -422,17 +521,37 @@
   "a": "intake_camshaft",
   "b": "intake_valves_3",
   "type": "rest",
+  "on": "cylinder_head.intake_camshaft",
   "at": [
-   -4.318,
-   24.35,
-   -15.702
+   1.032,
+   11.75,
+   -2.052
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "cylinder_head.intake_valves_3.1": {
+  "a": "cylinder_head",
+  "b": "intake_valves_3",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   -3.105,
+   2.85,
+   2.323
+  ],
+  "dir": [
+   0.4494,
+   0,
+   -0.8934
+  ],
+  "size": 0.6,
   "src": "estimate",
   "by": "itself"
  },
@@ -440,15 +559,16 @@
   "a": "intake_valves_3",
   "b": "intake_valve_springs_3",
   "type": "rest",
+  "on": "cylinder_head.intake_valves_3.1",
   "at": [
-   -4.183,
-   24.35,
-   -15.97
+   -1.865,
+   -0.0,
+   3.707
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 2.0,
   "src": "estimate",
@@ -458,17 +578,37 @@
   "a": "intake_camshaft",
   "b": "intake_valves_3",
   "type": "rest",
+  "on": "cylinder_head.intake_camshaft",
   "at": [
-   -4.318,
-   27.85,
-   -15.702
+   1.032,
+   15.25,
+   -2.052
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "cylinder_head.intake_valves_3.2": {
+  "a": "cylinder_head",
+  "b": "intake_valves_3",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   -3.105,
+   6.35,
+   2.323
+  ],
+  "dir": [
+   0.4494,
+   0,
+   -0.8934
+  ],
+  "size": 0.6,
   "src": "estimate",
   "by": "itself"
  },
@@ -476,15 +616,16 @@
   "a": "intake_valves_3",
   "b": "intake_valve_springs_3",
   "type": "rest",
+  "on": "cylinder_head.intake_valves_3.2",
   "at": [
-   -4.183,
-   27.85,
-   -15.97
+   -1.865,
+   0.0,
+   3.707
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 2.0,
   "src": "estimate",
@@ -494,17 +635,37 @@
   "a": "intake_camshaft",
   "b": "intake_valves_4",
   "type": "rest",
+  "on": "cylinder_head.intake_camshaft",
   "at": [
-   -4.482,
-   33.35,
-   -15.375
+   0.868,
+   20.75,
+   -1.725
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "cylinder_head.intake_valves_4.1": {
+  "a": "cylinder_head",
+  "b": "intake_valves_4",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   -3.105,
+   11.85,
+   2.323
+  ],
+  "dir": [
+   0.4494,
+   0,
+   -0.8934
+  ],
+  "size": 0.6,
   "src": "estimate",
   "by": "itself"
  },
@@ -512,15 +673,16 @@
   "a": "intake_valves_4",
   "b": "intake_valve_springs_4",
   "type": "rest",
+  "on": "cylinder_head.intake_valves_4.1",
   "at": [
-   -4.348,
-   33.35,
-   -15.643
+   -2.029,
+   -0.0,
+   4.034
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 2.0,
   "src": "estimate",
@@ -530,17 +692,37 @@
   "a": "intake_camshaft",
   "b": "intake_valves_4",
   "type": "rest",
+  "on": "cylinder_head.intake_camshaft",
   "at": [
-   -4.482,
-   36.85,
-   -15.375
+   0.868,
+   24.25,
+   -1.725
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 1.5,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "cylinder_head.intake_valves_4.2": {
+  "a": "cylinder_head",
+  "b": "intake_valves_4",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   -3.105,
+   15.35,
+   2.323
+  ],
+  "dir": [
+   0.4494,
+   0,
+   -0.8934
+  ],
+  "size": 0.6,
   "src": "estimate",
   "by": "itself"
  },
@@ -548,15 +730,16 @@
   "a": "intake_valves_4",
   "b": "intake_valve_springs_4",
   "type": "rest",
+  "on": "cylinder_head.intake_valves_4.2",
   "at": [
-   -4.348,
-   36.85,
-   -15.643
+   -2.029,
+   0.0,
+   4.034
   ],
   "dir": [
    0.4494,
    0.0,
-   -0.8934
+   -0.8933
   ],
   "size": 2.0,
   "src": "estimate",
@@ -566,10 +749,11 @@
   "a": "cylinder_head",
   "b": "exhaust_camshaft",
   "type": "bore",
+  "on": "cylinder_head.cam_sprocket_exhaust",
   "at": [
-   7.4,
-   12.6,
-   -13.6
+   0.0,
+   9.6,
+   0.699
   ],
   "dir": [
    0.0,
@@ -584,10 +768,11 @@
   "a": "exhaust_camshaft",
   "b": "exhaust_valves_1",
   "type": "rest",
+  "on": "cylinder_head.exhaust_camshaft",
   "at": [
-   6.528,
-   6.35,
-   -15.175
+   -0.872,
+   -6.25,
+   -1.575
   ],
   "dir": [
    -0.4843,
@@ -598,14 +783,34 @@
   "src": "estimate",
   "by": "itself"
  },
+ "cylinder_head.exhaust_valves_1.1": {
+  "a": "cylinder_head",
+  "b": "exhaust_valves_1",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   3.222,
+   -15.15,
+   2.275
+  ],
+  "dir": [
+   -0.4843,
+   0,
+   -0.8749
+  ],
+  "size": 0.6,
+  "src": "estimate",
+  "by": "itself"
+ },
  "exhaust_valves_1.exhaust_valve_springs_1.1": {
   "a": "exhaust_valves_1",
   "b": "exhaust_valve_springs_1",
   "type": "rest",
+  "on": "cylinder_head.exhaust_valves_1.1",
   "at": [
-   6.383,
-   6.35,
-   -15.437
+   2.374,
+   0.0,
+   4.288
   ],
   "dir": [
    -0.4843,
@@ -620,10 +825,11 @@
   "a": "exhaust_camshaft",
   "b": "exhaust_valves_1",
   "type": "rest",
+  "on": "cylinder_head.exhaust_camshaft",
   "at": [
-   6.528,
-   9.85,
-   -15.175
+   -0.872,
+   -2.75,
+   -1.575
   ],
   "dir": [
    -0.4843,
@@ -634,14 +840,34 @@
   "src": "estimate",
   "by": "itself"
  },
+ "cylinder_head.exhaust_valves_1.2": {
+  "a": "cylinder_head",
+  "b": "exhaust_valves_1",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   3.222,
+   -11.65,
+   2.275
+  ],
+  "dir": [
+   -0.4843,
+   0,
+   -0.8749
+  ],
+  "size": 0.6,
+  "src": "estimate",
+  "by": "itself"
+ },
  "exhaust_valves_1.exhaust_valve_springs_1.2": {
   "a": "exhaust_valves_1",
   "b": "exhaust_valve_springs_1",
   "type": "rest",
+  "on": "cylinder_head.exhaust_valves_1.2",
   "at": [
-   6.383,
-   9.85,
-   -15.437
+   2.374,
+   0.0,
+   4.288
   ],
   "dir": [
    -0.4843,
@@ -656,10 +882,11 @@
   "a": "exhaust_camshaft",
   "b": "exhaust_valves_2",
   "type": "rest",
+  "on": "cylinder_head.exhaust_camshaft",
   "at": [
-   6.288,
-   15.35,
-   -15.61
+   -1.113,
+   2.75,
+   -2.01
   ],
   "dir": [
    -0.4843,
@@ -670,14 +897,34 @@
   "src": "estimate",
   "by": "itself"
  },
+ "cylinder_head.exhaust_valves_2.1": {
+  "a": "cylinder_head",
+  "b": "exhaust_valves_2",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   3.222,
+   -6.15,
+   2.275
+  ],
+  "dir": [
+   -0.4843,
+   0,
+   -0.8749
+  ],
+  "size": 0.6,
+  "src": "estimate",
+  "by": "itself"
+ },
  "exhaust_valves_2.exhaust_valve_springs_2.1": {
   "a": "exhaust_valves_2",
   "b": "exhaust_valve_springs_2",
   "type": "rest",
+  "on": "cylinder_head.exhaust_valves_2.1",
   "at": [
-   6.142,
-   15.35,
-   -15.872
+   2.133,
+   -0.0,
+   3.853
   ],
   "dir": [
    -0.4843,
@@ -692,10 +939,11 @@
   "a": "exhaust_camshaft",
   "b": "exhaust_valves_2",
   "type": "rest",
+  "on": "cylinder_head.exhaust_camshaft",
   "at": [
-   6.288,
-   18.85,
-   -15.61
+   -1.113,
+   6.25,
+   -2.01
   ],
   "dir": [
    -0.4843,
@@ -706,14 +954,34 @@
   "src": "estimate",
   "by": "itself"
  },
+ "cylinder_head.exhaust_valves_2.2": {
+  "a": "cylinder_head",
+  "b": "exhaust_valves_2",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   3.222,
+   -2.65,
+   2.275
+  ],
+  "dir": [
+   -0.4843,
+   0,
+   -0.8749
+  ],
+  "size": 0.6,
+  "src": "estimate",
+  "by": "itself"
+ },
  "exhaust_valves_2.exhaust_valve_springs_2.2": {
   "a": "exhaust_valves_2",
   "b": "exhaust_valve_springs_2",
   "type": "rest",
+  "on": "cylinder_head.exhaust_valves_2.2",
   "at": [
-   6.142,
-   18.85,
-   -15.872
+   2.133,
+   0.0,
+   3.853
   ],
   "dir": [
    -0.4843,
@@ -728,10 +996,11 @@
   "a": "exhaust_camshaft",
   "b": "exhaust_valves_3",
   "type": "rest",
+  "on": "cylinder_head.exhaust_camshaft",
   "at": [
-   6.528,
-   24.35,
-   -15.175
+   -0.872,
+   11.75,
+   -1.575
   ],
   "dir": [
    -0.4843,
@@ -742,14 +1011,34 @@
   "src": "estimate",
   "by": "itself"
  },
+ "cylinder_head.exhaust_valves_3.1": {
+  "a": "cylinder_head",
+  "b": "exhaust_valves_3",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   3.222,
+   2.85,
+   2.275
+  ],
+  "dir": [
+   -0.4843,
+   0,
+   -0.8749
+  ],
+  "size": 0.6,
+  "src": "estimate",
+  "by": "itself"
+ },
  "exhaust_valves_3.exhaust_valve_springs_3.1": {
   "a": "exhaust_valves_3",
   "b": "exhaust_valve_springs_3",
   "type": "rest",
+  "on": "cylinder_head.exhaust_valves_3.1",
   "at": [
-   6.383,
-   24.35,
-   -15.437
+   2.374,
+   -0.0,
+   4.288
   ],
   "dir": [
    -0.4843,
@@ -764,10 +1053,11 @@
   "a": "exhaust_camshaft",
   "b": "exhaust_valves_3",
   "type": "rest",
+  "on": "cylinder_head.exhaust_camshaft",
   "at": [
-   6.528,
-   27.85,
-   -15.175
+   -0.872,
+   15.25,
+   -1.575
   ],
   "dir": [
    -0.4843,
@@ -778,14 +1068,34 @@
   "src": "estimate",
   "by": "itself"
  },
+ "cylinder_head.exhaust_valves_3.2": {
+  "a": "cylinder_head",
+  "b": "exhaust_valves_3",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   3.222,
+   6.35,
+   2.275
+  ],
+  "dir": [
+   -0.4843,
+   0,
+   -0.8749
+  ],
+  "size": 0.6,
+  "src": "estimate",
+  "by": "itself"
+ },
  "exhaust_valves_3.exhaust_valve_springs_3.2": {
   "a": "exhaust_valves_3",
   "b": "exhaust_valve_springs_3",
   "type": "rest",
+  "on": "cylinder_head.exhaust_valves_3.2",
   "at": [
-   6.383,
-   27.85,
-   -15.437
+   2.374,
+   0.0,
+   4.288
   ],
   "dir": [
    -0.4843,
@@ -800,10 +1110,11 @@
   "a": "exhaust_camshaft",
   "b": "exhaust_valves_4",
   "type": "rest",
+  "on": "cylinder_head.exhaust_camshaft",
   "at": [
-   6.465,
-   33.35,
-   -15.289
+   -0.935,
+   20.75,
+   -1.689
   ],
   "dir": [
    -0.4843,
@@ -814,14 +1125,34 @@
   "src": "estimate",
   "by": "itself"
  },
+ "cylinder_head.exhaust_valves_4.1": {
+  "a": "cylinder_head",
+  "b": "exhaust_valves_4",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   3.222,
+   11.85,
+   2.275
+  ],
+  "dir": [
+   -0.4843,
+   0,
+   -0.8749
+  ],
+  "size": 0.6,
+  "src": "estimate",
+  "by": "itself"
+ },
  "exhaust_valves_4.exhaust_valve_springs_4.1": {
   "a": "exhaust_valves_4",
   "b": "exhaust_valve_springs_4",
   "type": "rest",
+  "on": "cylinder_head.exhaust_valves_4.1",
   "at": [
-   6.32,
-   33.35,
-   -15.552
+   2.311,
+   -0.0,
+   4.173
   ],
   "dir": [
    -0.4843,
@@ -836,10 +1167,11 @@
   "a": "exhaust_camshaft",
   "b": "exhaust_valves_4",
   "type": "rest",
+  "on": "cylinder_head.exhaust_camshaft",
   "at": [
-   6.465,
-   36.85,
-   -15.289
+   -0.935,
+   24.25,
+   -1.689
   ],
   "dir": [
    -0.4843,
@@ -850,14 +1182,34 @@
   "src": "estimate",
   "by": "itself"
  },
+ "cylinder_head.exhaust_valves_4.2": {
+  "a": "cylinder_head",
+  "b": "exhaust_valves_4",
+  "type": "bore",
+  "on": "head.deck",
+  "at": [
+   3.222,
+   15.35,
+   2.275
+  ],
+  "dir": [
+   -0.4843,
+   0,
+   -0.8749
+  ],
+  "size": 0.6,
+  "src": "estimate",
+  "by": "itself"
+ },
  "exhaust_valves_4.exhaust_valve_springs_4.2": {
   "a": "exhaust_valves_4",
   "b": "exhaust_valve_springs_4",
   "type": "rest",
+  "on": "cylinder_head.exhaust_valves_4.2",
   "at": [
-   6.32,
-   36.85,
-   -15.552
+   2.311,
+   0.0,
+   4.173
   ],
   "dir": [
    -0.4843,
@@ -872,10 +1224,11 @@
   "a": "cylinder_head",
   "b": "spark_plugs",
   "type": "thread",
+  "on": "head.deck",
   "at": [
-   0.8,
-   8.1,
-   -17.6
+   0.013,
+   -13.4,
+   4.4
   ],
   "dir": [
    0.0,
@@ -890,10 +1243,11 @@
   "a": "cylinder_head",
   "b": "spark_plugs",
   "type": "thread",
+  "on": "head.deck",
   "at": [
-   0.8,
-   17.1,
-   -17.6
+   0.013,
+   -4.4,
+   4.4
   ],
   "dir": [
    0.0,
@@ -908,10 +1262,11 @@
   "a": "cylinder_head",
   "b": "spark_plugs",
   "type": "thread",
+  "on": "head.deck",
   "at": [
-   0.8,
-   26.1,
-   -17.6
+   0.013,
+   4.6,
+   4.4
   ],
   "dir": [
    0.0,
@@ -926,10 +1281,11 @@
   "a": "cylinder_head",
   "b": "spark_plugs",
   "type": "thread",
+  "on": "head.deck",
   "at": [
-   0.8,
-   35.1,
-   -17.6
+   0.013,
+   13.6,
+   4.4
   ],
   "dir": [
    0.0,
@@ -940,14 +1296,73 @@
   "src": "estimate",
   "by": "itself"
  },
+ "cylinder_head.head_section": {
+  "a": "cylinder_head",
+  "b": "head_section",
+  "type": "weld",
+  "on": "head.deck",
+  "at": [
+   -5.587,
+   -10.65,
+   0.0
+  ],
+  "dir": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "size": 1,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "head_section.block_section": {
+  "a": "head_section",
+  "b": "block_section",
+  "type": "face",
+  "on": "head.deck",
+  "at": [
+   5.413,
+   -10.65,
+   -0.06
+  ],
+  "dir": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "size": 1,
+  "src": "estimate",
+  "by": "itself",
+  "open": false
+ },
+ "head_section.fuel_distributor_fittings.tip": {
+  "a": "head_section",
+  "b": "fuel_distributor_fittings",
+  "type": "bore",
+  "on": "head.injector.1",
+  "at": [
+   1.364,
+   0.0,
+   -1.462
+  ],
+  "dir": [
+   0.6822,
+   -0.0,
+   -0.7312
+  ],
+  "size": 0.8,
+  "src": "manual 5729",
+  "by": "itself"
+ },
  "crankshaft.flywheel": {
   "a": "crankshaft",
   "b": "flywheel",
   "type": "face",
+  "on": "main_bearings.crankshaft",
   "at": [
-   4.3,
-   40.8,
-   -44.5
+   3.6,
+   19.2,
+   0.0
   ],
   "dir": [
    0.0,
@@ -962,10 +1377,11 @@
   "a": "flywheel",
   "b": "clutch_disc",
   "type": "rest",
+  "on": "crankshaft.flywheel",
   "at": [
-   9.7,
-   43.61,
-   -44.0
+   5.4,
+   2.81,
+   0.5
   ],
   "dir": [
    0.0,
@@ -980,10 +1396,11 @@
   "a": "clutch_disc",
   "b": "clutch_pressure_plate",
   "type": "rest",
+  "on": "crankshaft.flywheel",
   "at": [
-   9.7,
-   44.385,
-   -44.0
+   5.4,
+   3.585,
+   0.5
   ],
   "dir": [
    0.0,
@@ -998,10 +1415,11 @@
   "a": "flywheel",
   "b": "clutch_cover",
   "type": "face",
+  "on": "crankshaft.flywheel",
   "at": [
-   13.3,
-   43.6,
-   -41.9
+   9.0,
+   2.8,
+   2.6
   ],
   "dir": [
    0.0,
@@ -1016,10 +1434,11 @@
   "a": "clutch_cover",
   "b": "clutch_diaphragm",
   "type": "rest",
+  "on": "crankshaft.flywheel",
   "at": [
-   8.3,
-   47.1,
-   -44.5
+   4.0,
+   6.3,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1034,10 +1453,11 @@
   "a": "clutch_diaphragm",
   "b": "clutch_release_bearing",
   "type": "rest",
+  "on": "crankshaft.flywheel",
   "at": [
-   3.4,
-   48.45,
-   -44.5
+   -0.9,
+   7.65,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1052,10 +1472,11 @@
   "a": "clutch_release_cylinder",
   "b": "clutch_release_rod",
   "type": "bore",
+  "on": "clutch_release_cylinder.clutch_release_fork",
   "at": [
-   -18.8,
-   54.4,
-   -48.4
+   0.0,
+   -0.6,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1070,10 +1491,11 @@
   "a": "clutch_release_bearing",
   "b": "clutch_fork_arm",
   "type": "rest",
+  "on": "crankshaft.flywheel",
   "at": [
-   0.7,
-   50.45,
-   -41.4
+   -3.6,
+   9.65,
+   3.1
   ],
   "dir": [
    0.0,
@@ -1088,10 +1510,11 @@
   "a": "clutch_fork_arm",
   "b": "clutch_release_fork",
   "type": "weld",
+  "on": "crankshaft.flywheel",
   "at": [
-   -8.5,
-   51.5,
-   -47.9
+   -12.8,
+   10.7,
+   -3.4
   ],
   "dir": [
    0.0,
@@ -1106,10 +1529,11 @@
   "a": "starter_armature",
   "b": "starter_pinion",
   "type": "bore",
+  "on": "pwr_starter.starter_armature",
   "at": [
-   -14.3,
-   39.5,
-   -36.2
+   0.0,
+   -5.3,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1124,10 +1548,11 @@
   "a": "starter_armature",
   "b": "starter_brushes",
   "type": "rest",
+  "on": "pwr_starter.starter_armature",
   "at": [
-   -13.232,
-   25.0,
-   -35.132
+   1.068,
+   -19.8,
+   1.068
   ],
   "dir": [
    0.7071,
@@ -1142,10 +1567,11 @@
   "a": "starter_pinion",
   "b": "starter_fork",
   "type": "rest",
+  "on": "pwr_starter.starter_armature",
   "at": [
-   -13.15,
-   37.85,
-   -36.2
+   1.15,
+   -6.95,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1160,10 +1586,11 @@
   "a": "starter_plunger",
   "b": "starter_fork",
   "type": "rest",
+  "on": "pwr_starter.starter_armature",
   "at": [
-   -14.9,
-   37.85,
-   -30.25
+   -0.6,
+   -6.95,
+   5.95
   ],
   "dir": [
    0.0,
@@ -1178,10 +1605,11 @@
   "a": "pwr_starter",
   "b": "starter_armature",
   "type": "bore",
+  "on": "bay.pwr.starter.mount",
   "at": [
-   -14.3,
-   44.8,
-   -36.2
+   3.2,
+   5.8,
+   1.8
   ],
   "dir": [
    0.0,
@@ -1196,10 +1624,11 @@
   "a": "pwr_starter",
   "b": "starter_winding",
   "type": "face",
+  "on": "bay.pwr.starter.mount",
   "at": [
-   -14.9,
-   35.5,
-   -31.95
+   2.6,
+   -3.5,
+   6.05
   ],
   "dir": [
    0.0,
@@ -1214,10 +1643,11 @@
   "a": "pwr_starter",
   "b": "starter_contacts",
   "type": "face",
+  "on": "pwr_starter.starter_armature",
   "at": [
-   -14.9,
-   29.2,
-   -29.4
+   -0.6,
+   -15.6,
+   6.8
   ],
   "dir": [
    0.0,
@@ -1232,10 +1662,11 @@
   "a": "starter_winding",
   "b": "starter_plunger",
   "type": "bore",
+  "on": "pwr_starter.starter_armature",
   "at": [
-   -14.9,
-   34.0,
-   -30.35
+   -0.6,
+   -10.8,
+   5.85
   ],
   "dir": [
    0.0,
@@ -1250,10 +1681,11 @@
   "a": "fuel_tank",
   "b": "fuel_pump",
   "type": "face",
+  "on": "fuel_tank.body",
   "at": [
-   13.6,
-   212.0,
-   -19.6
+   -24.339,
+   7.939,
+   6.7
   ],
   "dir": [
    0.0,
@@ -1268,10 +1700,11 @@
   "a": "clutch_disc",
   "b": "gear_input",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   44.5,
-   -44.5
+   0.0,
+   -10.3,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1286,10 +1719,11 @@
   "a": "gear_input",
   "b": "gear_mainshaft",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   58.65,
-   -44.5
+   0.0,
+   3.85,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1304,10 +1738,11 @@
   "a": "gear_mainshaft",
   "b": "gear_1",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   82.0,
-   -44.5
+   0.0,
+   27.2,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1322,10 +1757,11 @@
   "a": "gear_mainshaft",
   "b": "gear_2",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   75.6,
-   -44.5
+   0.0,
+   20.8,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1340,10 +1776,11 @@
   "a": "gear_mainshaft",
   "b": "gear_r",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   63.5,
-   -44.5
+   0.0,
+   8.7,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1358,10 +1795,11 @@
   "a": "gear_mainshaft",
   "b": "gear_main_3",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   72.5,
-   -44.5
+   0.0,
+   17.7,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1376,10 +1814,11 @@
   "a": "gear_mainshaft",
   "b": "gear_main_4",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   66.4,
-   -44.5
+   0.0,
+   11.6,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1394,10 +1833,11 @@
   "a": "gear_mainshaft",
   "b": "gear_main_6",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   87.2,
-   -44.5
+   0.0,
+   32.4,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1412,10 +1852,11 @@
   "a": "gear_countershaft",
   "b": "gear_counter_drive",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   56.7,
-   -50.722
+   -1.5,
+   1.9,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1430,10 +1871,11 @@
   "a": "gear_countershaft",
   "b": "gear_counter_r",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   63.5,
-   -50.722
+   -1.5,
+   8.7,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1448,10 +1890,11 @@
   "a": "gear_countershaft",
   "b": "gear_counter_1",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   82.0,
-   -50.722
+   -1.5,
+   27.2,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1466,10 +1909,11 @@
   "a": "gear_countershaft",
   "b": "gear_counter_2",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   75.6,
-   -50.722
+   -1.5,
+   20.8,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1484,10 +1928,11 @@
   "a": "gear_countershaft",
   "b": "gear_3",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   72.5,
-   -50.722
+   -1.5,
+   17.7,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1502,10 +1947,11 @@
   "a": "gear_countershaft",
   "b": "gear_4",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   66.4,
-   -50.722
+   -1.5,
+   11.6,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1520,10 +1966,11 @@
   "a": "gear_countershaft",
   "b": "gear_6",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   87.2,
-   -50.722
+   -1.5,
+   32.4,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1538,10 +1985,11 @@
   "a": "gearbox",
   "b": "gear_bearings",
   "type": "bore",
+  "on": "engine_block.gearbox",
   "at": [
-   0.7,
-   54.8,
-   -44.5
+   -0.156,
+   15.8,
+   -6.082
   ],
   "dir": [
    0.0,
@@ -1556,10 +2004,11 @@
   "a": "gear_bearings",
   "b": "gear_countershaft",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   54.2,
-   -50.722
+   -1.5,
+   -0.6,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1574,10 +2023,11 @@
   "a": "gear_counter_r",
   "b": "gear_idler",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   63.5,
-   -50.722
+   -1.5,
+   8.7,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1592,10 +2042,11 @@
   "a": "gear_mainshaft",
   "b": "gear_sleeve_5r",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   60.2,
-   -44.5
+   0.0,
+   5.4,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1610,10 +2061,11 @@
   "a": "gear_sleeve_5r",
   "b": "gear_fork_5r",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   59.86,
-   -41.0
+   0.0,
+   5.06,
+   3.5
   ],
   "dir": [
    0.0,
@@ -1628,10 +2080,11 @@
   "a": "gear_mainshaft",
   "b": "gear_sleeve_12",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   78.8,
-   -44.5
+   0.0,
+   24.0,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1646,10 +2099,11 @@
   "a": "gear_sleeve_12",
   "b": "gear_fork_12",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   0.7,
-   78.46,
-   -41.0
+   0.0,
+   23.66,
+   3.5
   ],
   "dir": [
    0.0,
@@ -1664,10 +2118,11 @@
   "a": "gear_countershaft",
   "b": "gear_sleeve_34",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   69.4,
-   -50.722
+   -1.5,
+   14.6,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1682,10 +2137,11 @@
   "a": "gear_sleeve_34",
   "b": "gear_fork_34",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -4.0,
-   69.06,
-   -50.722
+   -4.7,
+   14.26,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1700,10 +2156,11 @@
   "a": "gear_countershaft",
   "b": "gear_sleeve_6",
   "type": "bore",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -0.8,
-   90.3,
-   -50.722
+   -1.5,
+   35.5,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1718,10 +2175,11 @@
   "a": "gear_sleeve_6",
   "b": "gear_fork_6",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   -4.0,
-   89.96,
-   -50.722
+   -4.7,
+   35.16,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1736,10 +2194,11 @@
   "a": "gear_mainshaft",
   "b": "gear_ring_5",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   3.3,
-   59.25,
-   -44.5
+   2.6,
+   4.45,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1754,10 +2213,11 @@
   "a": "gear_mainshaft",
   "b": "gear_ring_r",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   3.3,
-   61.15,
-   -44.5
+   2.6,
+   6.35,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1772,10 +2232,11 @@
   "a": "gear_mainshaft",
   "b": "gear_ring_2",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   3.3,
-   77.85,
-   -44.5
+   2.6,
+   23.05,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1790,10 +2251,11 @@
   "a": "gear_mainshaft",
   "b": "gear_ring_1",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   3.3,
-   79.75,
-   -44.5
+   2.6,
+   24.95,
+   0.0
   ],
   "dir": [
    0.0,
@@ -1808,10 +2270,11 @@
   "a": "gear_countershaft",
   "b": "gear_ring_4",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   1.5,
-   68.45,
-   -50.722
+   0.8,
+   13.65,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1826,10 +2289,11 @@
   "a": "gear_countershaft",
   "b": "gear_ring_3",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   1.5,
-   70.35,
-   -50.722
+   0.8,
+   15.55,
+   -6.222
   ],
   "dir": [
    0.0,
@@ -1844,10 +2308,11 @@
   "a": "gear_countershaft",
   "b": "gear_ring_6",
   "type": "rest",
+  "on": "gearbox.gear_bearings",
   "at": [
-   1.5,
-   89.35,
-   -50.722
+   0.8,
+   34.55,
+   -6.222
   ],
   "dir": [
    0.0,
