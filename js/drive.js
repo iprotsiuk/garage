@@ -95,6 +95,7 @@ export function rig(D, has) {
     const turn = (o, side) => (s.shown[o.by]?.[side] ?? by[o.by]) * (o.times || 1);
     for (const o of D.moves) for (const [list, side] of both(o)) {
       const p = o.at && V(o.at), k = o.axis && V(o.axis).normalize(), m = o.by ? about(side < 0 ? mirror(p) : p, side < 0 ? new THREE.Vector3(k.x, -k.y, -k.z) : k, turn(o, side)) : new THREE.Matrix4(), g = s.shown.set?.[o.goes?.with] || 0;
+      if (o.and) m.multiply(about(p, V(o.and.axis), turn(o.and, side)));
       // `goes` with a part that `set` of a step moves: so far, and flatter or longer from a plane across the crankshaft
       if (o.goes?.far) m.premultiply(move(V(o.goes.far).multiplyScalar(g)));
       if (o.goes?.to) { m.multiply(move(new THREE.Vector3(0, 0, o.goes.z))).scale(new THREE.Vector3(1, 1, 1 + (o.goes.to - 1) * g)).multiply(move(new THREE.Vector3(0, 0, -o.goes.z))); m.bent = true; }

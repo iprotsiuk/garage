@@ -58,7 +58,7 @@ export function starter(D, view) {
   }
   function tick(dt) {
     s.speed = still ? 0 : held ? 0 : near(s.speed, step.crank || 0, dt * .4); const turn = s.speed * (fire ? fire.pace(s.crank) : 1) * 2 * Math.PI * dt; s.crank += turn; s.run += still ? 0 : dt * 6;
-    if (step.gears) { box.tick(dt, s.speed * 2 * Math.PI); s.in = box.state.in; s.out = box.state.out; s.set.pedal = box.state.pedal; for (const k in s.set) if (k !== 'pedal') s.set[k] = 0; return; }
+    if (step.gears) { box.tick(dt, s.speed * 2 * Math.PI); s.in = box.state.in; s.out = box.state.out; for (const k in s.set) s.set[k] = box.state[k] ?? box.state.sleeves[k] ?? 0; return; }
     // the clutch disc turns the input shaft, and slips while the pedal is down
     s.time += dt; s.in += turn * (1 - (s.set.pedal || 0)); const sways = Math.min(1, Math.max(0, .5 - .9 * Math.cos(s.time * 1.1)));
     for (const k in s.set) { s.set[k] = near(s.set[k], step.sway === k ? sways : step.set?.[k] || 0, still ? 1 : dt * 1.4); if (step.set?.[k]) s.on[k] = s.crank; } // on: gears stay in mesh
