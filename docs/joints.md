@@ -1,6 +1,6 @@
 # How 3D parts join
 
-For the first car's sources in `car-src/mx5-mazdaspeed-2005/`. Parts are the nodes of a graph, joints are the links, and the checks find what floats, pokes through or hangs on nothing. The rules in "What counts as attached" hold for every car. For the others see "The other cars" below.
+For the first car's sources in `car-src/mx5-mazdaspeed-2005/`. How to go about it, with an example: `.claude/skills/place-parts/SKILL.md`. Parts are the nodes of a graph, joints are the links, and the checks find what floats, pokes through or hangs on nothing. The rules in "What counts as attached" hold for every car. For the others see "The other cars" below.
 
 Run the commands in `car-src/mx5-mazdaspeed-2005/`. Units there are cm: x to the driver's side, y to the rear, z up.
 
