@@ -5602,5 +5602,26 @@
   "size": 0.28,
   "src": "estimate",
   "by": "rests"
+ },
+ "fuel_pump_relay.bracket": {
+  "a": "ecu_pump_relay_bracket",
+  "b": "fuel_pump_relay",
+  "type": "plug",
+  "at": [
+   31.0,
+   65.0,
+   -14.95
+  ],
+  "dir": [
+   0.0,
+   -1.0,
+   0.0
+  ],
+  "size": [
+   1.0,
+   0.8
+  ],
+  "src": "estimate",
+  "by": "itself"
  }
 }
