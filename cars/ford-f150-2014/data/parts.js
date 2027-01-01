@@ -25,7 +25,7 @@ const parts = {
   frame: { name: 'Frame', file: 'frame', nodes: ['frame'] },
   transCrossmember: { name: 'Transmission crossmember', file: 'frame', nodes: ['transmission_crossmember'] },
   transCrossmemberBolts: { name: 'Transmission crossmember bolts and nuts', file: 'frame', nodes: ['transmission_crossmember_bolts'], specs: [['Torque', '66 ft-lb (90 N·m)', 'check'], ['Count', '4']], axis: [0, -1, 0] },
-  transMount: { name: 'Transmission mount', file: 'frame', nodes: ['transmission_mount'], specs: [['Torque of the 2 nuts', '75 ft-lb (103 N·m)']], axis: [0, -1, 0] },
+  transMount: { name: 'Transmission mount', file: 'frame', nodes: ['transmission_mount'], specs: [['Torque of the 2 nuts', '75 ft-lb (103 N·m)'], ['Torque of the 4 bolts', '66 ft-lb (90 N·m)'], ['Cap of the exhaust hanger', '41 ft-lb (55 N·m)']], axis: [0, -1, 0] },
   cabMount1: { name: 'Cab mount No. 1, at the firewall', file: 'mounts', nodes: ['body_mount_1'] },
   cabMount2: { name: 'Cab mount No. 2, under the middle pillar', file: 'mounts', nodes: ['body_mount_2'] },
   cabMount3: { name: 'Cab mount No. 3, at the back of the cab', file: 'mounts', nodes: ['body_mount_3'] },
