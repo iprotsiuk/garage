@@ -60,13 +60,16 @@ Seven more guides ask what you see and lead to the likely cause: no start, overh
 
 ## Driving
 
-The Drive button moves the parts by `cars/ram-1500-2023/data/drive.js`. It is off until its gears are fixed (issue 88): `cars/ram-1500-2023/data/car.js` says how to bring it back. The road, the wheels, the driveshafts, the axle shafts, the engine and its belts move at the speed that belongs to the mph shown. Something that turns more than 15 degrees between two pictures would seem to stand still or run backwards, so it is drawn at a changing moment of that turn. Slow motion runs everything ten times slower.
+The Drive button moves the parts by `cars/ram-1500-2023/data/drive.js`. The road, the wheels, the driveshafts, the axle shafts, the engine and its belts move at the speed that belongs to the mph shown. Something that turns more than 15 degrees between two pictures would seem to stand still or run backwards, so it is drawn at a changing moment of that turn. Slow motion runs everything ten times slower.
 
 How it drives is worked out 600 times a second, the way driving simulators do it:
 
 - **Tires:** each of the four pushes sideways by how far it slips, up to a limit, by the curve known as [Pacejka's magic formula](https://en.wikipedia.org/wiki/Hans_B._Pacejka). The limit follows the weight on that tire, and what it uses for gas or brakes is missing for the turn. The slip of the front and rear tires is worked out as in Marco Monster's car model ([carphysics2d](https://github.com/spacejack/carphysics2d)). No code is taken from it. So the front wheels turn as far as you steer at any speed, and at high speed the truck then runs wide.
 - **Weight:** the body rides on four springs, dampers and stabilizer bars, and each wheel moves on its own on the spring of its tire. Speeding up, braking, turning and bumps move the weight from wheel to wheel.
 - **Engine:** torque by rpm, a converter that slips below its stall speed, and eight gears that shift by speed and gas.
+- **Shifting:** it shifts up by how much gas there was in the last seconds, so a foot that comes off for a moment doesn't send it up several gears and back. It shifts down when the foot stays on the gas or the truck gets slow, past several gears if it has to. When you brake it looks ahead, so it is in 1st before it stops.
+- **Creep:** at idle the converter still passes on a little, by the square of the engine's speed. With no pedal pressed the truck rolls at about 4 mph in Drive and 5.5 mph in Reverse, and the brake holds it.
+- **Shift lever:** Park goes in below 1.2 mph. So do Reverse and Drive while the truck rolls the other way. Above that the truck goes to Neutral, the panel says why, and the gear goes in once it is slow enough.
 - **Helpers:** antilock brakes, stability control and four-wheel drive on demand, each in a simple form. Without them it spins in a hard turn, and the rear tires alone can't put the power down. The truck’s 4WD AUTO setting does this with a clutch in the transfer case.
 
 Where the numbers are from:
@@ -74,7 +77,8 @@ Where the numbers are from:
 - [Ram's 2020 specifications](<https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2020_RAM_1500_SP3v2dc2cfikkot40mu299hvrpu6.pdf>), for the same engine, cab and box: the gear ratios, 395 hp at 5,600 rpm and 410 lb-ft at 3,950 rpm, 5,800 rpm at most, and 3.1 turns of the steering wheel. The most the wheels steer is set to come close to the turning circle given there, 46.2 ft. The axle ratio is from the label on the truck.
 - With the gas held down it reaches 60 mph in 6.2 s and runs the quarter mile in 14.8 s at 95 mph. Car and Driver measured 6.2 s and 14.8 s at 94 mph for a 2019 crew cab 4x4 with this engine, as listed by [0-60specs](https://www.0-60specs.com/ram-1500-0-60-times/). Its axle ratio is not given there, and with 3.21 the truck may be slower.
 - It stops speeding up at 105 mph. No official figure was found: owners of 2019 and 2021 trucks report that the computer cuts in at 103 to 105 mph, for example on [ramforum.com](https://www.ramforum.com/threads/speed-limiter-delete-adjust.133355/), read only as search excerpts.
-- Estimates: the rest of the torque curve, the converter, the weight and where it sits, the springs, dampers and bars, the grip and stiffness of the tires, the brakes, the drag, how far the pedals move, and the size of the speed bumps.
+- Park below 1.2 mph, and Neutral above it: the 2022 handbook of the Ram 2500 and 3500, on [AutoPark](https://vehicleinfo.mopar.com/assets/publications/en-us/Ram/2022/2500_3500/om_html/GUID-B0939253-3D5C-404B-AA44-FC89F6187118.html), read only as a search excerpt. That Reverse and Drive wait for the same speed is an estimate.
+- Estimates: the rest of the torque curve, the converter and how fast the truck creeps, the speeds and waits of the shifts, the weight and where it sits, the springs, dampers and bars, the grip and stiffness of the tires, the brakes, the drag, how far the pedals move, and the size of the speed bumps.
 
 The camshaft turns at half the speed of the crankshaft, and the pistons follow the crank and the length of the rods. Each pulley turns as fast as its size makes it. The white marks on the belts are only there to show them running. The timing chain and the clutch plate of the A/C compressor (A/C off) stand still.
 
