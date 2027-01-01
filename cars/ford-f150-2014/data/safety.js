@@ -4,7 +4,7 @@ import known from '../../shared/safety.js';
 export default {
   ...known,
   capHot: 'Never open the degas bottle while the engine is warm. Coolant at up to 16 psi sprays out and burns.',
-  fansStart: 'The radiator fans can start by themselves. Disconnect the battery before you work next to them.',
+  fansStart: 'The radiator fans can start by themselves. Keep hands and sleeves out of them, unless the battery is disconnected.',
   stands: 'Never reach under a truck that only a jack holds. Put it on stands on hard, level ground.',
   wheelsBlocked: 'Block the wheels that stay on the ground and set the parking brake before you lift.',
   runningBoards: 'Turn power running boards off before you lift the truck. They can move and crush a hand.',
