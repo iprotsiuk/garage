@@ -86,7 +86,7 @@ put('starter_wires', soft_box(TERM + V(-.16, -.12, 0), TERM + V(.16, .14, .18), 
 LOWER = ST + V(.2, -.5, .25)                                 # the lower bolt of the starter
 put('engine_ground_cable', tube('tool', [LOW[7], LOW[8], (-2.9, 6.0, -1.25), (-2.85, 5.55, -1.85), (-2.8, 5.3, -2.7), LOWER + V(-.46, -.22, .7), LOWER + V(-.16, -.17, .4), LOWER + V(0, 0, .03)], .08, black, sides=12), rod(LOWER, LOWER + V(0, 0, .05), .17, tinned, 18), twin=False)
 GEN = V(3.0, 7.72, .1)                                       # the big terminal on the back of the alternator
-put('generator_cable', tube('tool', [LOW[5], LOW[6], (-2.1, 5.25, .45), (-1.5, 5.2, .45), (-1.2, 4.96, .45), (1.05, 4.95, .45), (1.95, 6.15, .4), (2.6, 6.8, -.12), (3.05, 7.45, -.12), GEN], .07, black, sides=12), soft_box(GEN + V(-.14, -.13, -.12), GEN + V(.14, .13, .06), .04, red), *plug((2.95, 7.3, .12), (0, 0, -1), (0, 1, 0), .18, .14, .18), twin=False)
+put('generator_cable', tube('tool', [LOW[5], LOW[6], (-2.1, 5.25, .45), (-1.55, 5.15, .45), (-1.2, 4.74, .45), (1.1, 4.74, .45), (1.95, 6.15, .4), (2.6, 6.8, -.12), (3.05, 7.45, -.12), GEN], .07, black, sides=12), soft_box(GEN + V(-.14, -.13, -.12), GEN + V(.14, .13, .06), .04, red), *plug((2.95, 7.3, .12), (0, 0, -1), (0, 1, 0), .18, .14, .18), twin=False)
 
 # ---- ground straps: right head to the firewall, cab to frame behind the second cab mount
 A, B_ = V(-2.06, 8.98, -3.66), V(-3.2, 9.3, -4.84)

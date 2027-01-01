@@ -63,14 +63,14 @@ mirror = lambda half: half + [(-x, y) for x, y in half[::-1]]
 
 # ---- the block: barrels and bolt columns under a deck, and a net of ribs and bosses on the skirt below
 COLUMNS = (-3.2, -2.12, -1.08, -.1)                          # the head bolts stand between the cylinders
-block = [rail(mirror([(1.4, -.35), (1.42, -.28), (1.56, -.26), (1.56, .5), (1.6, 1.45), (.9, 1.9), (.25, 1.3)]), Z0, Z1),
+block = [rail(mirror([(1.4, RAIL - CRANK), (1.42, RAIL - CRANK + .09), (1.5, -.5), (1.56, -.3), (1.56, .5), (1.6, 1.45), (.9, 1.9), (.25, 1.3)]), Z0, Z1),
          *[slab(s, 1.0, 2.25, -.8, .74, BANK, Z1, cast) for s, _ in SIDES], *[slab(s, 2.08, 2.25, -.84, .9, BANK, Z1, cast, .03) for s, _ in SIDES],
          box((-.5, CRANK + 1.2, -3.1), (.5, CRANK + 1.75, -.2), cast)]
 NET = [(.34, -3.05), (.3, -2.5), (.42, -1.72), (-.22, -2.72), (-.22, -1.45), (.36, -.12), (-.22, -.18)]
 for s, _ in SIDES:
     block += [tube('tool', [(s * 1.2, CRANK + .25, z), (s * 1.24, CRANK + 1.5, z)], .46, cast, sides=26, bend=False) for z in CYL]                 # water jackets
     block += [tube('tool', [bank(s, 1.2, .42, z), bank(s, 2.1, .42, z)], .42, cast, sides=26, bend=False) for z in CYL]
-    block += [tube('tool', [(s * 1.54, CRANK - .3, z), (s * 1.57, CRANK + .7, z), bank(s, 1.45, .74, z), bank(s, 2.1, .76, z)], [.13, .14, .14, .15], cast, sides=16, bend=False) for z in COLUMNS]
+    block += [tube('tool', [(s * 1.45, CRANK - .6, z), (s * 1.54, CRANK - .25, z), (s * 1.57, CRANK + .7, z), bank(s, 1.45, .74, z), bank(s, 2.1, .76, z)], [.1, .13, .14, .14, .15], cast, sides=16, bend=False) for z in COLUMNS]
     block += [wall_rib(s, 1.6, (1.12, Z0 + .1), (1.12, Z1 - .05), .05), *[wall_rib(s, 1.62, NET[a], NET[b]) for a, b in ((0, 1), (1, 2), (0, 3), (1, 3), (2, 3), (2, 4), (4, 6), (5, 6), (2, 5))]]
     block += [boss((s * 1.75, CRANK + y, z), (s, 0, 0), .1, .25, hole=.05) for y, z in NET]
     # what screws into the block: coolant and oil fittings, the drain of the turbo, the core plugs
@@ -78,19 +78,20 @@ for s, _ in SIDES:
     block += [boss((s * 1.74, CRANK + .75, z), (s, 0, 0), .26, .3) for z in (-2.85, -1.62)]
     block += [boss((s * 1.76, CRANK + y, -.38), (s, 0, 0), .09, .25) for y in (.5,)]
 # the rear: the flange of the transmission around an open bell, its round ear for the starter, and the seal carrier in the middle
-R = 1.95
-arc = lambda r, a0, a1, n=40: [(r * math.cos(a), .1 + r * math.sin(a)) for a in np.linspace(a0, a1, n)]
-bell = rail(arc(R, -math.asin(.45 / R), math.pi + math.asin(.45 / R)), Z0 - .12, Z0 + .18)
-cut(bell, rail([(1.3, -.18)] + arc(1.66, .12, math.pi - .12) + [(-1.3, -.18)], Z0 - .3, Z0 + .02, dark), first='MANIFOLD')
+R = 2.1                                                      # the ring around the crank, on the block and on the pan
+LOW = math.asin((CRANK - RAIL) / R)
+arc = lambda r, a0, a1, n=40: [(r * math.cos(a), r * math.sin(a)) for a in np.linspace(a0, a1, n)]
+bell = rail(arc(R, -LOW, math.pi + LOW), Z0 - .12, Z0 + .18)
+cut(bell, rail([(1.3, -.55)] + arc(1.8, -.12, math.pi + .12) + [(-1.3, -.55)], Z0 - .3, Z0 + .02, dark), first='MANIFOLD')
 ear = rod((-2.14, CRANK - .48, Z0 - .12), (-2.14, CRANK - .48, Z0 + .15), .58, cast, 40)
 cheek = rail(round_off([(-1.88, .55), (-2.36, .08), (-2.71, -.4), (-2.62, -.84), (-2.2, -1.05), (-1.5, -.95), (-1.5, -.1), (-1.72, .3)], .15), Z0 - .12, Z0 + .1)      # runs from the ring into the ear
 for o in (ear, bell, cheek):
     cut(o, rod((-2.14, CRANK - .48, Z0 - .4), (-2.14, CRANK - .48, Z0 + .6), .37, dark, 32), first='MANIFOLD')
 for a in np.radians([-8, 14, 36, 60, 82, 104, 126, 150, 172]):
-    c = (1.81 * math.cos(a), CRANK + .1 + 1.81 * math.sin(a))
+    c = (1.96 * math.cos(a), CRANK + 1.96 * math.sin(a))
     cut(bell, rod((*c, Z0 - .4), (*c, Z0 + .6), .06, dark, 14), first='MANIFOLD')
-block += [bell, ear, cheek, *[beam([(1.72 * math.cos(a), CRANK + .1 + 1.72 * math.sin(a), Z0 + .1), (1.5 * math.cos(a), CRANK + .1 + 1.5 * math.sin(a), Z0 + .62)], .1, .07, cast) for a in np.radians([22, 48, 132, 158])]]
-carrier = [(.95, -.33), (.98, .35), (.7, .82), (0, .98), (-.7, .82), (-.98, .35), (-.95, -.33)]
+block += [bell, ear, cheek, *[beam([(1.86 * math.cos(a), CRANK + 1.86 * math.sin(a), Z0 + .1), (1.5 * math.cos(a), CRANK + .1 + 1.5 * math.sin(a), Z0 + .62)], .1, .07, cast) for a in np.radians([22, 48, 132, 158])]]
+carrier = [(.95, -.73), (.98, .35), (.7, .82), (0, .98), (-.7, .82), (-.98, .35), (-.95, -.73)]
 block += [rail(round_off(carrier, .15), Z0 - .06, Z0 + .05), *[bolt((x * .9, CRANK + .05 + y * .88, Z0 - .06), (0, 0, -1), .05, .25) for x, y in carrier],
           disc((0, CRANK, Z0 - .05), (0, 0, -1), [(0, .58), (.06, .58), (.06, .5), (.16, .5), (.17, .17), (.08, .16), (.08, .01)], steel, 40), *[rod((.34 * math.cos(a), CRANK + .34 * math.sin(a), Z0 - .2), (.34 * math.cos(a), CRANK + .34 * math.sin(a), Z0 - .225), .045, dark, 12) for a in np.linspace(0, 2 * math.pi, 8, endpoint=False)]]
 block.append(boss((-1.79, AC[1] + .1, -.62), (-1, 0, 0), .14, .35))      # for the rear bolt of the compressor
@@ -109,7 +110,7 @@ def floor_line(x, t=0):
     driver's side. The step down to the sump bows forward in the middle, and the edges along the sides are round."""
     bow = -.42 * max(0, (abs(x) - .35) / .95) ** 2           # the step lies further back towards the sides
     high = .14 * ease(.16, .4, x)
-    P = [(0, .7, 0, .1), (-.14, .74, 0, .2), (-.34, .87 - high, 0, .36), (-1.1, .88 - high, 0, .36), (-1.5, .98 - high * .7, .4, .3), (-1.97, 1.2, 1, .2), (-2.3, 1.38, 1, .14), (-2.35, 1.66, 1, .14), (-2.45, 1.73, 1, .14), (-3.15, 1.73, 0, .14), (-4.0, 1.61, 0, .14), (-4.27, 1.5875, 0, .14)]
+    P = [(0, .64, 0, .1), (-.14, .7, 0, .2), (-.34, .87 - high, 0, .36), (-1.1, .88 - high, 0, .36), (-1.5, .98 - high * .7, .4, .3), (-1.97, 1.2, 1, .2), (-2.3, 1.38, 1, .14), (-2.35, 1.66, 1, .14), (-2.45, 1.73, 1, .14), (-3.15, 1.73, 0, .14), (-4.0, 1.61, 0, .14), (-4.27, 1.5875, 0, .14)]
     out = []
     for z, d, k, r in P:
         r -= t
@@ -182,23 +183,23 @@ for x, z in PAN_BOLTS:
 flat = [prism(round_off(rect(-1.4, 1.4, .012 - PAN, -4.1), .03), 'y', RAIL - .14, RAIL, cast), *[rod((x, RAIL - .14, z), (x, RAIL, z), .15, cast, 24) for x, z in PAN_BOLTS]]
 pan = fuse(pan, *flat)
 cut(pan, room, first='MANIFOLD')
-COVER_ENDS = ((-1.14, -.65), (-.41, -.9), (.41, -.9), (1.14, -.65))     # four bolts of the front cover go into the front of the pan
+COVER_ENDS = ((-1.04, -1.03), (-.38, -1.25), (.38, -1.25), (1.04, -1.03))     # four bolts of the front cover go into the front of the pan
 # the front is open above a flange in the shape of a U, and the front cover closes it
-half_ = [(1.27, .2), (1.27, -.15), (1.04, -.2), (.98, -.38), (.57, -.49), (.49, -.43), (.33, -.43), (.25, -.53)]
+half_ = [(1.17, .2), (1.17, -.135), (.95, -.17), (.89, -.345), (.52, -.44), (.45, -.37), (.3, -.37), (.23, -.48)]
 cut(pan, prism([(x, RAIL + y) for x, y in half_ + [(-x, y) for x, y in half_[::-1]]], 'z', -.145, .2, cast), first='MANIFOLD')
 for x, y in COVER_ENDS:
     cut(pan, rod((x, CRANK + y, -.12), (x, CRANK + y, 1), .068, dark, 16), first='MANIFOLD')
 # the lower half of the ring that the transmission bolts to, with an ear on each side and ribs to the sump. One bolt on the right, two on the left
-low_arc = lambda r, n=40: [(r * math.cos(a), .1 + r * math.sin(a)) for a in np.linspace(math.pi + math.asin(.45 / R), 2 * math.pi - math.asin(.45 / R), n)]
+low_arc = lambda r, n=40: [(r * math.cos(a), r * math.sin(a)) for a in np.linspace(math.pi + LOW, 2 * math.pi - LOW, n)]
 ring_ = rail(low_arc(R) + low_arc(R - .2)[::-1], -PAN, .1 - PAN)
-ears_ = cut(rail([q for q in low_arc(R) if q[0] < 0 or q[1] < -.6] + [(1.95, -.5), (1.95, -.35), (1.3, -.35), (1.3, -1.25), (-1.3, -1.25), (-1.3, -.35)], .006 - PAN, .4 - PAN), box((-1.3, 0, -9), (1.3, RAIL - 1.1, 9), cast), first='MANIFOLD')
-flank = [cut(o, box((k - 1.67, 0, -9), (1.939 - k, RAIL - .004 - k, 9), cast), 'INTERSECT') for o, k in ((ring_, 0), (ears_, .005))]
+ears_ = cut(rail([q for q in low_arc(R) if q[0] < 0 or q[1] < -1] + [(1.95, -.9), *[(x, RAIL - CRANK - d) for x, d in ((1.95, 0), (1.3, 0), (1.3, .78), (-1.3, .78), (-1.3, 0))]], .006 - PAN, .4 - PAN), box((-1.3, 0, -9), (1.3, RAIL - 1.1, 9), cast), first='MANIFOLD')
+flank = [cut(o, box((k - 1.67, 0, -9), (1.934 - k, RAIL - .004 - k, 9), cast), 'INTERSECT') for o, k in ((ring_, 0), (ears_, .005))]
 cut(flank[1], rod(STARTER - V(0, 0, 1), STARTER + V(0, 0, 1), .39, cast, 32), first='MANIFOLD')     # the nose of the starter
 for o in flank:
-    for a in np.radians([213, 312, 342]):     # the bolts of the transmission
-        c = (1.84 * math.cos(a), CRANK + .1 + 1.84 * math.sin(a))
+    for a in np.radians([220, 307, 334]):     # the bolts of the transmission
+        c = (1.97 * math.cos(a), CRANK + 1.97 * math.sin(a))
         cut(o, rod((*c, -9), (*c, 0), .055, dark, 14), first='MANIFOLD')
-spokes = [box((x - .035, CRANK + .12 - math.sqrt((R - .05) ** 2 - x * x), .018 - PAN), (x + .035, RAIL - .05, -4.24), cast) for x in (-1.2, -.85, -.2, .16, .8, 1.2)]
+spokes = [box((x - .035, CRANK + .02 - math.sqrt((R - .05) ** 2 - x * x), .018 - PAN), (x + .035, RAIL - .05, -4.24), cast) for x in (-1.2, -.85, -.2, .16, .8, 1.2)]
 # inside: gussets, and the edge of the shallow bowl under the pickup. Outside: pads with a threaded hole on the passenger's side, and the ends of the front cover's bolts
 def gusset(x0, z0, x1, z1):
     """A rib on the floor of the room, 4 cm high at its first end and running out at the other."""
@@ -304,18 +305,18 @@ for s, side in SIDES:
 
 # ---- the front cover: a ribbed plate with a boss at each of its 22 bolts, flat on top for the covers of the camshafts
 TOPS = lambda h, n: tuple(bank(1, h, n, 0)[:2] - np.array([0, CRANK]))
-EDGE = [(0, -1.04), (.56, -1.03), (1.04, -.86), (1.3, -.68), (1.6, -.02), (1.84, .62), (1.74, 1.36), (2.02, 1.8), TOPS(3.38, 1.06), TOPS(SEAT, 1.05), TOPS(SEAT, -.97), TOPS(3.36, -.99), (.5, 2.72), (.26, 2.52), (0, 2.5)]
+EDGE = [(0, -1.39), (.5, -1.38), (1.0, -1.2), (1.18, -1.0), (1.27, -.55), (1.6, -.02), (1.84, .62), (1.74, 1.36), (2.02, 1.8), TOPS(3.38, 1.06), TOPS(SEAT, 1.05), TOPS(SEAT, -.97), TOPS(3.36, -.99), (.5, 2.72), (.26, 2.52), (0, 2.5)]
 FACE_Z = .85                                                 # where pump, tensioner and thermostat housing bolt on
 both_ways = lambda P: P + [(-x, y) for x, y in P[::-1]][1:-1]
 inner = [(x * .93, .9 + (y - .9) * .95) for x, y in EDGE]
 plate = [rail(round_off(both_ways(EDGE), .1), .0, .34), rail(round_off(both_ways(inner), .1), .2, .62)]
 plate += [slab(s, 3.34, SEAT, -.97, 1.05, .0, .86, cast, .03) for s, _ in SIDES]
-HOLES = [TOPS(3.27, -.86), (.3, 2.66), TOPS(3.24, .96), (1.92, 1.86), (1.64, 1.36), (1.72, .62), (1.5, .06), (1.24, -.1), (1.14, -.65), (.41, -.9)]
+HOLES = [TOPS(3.27, -.86), (.3, 2.66), TOPS(3.24, .96), (1.92, 1.86), (1.64, 1.36), (1.72, .62), (1.5, .06), (1.13, -.555), (1.04, -1.03), (.38, -1.25)]
 HOLES = [(s * x, y) for s in (1, -1) for x, y in HOLES] + [(.42, .78), (-.98, 2.6)]
 plate += [boss((x, CRANK + y, .74), (0, 0, 1), .125, .7) for x, y in HOLES]
 web = lambda a, b, z=.66, w=.07: bar((a[0], CRANK + a[1]), (b[0], CRANK + b[1]), w, z - .1, z + .07, cast)
-plate += [web(*q) for q in (((-.5, .55), (-1.55, 1.3)), ((-.42, .7), (-1.75, 2.2)), ((-.3, .78), (-.98, 2.6)), ((-1.64, 1.36), (-.98, 2.6)), ((-.98, 2.6), (-.86, 3.2)), ((-.6, .2), (-1.5, .06)), ((.6, .1), (1.5, .06)), ((.5, .5), (1.64, 1.36)), ((1.64, 1.36), (1.2, 2.7)), ((1.92, 1.86), (1.5, 2.85)), ((-.5, -.3), (-1.14, -.65)), ((.5, -.3), (1.14, -.65)))]
-plate += [web((-.98, -.62), (.98, -.62), .69, .13)]           # the bar below the crankshaft
+plate += [web(*q) for q in (((-.5, .55), (-1.55, 1.3)), ((-.42, .7), (-1.75, 2.2)), ((-.3, .78), (-.98, 2.6)), ((-1.64, 1.36), (-.98, 2.6)), ((-.98, 2.6), (-.86, 3.2)), ((-.6, .2), (-1.5, .06)), ((.6, .1), (1.5, .06)), ((.5, .5), (1.64, 1.36)), ((1.64, 1.36), (1.2, 2.7)), ((1.92, 1.86), (1.5, 2.85)), ((-.5, -.3), (-1.13, -.555)), ((.5, -.3), (1.13, -.555)))]
+plate += [web((-.93, -.56), (.93, -.56), .69, .13)]           # the bar below the crankshaft
 plate += [rod((0, CRANK, .3), (0, CRANK, .74), .78, cast, 48), rod((0, CRANK, .5), (0, CRANK, FACE_Z), .56, cast, 40), disc((0, CRANK, FACE_Z), (0, 0, 1), [(-.02, .46), (.01, .46), (.01, .37), (-.04, .36)], black, 36)]
 plate += [rail(round_off([(-.72, 1.05), (.72, 1.05), (.86, 1.9), (.7, 2.55), (.98, 2.62), (.98, 3.32), (-.52, 3.32), (-.52, 2.62), (-.7, 2.5), (-.86, 1.8)], .18), .3, FACE_Z - .1), rod((0, CRANK + 1.85, .4), (0, CRANK + 1.85, FACE_Z), .78, cast, 44)]
 plate += [rod((1.6, CRANK + .7, .3), (1.6, CRANK + .7, .83), .36, cast, 30), disc((1.02, CRANK + .34, .62), (0, 0, 1), [(0, .3), (.06, .28), (.06, .01)], cast, 30)]
