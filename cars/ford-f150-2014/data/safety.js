@@ -18,7 +18,7 @@ export default {
   brakeFluid: 'Brake fluid harms skin, eyes and paint. Rinse drops off with water at once.',
   hotOil: 'Oil and the drain plug can be hot enough to burn. Wear gloves and glasses.',
   drilling: 'Drilling and grinding throw metal. Wear glasses. Plug the exhaust ports so that nothing falls in.',
-  weldCable: 'Disconnect the battery before you weld on the truck, and keep a fire extinguisher next to you.',
+  weldCable: 'Disconnect the battery before you weld on the truck, and keep a fire extinguisher next to you. Wear a welding helmet, welding gloves and long sleeves, and keep rags and oil away.',
   openPlugHole: 'Let nothing fall into an open spark plug hole. It can destroy the engine.',
   testPressure: 'The system is under pressure during the test. Let the pressure off at the tester before you take it off or open a hose.',
   cabLoad: 'A falling cab kills. Never put any part of your body between the cab and the frame until the lift stands on its locks and the cab is strapped to the arms and blocked with stands.',
