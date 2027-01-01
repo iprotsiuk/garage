@@ -19,7 +19,7 @@ export default {
   ] },
   removeAirFilter: { name: 'Take the old filter out', safety: ['highVoltage', 'openEngine'], steps: [
     { part: 'airFlowPlug', do: 'Press the tab and pull the connector off the air flow meter.', tools: [], stuck: ['Pull on the plug, not on the wires.'], view: plug, motion: pull([0, .1, -.06], [-.1, .9, .3]), removes: ['airFlowPlug'], was: { airFlowPlug: [-0.92, 8.55, 3.71] } },
-    { part: 'airHoseClampScrew', do: 'Loosen the clamp of the air hose at the cap. It stays on the hose.', tools: ['phillips'], view: plug, motion: { kind: 'turn', deg: -360 }, was: { airHoseClampScrew: [-1.18, 7.94, 4.33] } },
+    { part: 'airHoseClampScrew', do: 'Loosen the clamp of the air hose at the cap. It stays on the hose.', tools: ['phillips'], view: plug, motion: { kind: 'turn', deg: 360 }, was: { airHoseClampScrew: [-1.18, 7.94, 4.33] } },
     { part: 'airCleanerClips', do: 'Open the two clips at the front of the cap.', tools: [], specs: [['Quantity', '2']], stuck: ['If a clip is stiff, lift it with a flat-blade screwdriver.'], view: box, motion: pull([0, .2, 0], [0, 1.0, .3]), removes: ['airCleanerClips'], was: { airCleanerClips: [0.1, 7.47, 5.23] } },
     { part: 'airCleanerCap', with: capParts, do: 'Pull the cap out of the air hose. Lift its front, unhook the two tabs at the rear, and take it off.', tools: [], stuck: ['Twist the hose a little to free it from the cap.'], view: box, motion: pull(...capOut), removes: ['airCleanerCap', ...capParts], was: { airCleanerCap: [-0.1, 7.8, 4.55] } },
     { part: 'airFilter', do: 'Lift the old filter out.', tools: [], stuck: ['Note which side faces up.'], view: inside, motion: pull([0, .5, 0], [0, 2.4, .6]), removes: ['airFilter'], was: { airFilter: [0.1, 7.3, 4.55] } },
@@ -29,7 +29,7 @@ export default {
     { part: 'airFilter', do: 'Lay the new filter in the case. Its rubber edge has to sit flat all around.', tools: [], view: inside, motion: fit([0, .5, 0], [0, 2.4, .6]), fits: ['airFilter'], was: { airFilter: [0.1, 7.3, 4.55] } },
     { part: 'airCleanerCap', with: capParts, do: 'Hook the two tabs in at the rear, push the outlet into the air hose, and lower the cap.', tools: [], view: box, motion: fit(...capOut), fits: ['airCleanerCap', ...capParts], was: { airCleanerCap: [-0.1, 7.8, 4.55] } },
     { part: 'airCleanerClips', do: 'Close both clips.', tools: [], stuck: ['If a clip won’t close, the filter or a rear tab isn’t seated.'], view: box, motion: fit([0, .2, 0], [0, 1.0, .3]), fits: ['airCleanerClips'], was: { airCleanerClips: [0.1, 7.47, 5.23] } },
-    { part: 'airHoseClampScrew', do: 'Check that the hose is all the way on, then tighten its clamp.', tools: ['phillips'], specs: [['Torque', 'No value given. Snug, by hand']], view: plug, motion: { kind: 'turn', deg: 360 }, was: { airHoseClampScrew: [-1.18, 7.94, 4.33] } },
+    { part: 'airHoseClampScrew', do: 'Check that the hose is all the way on, then tighten its clamp.', tools: ['phillips'], specs: [['Torque', 'No value given. Snug, by hand']], view: plug, motion: { kind: 'turn', deg: -360 }, was: { airHoseClampScrew: [-1.18, 7.94, 4.33] } },
     { part: 'airFlowPlug', do: 'Push the connector onto the air flow meter until it clicks.', tools: [], view: plug, motion: fit([0, .1, -.06], [-.1, .9, .3]), fits: ['airFlowPlug'], was: { airFlowPlug: [-0.92, 8.55, 3.71] } },
   ] },
 };
