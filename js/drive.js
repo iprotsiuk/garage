@@ -26,19 +26,32 @@ export function engine(D) {
     const front = end === 'front', load = C.mass * G * (front ? C.front : 1 - C.front) / 2, own = C.wheels[end], held = load / G - own, f = 2 * Math.PI * C.swing[end];
     return { end, side, front, x: side * half, z: front ? a : -b, load, own, k: held * f * f, c: 2 * C.damping * held * f, bar: C.bar[end], center: C.center[end], y: 0, vy: 0, on: load, turned: 0, went: 0, was: 0, rolls: 0 };
   });
-  const s = { gas: 0, brake: 0, steer: 0, gear: 'D', step: 1, v: 0, u: 0, w: 0, yaw: 0, rpm: D.idle, x: 0, z: 0, heading: 0, since: 9, bumps: 0, saves: 0, side: 0, crank: 0, shaft: 0, fore: 0, body: { y: 0, pitch: 0, roll: 0 }, travel: { front: { 1: 0, [-1]: 0 }, rear: { 1: 0, [-1]: 0 } }, shown: { front: { 1: 0, [-1]: 0 }, rear: { 1: 0, [-1]: 0 }, shaft: 0, fore: 0, crank: 0 }, wheels }, body = { y: 0, pitch: 0, roll: 0, vy: 0, vp: 0, vr: 0 }; let part = 0;
+  const s = { gas: 0, brake: 0, steer: 0, gear: 'D', waits: '', step: 1, mean: 0, foot: 0, slows: 0, v: 0, u: 0, w: 0, yaw: 0, rpm: D.idle, x: 0, z: 0, heading: 0, since: 9, bumps: 0, saves: 0, side: 0, crank: 0, shaft: 0, fore: 0, body: { y: 0, pitch: 0, roll: 0 }, travel: { front: { 1: 0, [-1]: 0 }, rear: { 1: 0, [-1]: 0 } }, shown: { front: { 1: 0, [-1]: 0 }, rear: { 1: 0, [-1]: 0 }, shaft: 0, fore: 0, crank: 0 }, wheels }, body = { y: 0, pitch: 0, roll: 0, vy: 0, vp: 0, vr: 0 }; let part = 0;
   s.angle = () => s.steer * D.lock * RAD;
   const ratio = () => s.gear === 'R' ? D.reverse : D.gears[s.step - 1], turbine = (k = ratio()) => Math.abs(s.u) / R * 30 / Math.PI * D.axle * k;
   s.fits = () => { let k = 1; while (k < D.gears.length && turbine(D.gears[k - 1]) > 1900) k++; return k; }; // the gear for this speed
+  // the lever. Park goes in only when the car all but stands, Reverse and Drive only when it doesn't roll the other way. Until then it is in Neutral, and `waits` is the one that comes next
+  const SLOW = .54, ready = g => g === 'N' || (g === 'P' ? Math.abs(s.u) : g === 'R' ? s.u : -s.u) < SLOW, into = g => { s.gear = g; s.waits = ''; s.step = s.fits(); s.since = 0; }; // 1.2 mph, in m/s
+  s.ask = g => { if (g === s.gear) s.waits = ''; else if (ready(g)) into(g); else if (g !== s.waits) { into('N'); s.waits = g; } };
+  // the gearbox in Drive. It goes up by how much gas there was in the last seconds, so that a foot that comes off for a moment doesn't send it up several gears and back, and down only when the foot stays on it or the car gets slow, past several gears if it has to
+  function shift(dt) {
+    s.mean += (s.gas - s.mean) * Math.min(1, dt / (s.gas > s.mean ? .6 : 4)); s.foot += (s.gas - s.foot) * Math.min(1, dt / .25); const r = turbine(), brakes = s.brake > .05, gas = Math.max(s.gas, s.mean), at = k => turbine(D.gears[k - 1]); let k = s.step;
+    if (k < D.gears.length && !brakes && (s.gas > .05 || at(k + 1) > 1750) && r > 1700 + gas * 3900 && s.since > (r > D.most * .9 ? .5 : 1.2)) k++;
+    else if (s.since > (brakes ? P.shift : .5)) {
+      const soon = brakes ? Math.max(0, 1 - s.slows * .35 / Math.max(.5, Math.abs(s.u))) : 1; // braking, it looks ahead by the time that a shift takes
+      if (r * soon < 1050 + s.foot * 1300) while (k > 1 && at(k) * soon < 1250 + s.foot * 1600 && at(k - 1) < (brakes ? 2200 : 1500) + s.foot * 3300) k--;
+    }
+    if (k !== s.step) { s.step = k; s.since = 0; }
+  }
   // the push of a tire, from 0 to 1, for how far it slips: 1 is where it grips best, beyond that it slides and gives a little less (Pacejka's formula)
   const grips = slip => Math.sin(T.shape * Math.atan(Math.tan(Math.PI / 2 / T.shape) * slip));
 
   function tick(dt, want) {
     const drives = s.gear === 'D' || s.gear === 'R', dir = s.gear === 'R' ? -1 : 1, k = ratio(), all = k * D.axle, c = Math.cos(s.heading), n = Math.sin(s.heading), steer = s.angle(), r0 = D.base / Math.tan(Math.abs(steer) < 1e-4 ? 1e-4 : steer);
-    // the engine. Its converter slips below its stall speed, and multiplies the torque while it does
+    // the engine. Its converter slips below its stall speed, and multiplies the torque while it does. At idle it still passes on a little, by the square of the engine's speed: the car creeps
     const turns = turbine(), stall = mix(D.idle, P.stall, s.gas), free = !drives, to = free ? D.idle + s.gas * (D.most - D.idle) * .85 : Math.max(turns, stall), slips = free ? 0 : hold(turns / to, 0, 1), more = 1 + (P.boost - 1) * Math.max(0, 1 - slips / .88);
     s.rpm = near(s.rpm, Math.min(D.most, to), (s.since < P.shift ? 9000 : free ? 5000 : 14000) * dt);
-    const cut = s.gear === 'D' ? s.u > D.top : s.gear === 'R' ? s.u < -D.back : s.rpm > D.most - 30, pull = cut ? 0 : s.gas * curve(P.torque, s.rpm) * more * (s.since < P.shift ? .45 : 1), drag = (1 - s.gas) * (turns > D.idle * 1.3 ? P.drag * (s.rpm / 3000) : 0);
+    const cut = s.gear === 'D' ? s.u > D.top : s.gear === 'R' ? s.u < -D.back : s.rpm > D.most - 30, creep = free ? 0 : curve(P.torque, P.stall) * (D.idle / P.stall) ** 2 * Math.min(1, (1 - slips) / .15), pull = cut ? 0 : Math.max(creep, s.gas * curve(P.torque, s.rpm)) * more * (s.since < P.shift ? .45 : 1), drag = (1 - s.gas) * (turns > D.idle * 1.3 ? P.drag * (s.rpm / 3000) : 0);
     const push = free ? 0 : dir * pull * all * P.keeps / R / 2, slow = free ? 0 : drag * all / R / 2, heavy = C.mass + 60 + (free ? 0 : P.inertia * all * all / R / R);
     // stability control: when the car turns faster than its front wheels ask for, or its tail slides, it brakes the outer front wheel and takes gas away
     const fast = Math.abs(s.u), asks = hold(s.u * Math.tan(steer) / (D.base + C.heavyNose * s.u * s.u), -T.grip * .85 * G / Math.max(1, fast), T.grip * .85 * G / Math.max(1, fast)), tail = Math.atan2(s.w - s.yaw * b, Math.max(3, fast)), wild = fast < 4 || s.gear === 'R' ? 0 : hold((s.yaw - asks) * 5 - tail * 7 - Math.sign(s.yaw || 1) * .5, -1, 1), keeps = Math.sign(wild) === Math.sign(s.yaw) ? Math.abs(wild) : 0; s.saves = near(s.saves, keeps, dt * 8);
@@ -54,8 +67,8 @@ export function engine(D) {
       q.rolls = along * (1 + hold((go * Math.sign(along || dir) - brake) / (q.on * 12 + 1), -.1, .1)) / R; q.turned += q.rolls * dt;
     }
     // the car as a whole
-    const still = Math.abs(s.u) < .02 && Math.abs(X) < stops, was = s.u; s.side = Z / C.mass; s.u = near(s.u + (X / heavy + s.yaw * s.w) * dt, 0, stops / heavy * dt); s.w += (Z / C.mass - s.yaw * s.u) * dt; s.yaw += spin / C.spin * dt;
-    const crawl = 1 - hold((Math.abs(s.u) - 1.5) / 3, 0, 1), rolls = s.u * Math.tan(steer) / D.base; s.yaw = mix(s.yaw, rolls, crawl); s.w = mix(s.w, rolls * b, crawl); if (still) s.u = 0; // at a walking pace tires don't slip: the car follows its wheels
+    const still = Math.abs(s.u) < .02 && Math.abs(X) < stops, was = s.u; s.side = Z / C.mass; s.u = near(s.u + (X / heavy + (Math.abs(s.u) < 4.5 ? 0 : s.yaw * s.w)) * dt, 0, stops / heavy * dt); s.w += (Z / C.mass - s.yaw * s.u) * dt; s.yaw += spin / C.spin * dt;
+    const crawl = 1 - hold((Math.abs(s.u) - 1.5) / 3, 0, 1), rolls = s.u * Math.tan(steer) / D.base; s.yaw = mix(s.yaw, rolls, crawl); s.w = mix(s.w, rolls * b, crawl); if (still) s.u = 0; // at a walking pace, below 4.5 m/s, tires don't slip: the car follows its wheels, and a turn neither pushes nor slows it
     s.heading += s.yaw * dt; const drift = s.w - s.yaw * b; s.x = (s.x + (n * s.u + c * drift) * dt) % (WRAP / 10); s.z = (s.z + (c * s.u - n * drift) * dt) % (WRAP / 10); // the place of the rear axle
     // the springs. The push of the tires at the road tips the body back, forward and to the side. A part of it goes through the arms instead, and never through the springs
     const pushX = (s.u - was) / dt * C.mass, lift = [0, 0, 0]; let tips = pushX * C.high, leans = side.front * (C.high - C.center.front) + side.rear * (C.high - C.center.rear);
@@ -70,9 +83,9 @@ export function engine(D) {
   s.next = (dt, want) => {
     s.gas = near(s.gas, want.gas, dt * 6); s.brake = near(s.brake, want.brake, dt * 6); s.bumps = near(s.bumps, want.bumps ? 1 : 0, dt * 2); s.since += dt;
     s.steer = near(s.steer, want.steer, dt / (Math.abs(want.steer) < Math.abs(s.steer) ? .5 : .55 + .025 * Math.abs(s.u))); // hands turn the wheel more slowly at speed, but as far as they like
-    if (s.gear === 'D' && s.since > .5) { const r = turbine(), up = r > 1700 + s.gas * 3900 && s.step < D.gears.length, down = r < 1050 + s.gas * 1300 && s.step > 1 && turbine(D.gears[s.step - 2]) < 1500 + s.gas * 3300; if (up || down) { s.step += up ? 1 : -1; s.since = 0; } }
+    if (s.waits && ready(s.waits)) into(s.waits); if (s.gear === 'D') shift(dt); const u0 = s.u;
     const from = wheels.map(q => q.turned), n = Math.max(1, Math.ceil(dt / STEP - 1e-6)), before = s.rpm; for (let i = 0; i < n; i++) tick(dt / n, want);
-    s.v = Math.hypot(s.u, s.w) * (s.u < 0 ? -1 : 1);
+    s.v = Math.hypot(s.u, s.w) * (s.u < 0 ? -1 : 1); s.slows = (Math.abs(u0) - Math.abs(s.u)) / dt;
     // what turns a long way from picture to picture would seem to stand still or run backwards, like on film. It is shown at any moment of that time instead
     part = (part + .618034) % 1; const seen = (total, by) => total - by * part * Math.min(1, Math.max(0, Math.abs(by) / RAD / 15 - 1)), spins = (s.rpm + before) / 2 * Math.PI / 30 * dt, shaft = i => (wheels[i].turned + wheels[i + 1].turned - from[i] - from[i + 1]) / 2 * D.axle, rear = shaft(2), fore = shaft(0); s.crank += spins; s.shaft += rear; s.fore += fore;
     wheels.forEach((q, i) => { s.shown[q.end][q.side] = seen(q.turned, q.turned - from[i]); s.travel[q.end][q.side] = hold((q.y - body.y - body.pitch * q.z - body.roll * q.x) * 10, -1.3, 1.3); }); s.shown.shaft = seen(s.shaft, rear); s.shown.fore = seen(s.fore, fore); s.shown.crank = seen(s.crank, spins);
@@ -199,14 +212,14 @@ export function drive(D, view, place, onClose) {
     b.onpointerdown = on; b.onpointerup = b.onpointercancel = b.onlostpointercapture = b.onblur = off; b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') on(e); }; b.onkeyup = off; return b;
   };
   const pick = (label, options, get, set) => { const g = el('div', { className: 'pick', role: 'group', ariaLabel: label }, ...options.map(([value, text, name]) => { const b = el('button', { type: 'button', textContent: text, ariaLabel: name || text, onclick: () => { set(value); wake(); } }); b.value = value; return b; })); g.paint = () => { for (const b of g.children) b.setAttribute('aria-pressed', String(get(b.value))); }; return g; };
-  const speed = el('b', {}), rpm = el('span', {}), wheel = el('input', { type: 'range', min: -1, max: 1, step: .01, value: 0, ariaLabel: 'Steering' }), gas = press('gas', 'Gas', '↑'), brake = press('brake', 'Brake', '↓');
+  const speed = el('b', {}), rpm = el('span', {}), note = el('span', { role: 'status' }), wheel = el('input', { type: 'range', min: -1, max: 1, step: .01, value: 0, ariaLabel: 'Steering' }), gas = press('gas', 'Gas', '↑'), brake = press('brake', 'Brake', '↓');
   wheel.oninput = () => { want.steer = Math.abs(wheel.value) < .05 ? 0 : -wheel.value; wake(); }; wheel.onpointerup = () => wheel.blur(); wheel.ondblclick = () => { wheel.value = want.steer = 0; wake(); };
-  const gears = pick('Gear', ['P', 'R', 'N', 'D'].map(g => [g, g]), g => s.gear === g, g => { if (g === s.gear || Math.abs(s.v) > 1 && (g === 'P' || g === 'R' || s.gear === 'R')) return; s.gear = g; s.step = s.fits(); s.since = 0; });
+  const gears = pick('Gear', ['P', 'R', 'N', 'D'].map(g => [g, g]), g => s.gear === g, g => s.ask(g)), NAMES = { P: 'Park', R: 'Reverse', N: 'Neutral', D: 'Drive' };
   const beams = pick('Headlights', [[0, 'Off'], [1, 'Low'], [2, 'High']], b => light.beam === +b, b => { light.beam = b; });
   const more = pick('More lights', [['left', '◀', 'Left turn signal'], ['both', 'Hazard'], ['right', '▶', 'Right turn signal'], ['fog', 'Fog'], ['night', 'Night']], b => light.turn === b || !!light[b], b => { if (b === 'fog' || b === 'night') light[b] = !light[b]; else { light.turn = light.turn === b ? '' : b; lit = 0; } });
   const how = pick('Road and time', [['bumps', 'Speed bumps'], ['slow', 'Slow motion']], b => b === 'slow' ? slow : want.bumps, b => { if (b === 'slow') slow = !slow; else want.bumps = !want.bumps; });
   const looks = pick('Look at', D.views.map((v, i) => [i, v.name]), i => looking === +i, i => { looking = i; show(D.views[i]); }), close = el('button', { type: 'button', className: 'shut', textContent: 'Close', onclick: () => stop() });
-  const panel = el('section', { id: 'drive', ariaLabel: 'Drive' }, el('div', { className: 'dash' }, el('p', {}, speed, rpm), close), gears, el('label', { className: 'steer' }, el('span', { textContent: 'Steering' }), wheel), el('div', { className: 'pedals' }, brake, gas), el('div', { className: 'lights' }, beams, more, how), looks, el('small', { textContent: 'The road and all parts move at their real speed. Slow motion lets you see how they work.' }));
+  const panel = el('section', { id: 'drive', ariaLabel: 'Drive' }, el('div', { className: 'dash' }, el('p', {}, speed, rpm, note), close), gears, el('label', { className: 'steer' }, el('span', { textContent: 'Steering' }), wheel), el('div', { className: 'pedals' }, brake, gas), el('div', { className: 'lights' }, beams, more, how), looks, el('small', { textContent: 'The road and all parts move at their real speed. Slow motion lets you see how they work.' }));
   place.append(panel);
   // the panel covers a side of the picture, or the bottom on a phone. The car goes to the middle of what is left
   function show(v) {
@@ -224,7 +237,7 @@ export function drive(D, view, place, onClose) {
     const eye = view.camera.position; for (const { l, side, s: h } of halos) { const k = level(l, side || 1), to = eye.clone().sub(h.position).normalize(), face = Math.max(0, to.dot(V(l.faces).multiply(new THREE.Vector3(side || 1, 1, 1)).normalize())); h.visible = k * face > .02 && (!l.nodes || view.onShow(l.nodes[0] + (side < 0 ? '_r' : ''))); h.material.opacity = Math.min(1, k * Math.pow(face, .7) * (light.night ? 1 : .8)); }
     const u = floor.material.uniforms; u.pos.value.set(s.x * 10, s.z * 10); u.bumps.value = s.bumps; u.fast.value = Math.min(1, Math.abs(s.v) / 20); u.heading.value = s.heading; u.night.value = near(u.night.value, light.night ? 1 : 0, 1); u.low.value = light.beam ? 1 : 0; u.high.value = light.beam === 2 ? 1 : 0; u.fog.value = light.fog ? 1 : 0; u.brake.value = s.brake > .05 ? 1 : light.beam ? .2 : 0; u.back.value = s.gear === 'R' ? 1 : 0;
     view.dim(light.night); sun.intensity = light.night ? .1 : day; place.classList.toggle('night', light.night);
-    speed.textContent = `${Math.round(Math.abs(s.v) * 2.23694)} mph`; rpm.textContent = `${Math.round(s.rpm / 50) * 50} rpm, ${s.gear === 'D' ? 'gear ' + s.step : { P: 'Park', R: 'Reverse', N: 'Neutral' }[s.gear]}`; gas.style.setProperty('--on', s.gas); brake.style.setProperty('--on', s.brake); if (document.activeElement !== wheel || held.has('left') || held.has('right')) wheel.value = -want.steer; for (const g of [gears, beams, more, how, looks]) g.paint();
+    speed.textContent = `${Math.round(Math.abs(s.v) * 2.23694)} mph`; rpm.textContent = `${Math.round(s.rpm / 50) * 50} rpm, ${s.gear === 'D' ? 'gear ' + s.step : NAMES[s.gear]}`; rpm.hidden = !!s.waits; const wait = s.waits && `Too fast for ${NAMES[s.waits]}. Brake first.`; if (note.textContent !== wait) note.textContent = wait; for (const b of gears.children) b.classList.toggle('waits', b.value === s.waits); gas.style.setProperty('--on', s.gas); brake.style.setProperty('--on', s.brake); if (document.activeElement !== wheel || held.has('left') || held.has('right')) wheel.value = -want.steer; for (const g of [gears, beams, more, how, looks]) g.paint();
   }
   function frame(now) {
     asked = 0; if (ended) return; const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now; want.gas = held.has('gas') ? 1 : 0; want.brake = held.has('brake') ? 1 : 0;
