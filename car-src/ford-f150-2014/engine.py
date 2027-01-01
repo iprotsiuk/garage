@@ -6,7 +6,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa: E402,F403
 
 SIDES = ((1, '_left'), (-1, '_right'))
-Z0, Z1 = -3.4, .05                                           # rear and front face of the block
+Z0, Z1, BANK = .12 - PAN, .0, -3.4                           # rear and front face of the block, and the rear face of its banks
+# the pickup in the oil pan: the middle of its mouth, its seat on the pump, and the end of its strap
+BELL = V(-.04, RAIL - 1.61, -2.84)
+INLET, TAB = V(BELL[0] - .18, RAIL - .34, BELL[2] + 2.36), V(BELL[0] + .6, RAIL - .3, BELL[2] - .21)
+TUBE = .105
+AC = (-2.5, CRANK - .25)                                      # the middle of the A/C compressor
 start('engine')
 
 
@@ -41,7 +46,7 @@ def boss(p, d, r, length, mat=cast, hole=.0):
 
 def bar(a, b, w, z0, z1, mat):
     """An upright strip between two points (x, y), `w` wide, from z0 to z1."""
-    return prism(ribbon([a, b], w), 'z', z0, z1, mat)
+    return prism(shapes.ribbon([a, b], w), 'z', z0, z1, mat)
 
 
 def wall_rib(s, x, a, b, r=.055):
@@ -57,15 +62,14 @@ mirror = lambda half: half + [(-x, y) for x, y in half[::-1]]
 
 # ---- the block: barrels and bolt columns under a deck, and a net of ribs and bosses on the skirt below
 COLUMNS = (-3.2, -2.12, -1.08, -.1)                          # the head bolts stand between the cylinders
-block = [rail(mirror([(1.56, -.35), (1.56, .5), (1.6, 1.45), (.9, 1.9), (.25, 1.3)]), Z0, Z1),
-         *[slab(s, 1.0, 2.25, -.8, .74, Z0, Z1, cast) for s, _ in SIDES], *[slab(s, 2.08, 2.25, -.84, .9, Z0, Z1, cast, .03) for s, _ in SIDES],
+block = [rail(mirror([(1.4, -.35), (1.42, -.28), (1.56, -.26), (1.56, .5), (1.6, 1.45), (.9, 1.9), (.25, 1.3)]), Z0, Z1),
+         *[slab(s, 1.0, 2.25, -.8, .74, BANK, Z1, cast) for s, _ in SIDES], *[slab(s, 2.08, 2.25, -.84, .9, BANK, Z1, cast, .03) for s, _ in SIDES],
          box((-.5, CRANK + 1.2, -3.1), (.5, CRANK + 1.75, -.2), cast)]
 NET = [(.34, -3.05), (.3, -2.5), (.42, -1.72), (-.22, -2.72), (-.22, -1.45), (.36, -.12), (-.22, -.18)]
 for s, _ in SIDES:
     block += [tube('tool', [(s * 1.2, CRANK + .25, z), (s * 1.24, CRANK + 1.5, z)], .46, cast, sides=26, bend=False) for z in CYL]                 # water jackets
     block += [tube('tool', [bank(s, 1.2, .42, z), bank(s, 2.1, .42, z)], .42, cast, sides=26, bend=False) for z in CYL]
     block += [tube('tool', [(s * 1.54, CRANK - .3, z), (s * 1.57, CRANK + .7, z), bank(s, 1.45, .74, z), bank(s, 2.1, .76, z)], [.13, .14, .14, .15], cast, sides=16, bend=False) for z in COLUMNS]
-    block += [box((min(s * 1.4, s * 1.77), CRANK - .35, Z0), (max(s * 1.4, s * 1.77), CRANK - .2, Z1), cast)]                                     # the rail of the pan
     block += [wall_rib(s, 1.6, (1.12, Z0 + .1), (1.12, Z1 - .05), .05), *[wall_rib(s, 1.62, NET[a], NET[b]) for a, b in ((0, 1), (1, 2), (0, 3), (1, 3), (2, 3), (2, 4), (4, 6), (5, 6), (2, 5))]]
     block += [boss((s * 1.75, CRANK + y, z), (s, 0, 0), .1, .25, hole=.05) for y, z in NET]
     # what screws into the block: coolant and oil fittings, the drain of the turbo, the core plugs
@@ -75,7 +79,7 @@ for s, _ in SIDES:
 # the rear: the flange of the transmission around an open bell, its round ear for the starter, and the seal carrier in the middle
 R = 1.95
 arc = lambda r, a0, a1, n=40: [(r * math.cos(a), .1 + r * math.sin(a)) for a in np.linspace(a0, a1, n)]
-bell = rail(arc(R, -.3, math.pi + .3), Z0 - .12, Z0 + .18)
+bell = rail(arc(R, -math.asin(.45 / R), math.pi + math.asin(.45 / R)), Z0 - .12, Z0 + .18)
 cut(bell, rail([(1.3, -.18)] + arc(1.66, .12, math.pi - .12) + [(-1.3, -.18)], Z0 - .3, Z0 + .02, dark), first='MANIFOLD')
 ear = rod((-2.14, CRANK - .48, Z0 - .12), (-2.14, CRANK - .48, Z0 + .15), .58, cast, 40)
 cheek = rail(round_off([(-1.88, .55), (-2.36, .08), (-2.71, -.4), (-2.62, -.84), (-2.2, -1.05), (-1.5, -.95), (-1.5, -.1), (-1.72, .3)], .15), Z0 - .12, Z0 + .1)      # runs from the ring into the ear
@@ -88,22 +92,89 @@ block += [bell, ear, cheek, *[beam([(1.72 * math.cos(a), CRANK + .1 + 1.72 * mat
 carrier = [(.95, -.33), (.98, .35), (.7, .82), (0, .98), (-.7, .82), (-.98, .35), (-.95, -.33)]
 block += [rail(round_off(carrier, .15), Z0 - .06, Z0 + .05), *[bolt((x * .9, CRANK + .05 + y * .88, Z0 - .06), (0, 0, -1), .05, .25) for x, y in carrier],
           disc((0, CRANK, Z0 - .05), (0, 0, -1), [(0, .58), (.06, .58), (.06, .5), (.16, .5), (.17, .17), (.08, .16), (.08, .01)], steel, 40), *[rod((.34 * math.cos(a), CRANK + .34 * math.sin(a), Z0 - .2), (.34 * math.cos(a), CRANK + .34 * math.sin(a), Z0 - .225), .045, dark, 12) for a in np.linspace(0, 2 * math.pi, 8, endpoint=False)]]
+block.append(boss((-1.79, AC[1] + .1, -.62), (-1, 0, 0), .14, .35))      # for the rear bolt of the compressor
+block.append(rod(TAB, (TAB[0], RAIL + .1, TAB[2]), .09, cast, 20))     # a post on a main cap, for the strap of the pickup
 put('engine_block', *block, twin=False)
 put('core_plugs', *[disc((s * 1.72, CRANK + .75, z), (s, 0, 0), [(-.1, .2), (.08, .2), (.09, .17), (.03, .15), (.03, .01)], zinc, 24) for s in (1, -1) for z in (-2.85, -1.62)], twin=False)
 
-# ---- the oil pan: a shallow front, the deep sump behind it, upright ribs. 14 bolts along the sides and 2 at the rear
-SIDE = [(Z0, -.35), (Z1, -.35), (Z1, -.88), (-.9, -1.0), (-1.35, -1.65), (Z0 + .1, -1.75), (Z0, -1.5)]
-def pan_ring(x, k):
-    return [(x, CRANK - .35 + (y + .35) * k, z) for z, y in round_off(SIDE, .09)]
-pan = loft('tool', [pan_ring(x, k) for x, k in ((-1.52, .72), (-1.47, .93), (-1.3, 1), (1.3, 1), (1.47, .93), (1.52, .72))], cast)
-PAN_Z = np.linspace(Z0 + .25, Z1 - .18, 7)
-foot = lambda z: -.95 if z > -.85 else -1.6 if z < -1.35 else -1.25
-ribs = [tube('tool', [(s * 1.5, CRANK - .42, z), (s * 1.5, CRANK + foot(z) * .8, z), (s * 1.38, CRANK + foot(z), z)], .14, cast, sides=14) for s in (1, -1) for z in PAN_Z]
-ribs += [beam([(x, CRANK - 1.72, Z0 + .2), (x, CRANK - 1.62, -1.45)], .07, .1, cast) for x in (-.9, -.3, .3, .9)] + [tube('tool', [(x, CRANK - .42, Z0 + .02), (x, CRANK - 1.45, Z0 + .02)], .07, cast, sides=10) for x in (-1.25, -.35, .35, 1.25)]
-DRAIN = V(-.9, CRANK - 1.3, Z0 + .03)                        # at the rear of the pan, pointing back
-PAN_BOLTS = [(s * 1.66, z) for s in (1, -1) for z in PAN_Z] + [(-.55, Z0 + .1), (.55, Z0 + .1)]
-put('oil_pan', pan, *ribs, rounded((-1.77, CRANK - .46, Z0), (1.77, CRANK - .34, Z1), .1, cast), *[boss((x, CRANK - .56, z), (0, -1, 0), .11, .14) for x, z in PAN_BOLTS], *[bolt((x, CRANK - .56, z), (0, -1, 0), .05, .3) for x, z in PAN_BOLTS], boss(DRAIN, (0, 0, -1), .25, .2), twin=False)
-put('oil_drain_plug', disc(DRAIN, (0, 0, -1), [(-.3, .11), (.01, .11), (.01, .2), (.05, .2)], zinc, 24), tube('tool', [DRAIN + V(0, 0, -.05), DRAIN + V(0, 0, -.19)], .15, zinc, sides=6), twin=False)
+# ---- the oil pan, open on top: 18 in long, 14.19 wide across the ears at the rear, 6.875 deep at the front of the sump and 6.25 at its rear.
+# A bolt stands in a groove of the wall, which bulges into the pan. 13 bolts along the sides, one behind the left rear corner and 2 at the rear
+WALL = .06
+down = lambda P: [(z, RAIL - d) for z, d in P]
+SIDE = [(0, 0), (0, .8), (-.1, .87), (-1.1, .88), (-1.5, 1.0), (-2.0, 1.2), (-2.3, 1.36), (-2.34, 1.69), (-2.42, 1.746), (-3.1, 1.746), (-4.0, 1.61), (-4.27, 1.5875), (-4.27, 0)]
+ROOM = [(-.14, -.3), (-.14, .76), (-.2, .81), (-1.1, .82), (-1.48, .94), (-1.98, 1.14), (-2.36, 1.3), (-2.4, 1.63), (-2.47, 1.686), (-3.1, 1.686), (-4.0, 1.55), (-4.21, 1.52), (-4.21, -.3)]
+PAN_BOLTS = [(-1.27, -.26), (-1.22, -.72), (-1.22, -1.45), (-1.22, -2.2), (-1.21, -2.92), (-1.24, -3.48), (-1.2, -4.06), (1.27, -.25), (1.18, -.71), (1.18, -1.42), (1.18, -2.13), (1.18, -2.88), (1.19, -3.68), (1.3, -4.42), (-.49, -4.42), (.47, -4.42)]
+
+
+def trough(half, z0, z1, top, low):
+    """The pan seen from above, a little narrower at the bottom."""
+    return loft('tool', [[(x * k, y, z) for x, z in round_off(rect(-half, half, z0, z1), .12)] for y, k in ((top, 1), (low, .95))], cast)
+
+
+def grooves(r, z0):
+    """What stands around the bolts, from z0 down through the floor."""
+    return [rod((x * 1.03, z0, z), (x * 1.0, RAIL - 2.2, z), r, cast, 20) for x, z in PAN_BOLTS]
+
+
+pan = cut(trough(1.4, -4.27, 0, RAIL, RAIL - 1.9), prism(down(SIDE), 'x', -3, 3, cast), 'INTERSECT')
+room = cut(trough(1.4 - WALL, -4.21, -.14, RAIL + .3, RAIL - 1.9), prism(down(ROOM), 'x', -3, 3, cast), 'INTERSECT')
+for o in grooves(.155 + WALL, RAIL + .4):
+    cut(room, o, first='MANIFOLD')
+for o in grooves(.155, RAIL - .14):
+    cut(pan, o, first='MANIFOLD')
+for x, z in PAN_BOLTS:
+    if z > -4.2:                                             # open to the side over its whole height
+        cut(pan, box((min(x, x * 1.5), RAIL - 2.2, z - .155), (max(x, x * 1.5), RAIL - .14, z + .155), cast), first='MANIFOLD')
+# the flange: bosses around the bolts, and at the rear a shelf under the block
+flat = [prism(round_off(rect(-1.4, 1.4, .012 - PAN, -4.1), .03), 'y', RAIL - .14, RAIL, cast), *[rod((x, RAIL - .14, z), (x, RAIL, z), .15, cast, 24) for x, z in PAN_BOLTS]]
+pan = fuse(pan, *flat)
+cut(pan, room, first='MANIFOLD')
+COVER_ENDS = ((-1.02, -.88), (-.4, -.9), (.4, -.9), (1.02, -.88))      # four bolts of the front cover go into the front of the pan
+for x, y in COVER_ENDS:
+    cut(pan, rod((x, CRANK + y, -.12), (x, CRANK + y, 1), .068, dark, 16), first='MANIFOLD')
+# the lower half of the ring that the transmission bolts to, with an ear on each side and ribs to the sump. One bolt on the right, two on the left
+low_arc = lambda r, n=40: [(r * math.cos(a), .1 + r * math.sin(a)) for a in np.linspace(math.pi + math.asin(.45 / R), 2 * math.pi - math.asin(.45 / R), n)]
+ring_ = rail(low_arc(R) + low_arc(R - .2)[::-1], -PAN, .1 - PAN)
+ears_ = cut(rail([q for q in low_arc(R) if q[0] < 0 or q[1] < -.6] + [(1.95, -.5), (1.95, -.35), (1.3, -.35), (1.3, -1.25), (-1.3, -1.25), (-1.3, -.35)], .006 - PAN, .4 - PAN), box((-1.3, 0, -9), (1.3, RAIL - 1.1, 9), cast), first='MANIFOLD')
+flank = [cut(o, box((k - 1.67, 0, -9), (1.939 - k, RAIL - .004 - k, 9), cast), 'INTERSECT') for o, k in ((ring_, 0), (ears_, .005))]
+cut(flank[1], rod(STARTER - V(0, 0, 1), STARTER + V(0, 0, 1), .39, cast, 32), first='MANIFOLD')     # the nose of the starter
+for o in flank:
+    for a in np.radians([213, 312, 342]):     # the bolts of the transmission
+        c = (1.84 * math.cos(a), CRANK + .1 + 1.84 * math.sin(a))
+        cut(o, rod((*c, -9), (*c, 0), .055, dark, 14), first='MANIFOLD')
+spokes = [box((x - .035, CRANK + .12 - math.sqrt((R - .05) ** 2 - x * x), .018 - PAN), (x + .035, RAIL - .05, -4.24), cast) for x in (-1.2, -.85, -.2, .16, .8, 1.2)]
+# inside: gussets, and the edge of the shallow bowl under the pickup. Outside: pads with a threaded hole on the passenger's side, and the ends of the front cover's bolts
+gusset = lambda x0, z0, d0, x1, z1, d1: loft('tool', [[(x + u, RAIL - y, z + w) for u, w, y in ((-.025, -.025, d - h), (.025, .025, d - h), (.025, .025, d), (-.025, -.025, d))] for x, z, d, h in ((x0, z0, d0, .4), (x1, z1, d1, .05))], cast)
+drop = [BELL[[0, 2]] + np.array([math.cos(a), math.sin(a)]) * .35 for a in np.radians(np.linspace(-90, 180, 24))] + [BELL[[0, 2]] + np.array(q) for q in ((-.4, -.36), (-.36, -.45))]
+bowl = tube('tool', [(x, RAIL - 1.686, z) for x, z in drop + drop[:1]], .02, cast, sides=8, bend=False)
+inner_ribs = [gusset(*q) for q in ((.45, -.4, .84, .1, -1.0, .84), (-1.05, -.68, .84, -.66, -1.13, .85), (-1.07, -1.5, .97, -.76, -1.9, 1.12), (.45, -1.83, 1.09, .2, -2.2, 1.28), (1.05, -2.85, 1.71, .53, -3.1, 1.71), (1.1, -3.35, 1.67, .4, -3.55, 1.64))]
+pads = [box((-1.45, RAIL - 1.28, -2.68), (-1.3, RAIL - .05, -2.5), cast), box((-1.45, RAIL - .62, -1.95), (-1.3, RAIL - .05, -1.72), cast), box((-1.5, RAIL - .42, -1.11), (-1.3, RAIL - .08, -.95), cast)]
+for o, (d, z) in zip(pads, ((1.0, -2.59), (.5, -1.84), (.27, -1.03))):
+    cut(o, rod((-2, RAIL - d, z), (-1.35, RAIL - d, z), .035, dark, 12), first='MANIFOLD')
+cover_ends = [rod((x, CRANK + y, -.24), (x, CRANK + y, -.1), .13, cast, 20) for x, y in COVER_ENDS]
+DRAIN = V(-.89, RAIL - 1.43, -4.46)                          # low at the rear on the passenger's side, pointing back
+put('oil_pan', pan, *flank, *spokes, *inner_ribs, bowl, *pads, *cover_ends, boss(DRAIN, (0, 0, -1), .14, .22), twin=False)
+put('oil_pan_bolts', *[bolt((x, RAIL - .14, z), (0, -1, 0), .05, .34) for x, z in PAN_BOLTS], twin=False)
+put('oil_drain_plug', disc(DRAIN, (0, 0, -1), [(-.18, .06), (.0, .06), (.0, .13), (.035, .13)], zinc, 24), tube('tool', [DRAIN - V(0, 0, .03), DRAIN - V(0, 0, .11)], .087, zinc, sides=6), twin=False)
+
+# ---- the pickup: a tube of 0.75 in inside from the pump, just behind the front cover, back to a bell over the floor of the sump.
+# Two bolts hold its flange and one the strap, on the left. Of the pump only the foot that carries the flange is there
+FLAT = V(1, 0, .45) / math.hypot(1, .45)                     # the two bolts of the flange stand along this line
+EAR = [(0, .2), (0, -.2), (0, 0)]
+put('oil_pump', flange(INLET, (0, 1, 0), FLAT, EAR, .12, RAIL - INLET[1], cast, holes=EAR[:2], bore=.112), twin=False)
+run = RAIL - .68                                             # how high the tube lies
+path = [INLET + V(0, .1, 0), INLET, INLET - V(0, .1, 0), V(INLET[0] + .005, run + .09, INLET[2] - .03), V(INLET[0] + .02, run + .015, INLET[2] - .1), V(INLET[0] + .04, run, INLET[2] - .22),
+        (BELL[0], run + .02, BELL[2] + 1.5), (BELL[0] + .03, run + .03, BELL[2] + 1.28), (BELL[0], run + .08, BELL[2] + .3), (BELL[0], run + .05, BELL[2] + .12), (BELL[0], run - .06, BELL[2] + .02), (BELL[0], run - .2, BELL[2]), BELL + V(0, .2, 0)]
+bell_ = hoop(BELL, (0, 1, 0), [(.0, .31), (.0, .345), (.03, .345), (.04, .31), (.2, .11), (.22, .11), (.22, .09), (.19, .09), (.03, .29)], steel)
+floor_ = cut(rod(BELL + V(0, .005, 0), BELL + V(0, .025, 0), .32, steel, 40), prism([(BELL[0] + x, BELL[2] + z) for x, z in round_off(rect(-.24, .24, -.06, .11), .08)], 'y', 0, 9, dark), first='MANIFOLD')
+wire_ = m.material('screen_wire', (.1, .1, .1), .6, .5)
+mesh = [rod(BELL + V(-.25, .03, z), BELL + V(.25, .03, z), .004, wire_, 5) for z in np.arange(-.07, .121, .024)] + [rod(BELL + V(x, .034, -.07), BELL + V(x, .034, .12), .004, wire_, 5) for x in np.arange(-.24, .25, .024)]
+foot_ = BELL + V(.1, .5, -.035)
+strap = [ribbon([foot_ + V(0, -.16, 0), foot_, TAB + V(-.1, -.02, .035)], .15, .02, steel, side=(-.33, 0, .944)), flange(TAB - V(0, .025, 0), (0, 1, 0), (1, 0, 0), [(0, .03), (0, -.1)], .09, .025, steel)]
+put('oil_pickup', tube('tool', path, TUBE, steel, sides=24), flange(INLET - V(0, .05, 0), (0, 1, 0), FLAT, EAR, .12, .05, steel, holes=EAR[:2]), bell_, *strap, twin=False)
+put('oil_pickup_seal', hoop(INLET + V(0, .06, 0), (0, 1, 0), [(.012, .1), (.012, .114), (-.012, .114), (-.012, .1)], orange), twin=False)
+put('oil_pickup_screen', floor_, *mesh, twin=False)
+put('oil_pickup_bolts', *[bolt(INLET + FLAT * x - V(0, .05, 0), (0, -1, 0), .05, .28) for x in (.2, -.2)], bolt(TAB - V(0, .025, 0), (0, -1, 0), .05, .25), twin=False)
 
 # ---- the heads: a flat pad for the manifold, rails above and below it, webs and bosses between
 SEAT, TOP = 3.5, 4.1                                        # where a cover sits on its head, and the middle of its top
@@ -307,7 +378,7 @@ put('oil_filter', disc(F0, fd, [(0, .3), (.03, .385), (.1, .39), (.78, .39), (.9
 # ---- the front drive
 start('front')
 BELT_Z, AC_Z = 1.72, 1.3
-GEN, WP, TEN, AC = (2.85, CRANK + 1.05), (0, CRANK + 1.85), (1.98, CRANK + .18), (-2.5, CRANK - .25)
+GEN, WP, TEN = (2.85, CRANK + 1.05), (0, CRANK + 1.85), (1.98, CRANK + .18)
 wheel = [pulley((0, CRANK, BELT_Z), .85, .5, black, 6, .3, .2), pulley((0, CRANK, AC_Z), .8, .3, black, 4)]
 for k in range(3):                                           # three spokes: the windows between them go all the way through
     a = np.radians(90 + 120 * k + np.linspace(-42, 42, 12))

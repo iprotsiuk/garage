@@ -79,12 +79,12 @@ put('high_current_fuses', *term(ZP), *lay(soft_box((1.0, 10.8, .3), (1.62, 11.08
 put('battery_terminal_cover', *lay(soft_box((.4, 11.3, .95), (1.1, 11.44, 1.5), .05, red), soft_box((.96, 11.24, .25), (1.68, 11.42, 1.8), .06, red), *[box((1.0, 11.4, z - .02), (1.64, 11.45, z + .02), red) for z in (.55, .85, 1.15, 1.45)]), twin=False)
 put('battery_cable_positive', *[q for x, z in STUD for q in lay(rod((x + .24, 11.08, z), (x + .24, 11.12, z), .12, tinned, 18))], tube('tool', [by_battery(1.52, 11.1, .62), side(10.95, .62, 1.72), side(10.6, .55, 1.74), side(10.1, .45, 1.55), DOWN], .1, red, sides=14), tube('tool', [by_battery(1.52, 11.1, 1.42), side(10.95, 1.42, 1.72), side(10.55, 1.3, 1.76), side(10.05, .85, 1.58), DOWN], .1, red, sides=14), twin=False)
 # from there down past the frame, under the compressor to the starter
-ST = V(-2.14, CRANK - .48, -3.25)                            # the starter and its big terminal, from turbos.py
+ST = STARTER                                                 # and its big terminal, from turbos.py
 TERM = ST + V(-.1, .55, 1.25)
 LOW = [DOWN, (-4.25, 9.0, 2.72), (-4.15, 8.3, 2.55), (-3.6, 7.45, 2.0), (-3.35, 6.6, 1.3), (-3.3, 5.75, .9), (-2.95, 5.2, .55), (-3.1, 5.35, -.1), (-3.1, 5.8, -.65)]
-put('starter_wires', soft_box(TERM + V(-.16, -.12, 0), TERM + V(.16, .14, .18), .04, red), *harness(LOW[:7], .14), tube('tool', [LOW[5], LOW[6], LOW[7], LOW[8], (-2.55, 6.45, -1.2), TERM + V(-.05, .08, .4), TERM + V(0, 0, .15)], .1, red, sides=12), twin=False)
+put('starter_wires', soft_box(TERM + V(-.16, -.12, 0), TERM + V(.16, .14, .18), .04, red), *harness(LOW[:7], .14), tube('tool', [LOW[5], LOW[6], LOW[7], LOW[8], (-2.62, 6.3, -1.2), (-2.7, 6.18, -2.1), TERM + V(-.05, .08, .4), TERM + V(0, 0, .15)], .1, red, sides=12), twin=False)
 LOWER = ST + V(.2, -.5, .25)                                 # the lower bolt of the starter
-put('engine_ground_cable', tube('tool', [LOW[7], LOW[8], (-2.9, 6.0, -1.25), (-2.85, 5.55, -1.85), (-2.4, 5.1, -2.3), (-2.1, 5.15, -2.6), LOWER + V(0, 0, .03)], .08, black, sides=12), rod(LOWER, LOWER + V(0, 0, .05), .17, tinned, 18), twin=False)
+put('engine_ground_cable', tube('tool', [LOW[7], LOW[8], (-2.9, 6.0, -1.25), (-2.85, 5.55, -1.85), (-2.8, 5.3, -2.7), LOWER + V(-.46, -.22, .7), LOWER + V(-.16, -.17, .4), LOWER + V(0, 0, .03)], .08, black, sides=12), rod(LOWER, LOWER + V(0, 0, .05), .17, tinned, 18), twin=False)
 GEN = V(3.0, 7.72, .1)                                       # the big terminal on the back of the alternator
 put('generator_cable', tube('tool', [LOW[5], LOW[6], (-2.1, 5.25, .45), (-1.5, 5.2, .45), (-1.2, 4.96, .45), (1.05, 4.95, .45), (1.95, 6.15, .4), (2.6, 6.8, -.12), (3.05, 7.45, -.12), GEN], .07, black, sides=12), soft_box(GEN + V(-.14, -.13, -.12), GEN + V(.14, .13, .06), .04, red), *plug((2.95, 7.3, .12), (0, 0, -1), (0, 1, 0), .18, .14, .18), twin=False)
 
@@ -164,7 +164,7 @@ put('engine_harness', *harness(TRUNK, .15, 1.0), wire([(-4.9, 10.0, -2.3), (-5.5
     wire([(.34, IN_Y + .57, -2.58), (.7, 10.88, -2.65), (.78, 10.86, -2.9), (.8, 10.92, -3.25)], .035), wire([PUMP + pu * .26 + V(0, 0, -.42), (1.62, 10.42, -2.95), (1.6, 10.6, -3.35)], .035),       # pressure sensor, fuel pump
     *[wire([bank(-1, TOP + .13, n, -3.3) + bank_dir(-1, 0, .3), bank(-1, TOP + .35, n + .4, -3.35), (-2.3 + .3 * (n < 0), 10.85, -3.3)], .03, sides=8) for n in (-.5, .45)],     # camshaft sensors
     wire([ends(1), (3.0, 8.95, -.62), (3.22, 8.6, -.4), (3.25, 7.95, -.3), (2.9, 7.45, -.5), (2.45, 7.12, -.5), (2.3, 7.02, -.6)], .05),                                        # oil pressure
-    wire([(-2.95, 10.8, -3.2), (-2.75, 10.35, -3.75), (-2.5, 9.9, -4.05), (-2.0, 9.3, -4.5), (-1.85, 7.3, -4.65), (-1.85, 6.45, -5.4), (-1.85, 6.1, -6.45), (-1.5, 5.95, -6.6)], .1, sides=12), twin=False)         # transmission
+    wire([(-2.95, 10.8, -3.2), (-2.75, 10.35, -3.75), (-2.5, 9.9, -4.05), (-2.0, 9.3, -4.5), (-2.12, 7.3, -4.65), (-2.0, 6.45, -5.4), (-1.85, 6.1, -6.45), (-1.5, 5.95, -6.6)], .1, sides=12), twin=False)         # transmission
 side_plugs = lambda s: [q for n in (-.22, .22) for q in plug(bank(s, 4.4, n, .42), (0, 0, 1), bank_dir(s, 1, 0), .19, .14, .24)]
 put('cam_timing_connectors_left', *side_plugs(1), twin=False)
 put('cam_timing_connectors_right', *side_plugs(-1), twin=False)

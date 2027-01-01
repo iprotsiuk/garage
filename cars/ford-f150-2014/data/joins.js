@@ -54,6 +54,12 @@ export default {
   corePlugs: { on: ['engineBlock'] },
   oilPan: { on: ['engineBlock'] },
   oilDrainPlug: { on: ['oilPan'] },
+  oilPanBolts: { holds: ['oilPan', 'engineBlock'] },
+  oilPump: { on: ['engineBlock'] },
+  oilPickup: { on: ['oilPump', 'engineBlock'] },
+  oilPickupSeal: { on: ['oilPickup', 'oilPump'] },
+  oilPickupScreen: { on: ['oilPickup'] },
+  oilPickupBolts: { holds: ['oilPickup', 'oilPump', 'engineBlock'] },
   ...both(s => ({
     ['head' + s]: { on: ['engineBlock'] },
     ['camCover' + s]: { on: ['head' + s] },
