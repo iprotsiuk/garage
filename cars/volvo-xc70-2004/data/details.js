@@ -92,7 +92,7 @@ export default {
   airIntake: { does: 'Brings air to the filter and on towards the engine.' },
   alternator: { does: 'Charges the battery while the engine runs.' },
   bonnetLatch: { does: 'Holds the bonnet shut.' },
-  chargeAirHose: { does: 'Carries hot coolant from the engine to the radiator.' },
+  upperRadiatorHose: { does: 'Carries hot coolant from the engine to the radiator.' },
   coolantTank: { does: 'Gives the coolant room to expand. Check the level here.' },
   ecmBox: { does: 'Houses the computer that runs the engine.' },
   engineBlock: { does: 'The five cylinder diesel engine\'s lower part.' },

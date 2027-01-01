@@ -95,7 +95,7 @@ const parts = {
   airIntake: { name: 'Air intake duct and hose', nodes: ['air_intake_duct', 'air_intake_duct_bellows', 'air_intake_hose'], file: 'bay' },
   alternator: { name: 'Alternator', nodes: ['alternator'], file: 'bay' },
   bonnetLatch: { name: 'Bonnet latch', nodes: ['bonnet_latch'], file: 'bay' },
-  chargeAirHose: { name: 'Upper radiator hose', nodes: ['radiator_upper_hose', 'radiator_upper_hose_clamp', 'radiator_upper_hose_neck'], file: 'bay' },
+  upperRadiatorHose: { name: 'Upper radiator hose', nodes: ['radiator_upper_hose', 'radiator_upper_hose_clamp', 'radiator_upper_hose_neck'], file: 'bay' },
   coolantTank: { name: 'Coolant expansion tank', nodes: ['coolant_cap', 'coolant_expansion_tank'], file: 'bay' },
   ecmBox: { name: 'Engine control unit box', nodes: ['ecm_box', 'ecm_box_sticker', 'ecm_box_warning'], file: 'bay' },
   engineBlock: { name: 'Engine block', nodes: ['engine_block'], file: 'bay', specs: [['Engine', 'D5 five cylinder turbo diesel'], ['Engine code', 'D5244T', 'check'], ['Capacity', '2401 cc'], ['Power', '163 bhp'], ['Engine torque output', '251 ft-lb (340 N·m)']] },
