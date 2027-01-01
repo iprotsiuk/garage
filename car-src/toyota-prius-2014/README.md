@@ -85,10 +85,10 @@ The skin is one smooth solid. `HOOD`, `TOP`, `NOSE`, `TAIL`, `SIDE`, `PLAN`, `SH
 | Cover of the filter slot, and which way the arrows of the filter point | [Paul's Travel Pictures](https://www.paulstravelpictures.com/Toyota-Prius-HVAC-Cabin-Air-Filter-Replacement-Guide/) |
 | Drain hose pushed in firmly | The same manual, installation of the air conditioning unit |
 | 30 minutes of drying before the trim goes back, marked as not confirmed | Toyota tip [T-TT-0577-19](https://static.nhtsa.gov/odi/tsbs/2019/MC-10168521-9999.pdf), for the 2016 to 2020 Prius |
-| Foam: half the can, about 10 minutes, then the rest and 10 minutes more. Spray: filter out, A/C off, fan on high, coldest setting, nobody in the car, windows and doors closed | The labels of the two cans in the kit |
+| Foam: half the can, about 10 minutes, drain, then the rest, 10 minutes more, and drain again. Spray: filter out, A/C off, fan on high, coldest setting, nobody in the car, windows and doors closed | The labels of the two cans in the kit |
 | Spray: outside air, the order of the air flow, and how long to air out, all marked as not confirmed | A guide for [another Toyota](https://trail4runner.com/2021/09/05/5th-gen-4runner-ac-refresh-guide/) with the same kit |
 
-The label has the car on a lift, with the foam going in from below, and it drains after each half. In this guide it goes into the same hose from inside the car, and it drains once, at the end. The labels on the cans come first.
+The label has the car on a lift, with the foam going in from below. In this guide it goes into the same hose from inside the car. It drains after each half, as on the label. The labels on the cans come first.
 
 The manual has no steps for ramps, for setting the parking brake and P once the car is on its stands, for looking for leaks with the car off, for adding the last half quart after the level check, or for turning the car off after the reset. They were added for work at home.
 
