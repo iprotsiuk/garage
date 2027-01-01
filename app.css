@@ -150,7 +150,7 @@ body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#bar{grid-area:1/1;flex
 /* a part that was tapped: its name and the way to its details, in place of the buttons under the car */
 #named{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:8px;min-height:56px;padding:5px 6px 5px 16px;background:var(--sheet);border-top:1.5px solid var(--line)}#named b{flex:1;line-height:1.2}#named button{min-height:44px;padding:0 16px}#unname{min-width:44px;display:grid;place-items:center;border:0}#named #unname{padding:0}
 /* what brings hidden parts back stays, above the bar */
-#named:not([hidden])~:is(#keys,#keyList),#named:not([hidden])~#tools>button{display:none}#named:not([hidden])~#tools{bottom:68px}#named button:disabled{border-color:var(--hair);color:var(--soft)}
+#named:not([hidden])~:is(#keys,#keyList),#named:not([hidden])~#tools>:is(button,#gap){display:none}#named:not([hidden])~#tools{bottom:68px}#named button:disabled{border-color:var(--hair);color:var(--soft)}
 /* fingers need more room than a mouse */
 @media(hover:none) and (pointer:coarse){kbd{display:none}#tools button,#gap,#gap input,#keys,#up,.quiet,summary,#outline button,#answers button,#peelPart button,#areas button,#find input,#note button,.saved button,#swing button,#opens button{min-height:44px}#outline button{align-items:center}#shut{min-width:44px;min-height:44px;justify-content:center;margin:-8px -10px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

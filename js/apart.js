@@ -24,6 +24,7 @@ export function layout(list) {
   const far = new Map();
   function goes(o) {
     if (!o) return [0, 0, 0]; if (far.has(o)) return far.get(o); const t = copied(o) ? all.get(pair(o.n)) : o, up = t === o ? o.up : t.up && (all.get(pair(t.up.n)) || t.up);
+    far.set(o, [0, 0, 0]); // in case two of them sit on each other
     const g = goes(up), go = [g[0] + (t === o ? t.go[0] : -t.go[0]), g[1] + t.go[1], g[2] + t.go[2]]; far.set(o, go); return go;
   }
   for (const o of items) out[o.n] = goes(o); return out;

@@ -610,10 +610,12 @@ $('driving').onclick = async () => { const { drive } = await import('./drive.js'
 let doors = null; const doorsShut = () => doors?.stop();
 $('doors').onclick = async () => { if (doors) return doorsShut(); const { doorPanel } = await import('./opens.js'); if (doors || !view?.hasOpenings() || !browsing() || wheel) return; doors = doorPanel(view, $('view'), { onChange: swung, onClose: back => { doors = null; delete document.body.dataset.doors; bodyButtons(); if (back && $('doors').offsetParent) $('doors').focus(); } }); document.body.dataset.doors = ''; bodyButtons(); };
 const park = () => { wheel?.stop(); doorsShut(); };
-const bodyButtons = () => { $('driving').hidden = !view || !car.drive || !browsing() || !!wheel; $('starting').hidden = !view || !car.start || !browsing() || !!wheel; const split = !!view?.isApart(); $('apart').hidden = !view || !browsing() || screen === openWiring || !!wheel; $('apart').textContent = split ? 'Put together' : 'Take apart'; $('gap').hidden = !split || $('apart').hidden; if (split) $('driving').hidden = $('starting').hidden = true; $('hood').hidden = !view?.hasHood() || split; $('doors').hidden = split || !view?.hasOpenings() || !browsing() || !!wheel; $('doors').setAttribute('aria-expanded', String(!!doors)); if (doors && $('doors').hidden) doorsShut(); $('body').hidden = !view?.hasBody(); if (!view) return; $('hood').textContent = view.raised() ? 'Close hood' : 'Open hood'; $('body').textContent = view.stripped() ? 'Show body' : 'Hide body'; };
-// the whole car taken apart, and how far
-$('apart').onclick = () => { closePart(); doorsShut(); view.apart(view.isApart() ? 0 : $('gap').control.value / 100); bodyButtons(); };
-$('gap').oninput = e => view.apart(e.target.value / 100);
+const bodyButtons = () => { $('driving').hidden = !view || !car.drive || !browsing() || !!wheel; $('starting').hidden = !view || !car.start || !browsing() || !!wheel; const split = !!view?.isApart(); $('apart').hidden = !view || !mayPart(); $('apart').textContent = split ? 'Put together' : 'Take apart'; $('gap').hidden = !split || $('apart').hidden; if (split) $('driving').hidden = $('starting').hidden = true; $('hood').hidden = !view?.hasHood() || split; $('doors').hidden = split || !view?.hasOpenings() || !browsing() || !!wheel; $('doors').setAttribute('aria-expanded', String(!!doors)); if (doors && $('doors').hidden) doorsShut(); $('body').hidden = !view?.hasBody(); if (!view) return; $('hood').textContent = view.raised() ? 'Close hood' : 'Open hood'; $('body').textContent = view.stripped() ? 'Show body' : 'Hide body'; };
+// the whole car taken apart, and how far. Not in a job, in Wiring or while driving
+const mayPart = () => browsing() && screen !== openWiring && !wheel;
+$('apart').onclick = () => { if (!mayPart()) return bodyButtons(); closePart(); doorsShut(); view.apart(view.isApart() ? 0 : $('gap').control.value / 100); bodyButtons(); };
+$('gap').oninput = e => { if (view.isApart()) view.apart(e.target.value / 100); };
+$('gap').onchange = () => view.refit();
 $('hood').onclick = () => { view.raiseHood(!view.raised()); bodyButtons(); };
 $('undo').onclick = () => view.undo(); $('showAll').onclick = () => view.showAll();
 $('body').onclick = () => { view.stripBody(!view.stripped()); bodyButtons(); const id = document.body.dataset.part; if (id && view.stripped() && view.inBody(id)) closePart(); };
@@ -628,7 +630,7 @@ $('search').oninput = e => find(e.target.value); $('search').onkeydown = e => { 
 $('brand').textContent = car.name; $('sections').querySelector('[data-section=wiring]').hidden = !Object.keys(circuits).length; $('brand').onclick = home;
 const sections = { jobs: openJobs, car: openFitted, wiring: openWiring, cars: openCars }; if (shown !== cars[0]) document.title = shown.name; for (const b of $('sections').children) b.onclick = sections[b.dataset.section];
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.matches?.('input:not([type=checkbox]):not([type=radio]),textarea');
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea');
   if (e.key === 'Escape') { if (!$('keyList').hidden) showKeys(false); else if (typing) { e.target.value = ''; find(''); e.target.blur(); } else if (shownTool) hideNeeds(); else if (doors && !document.body.dataset.part) doorsShut(); else closePart(); return; }
   if (typing) return;
   if (e.key === 'ArrowRight') return live.next?.(); if (e.key === 'ArrowLeft') return live.back?.(); if (e.repeat) return;
