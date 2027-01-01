@@ -6,10 +6,10 @@ export default {
   },
   sparkPlugs: {
     name: 'Spark plugs and coil boots', area: 'bay', files: ['engine'], part: 'sparkPlugsLeft', parts: ['sparkPlugsLeft', 'sparkPlugsRight', 'coilBootsLeft', 'coilBootsRight'], view: { from: [8.5, 15, 3.5], at: [2, 9.7, -1.6] },
-    procedures: ['parkTruck', 'disconnectBattery', 'engineCoverOff', 'plugsRight', 'plugsLeft', 'engineCoverOn', 'connectBattery', 'tryEngine'], was: { sparkPlugsLeft: [1.55, 8.96, -1.6] },
+    procedures: ['parkTruckWarm', 'disconnectBattery', 'engineCoverOff', 'plugsRight', 'plugsLeft', 'engineCoverOn', 'connectBattery', 'tryEngine'], was: { sparkPlugsLeft: [1.55, 8.96, -1.6] },
   },
   oilChange: {
     name: 'Engine oil and filter', area: 'bay', files: ['engine'], part: 'oilFilter', parts: ['oilFilter'], view: { from: [6, 0.8, 4.5], at: [2.9, 5.7, -0.4] },
-    procedures: ['warmOil', 'raiseFront', 'shieldsOff', 'drainEngineOil', 'swapOilFilter', 'shieldsOn', 'lowerFront', 'fillEngineOil', 'checkOil'], was: { oilFilter: [2.83, 5.65, -0.42] },
+    procedures: ['warmOil', 'raiseFront', 'shieldsOff', 'drainEngineOil', 'swapOilFilter', 'shieldsOn', 'lowerFront', 'fillEngineOil', 'checkOil', 'resetOilLife'], was: { oilFilter: [2.83, 5.65, -0.42] },
   },
 };

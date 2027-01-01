@@ -1,28 +1,29 @@
 // Oil, spark plugs and the brake vacuum pump.
-import { banks, V, pull, fit, up, down } from '../views.js';
+import { banks, V, pull, fit, up, back } from '../views.js';
 
 const drain = V([-6, .5, -11], [-.9, 5, -3.3]), filterView = V([6, .8, 4.5], [2.9, 5.7, -.4]), filler = V([7, 15, 4], [1.8, 10.2, -.4]), dip = V([8, 14.5, 7], [3, 9.2, .2]), pumpView = V([-6.5, 15, -7.5], [-1.5, 9.6, -3.8]), headBack = V([-3.5, 12, -11], [-1.4, 9.2, -3.6]), booster = V([6, 15.5, -11], [4.9, 10.8, -4]), pedal = { area: 'cabin', view: V([1.4, 12.4, -11.5], [3.9, 8.6, -7.2]) };
+const filterOut = [[0, 0, .2], [.3, -1.2, 1.6]];
 const away = [[0, 0, -.2], [0, 2.4, -.9]], newOnes = 'One at a time, so that each coil goes back to its own cylinder.';
 
 const plugs = banks.map(b => {
   const { p, v, m } = b, along = m([.15, .26, 0], [1.3, 2.3, 0]), view = v([8.5, 15, 3.5], [2, 9.7, -1.6]), close = v([7.5, 14, 2], [1.6, 9.2, -1.6]), cylinders = b.left ? '4, 5 and 6' : '1, 2 and 3';
   return {
     ['plugs' + b.S]: {
-      name: `Replace the ${b.word} plugs and boots`, safety: ['openPlugHole', 'cold'], supplies: ['6 spark plugs, Motorcraft SP-580-X, gapped by the maker', '6 coil boots, Motorcraft WR-6135', 'Silicone dielectric grease'],
+      name: `Replace the ${b.word} plugs and boots`, safety: ['openPlugHole'], supplies: ['6 spark plugs, Motorcraft SP-580-X, gapped by the maker', '6 coil boots, Motorcraft WR-6135', 'Silicone dielectric grease'],
       steps: [
         ...(b.left ? [
           { part: 'ventTube', do: 'Unlock both connectors of the crankcase vent tube and take it off.', tools: [], view: V([8.5, 15.5, 8], [3, 10.1, 1]), motion: pull([[.1, .3, 0], [1, 2, 0]]), removes: ['ventTube'], was: { ventTube: [2.93, 10.16, 0.92] } },
-          { part: 'fuelPumpShield', with: ['fuelPump'], do: 'Unplug the fuel pump and take its noise shield off.', tools: [], stuck: ['Leave all fuel lines closed.'], view: V([8, 15.5, -4], [1.9, 10.3, -3.1]), motion: pull(up), removes: ['fuelPumpShield'], was: { fuelPumpShield: [2.09, 10.4, -3.19] } },
+          { part: 'fuelPumpShield', do: 'Unplug the fuel pump and take its noise shield off.', tools: [], stuck: ['Leave all fuel lines closed.'], view: V([8, 15.5, -4], [1.9, 10.3, -3.1]), motion: pull(up), removes: ['fuelPumpShield'], was: { fuelPumpShield: [2.09, 10.4, -3.19] } },
         ] : [
           { part: 'wastegateHoseRight', do: 'Pull the two small turbocharger hoses off and lay them aside.', tools: [], view: v([8.5, 15, 3.5], [2.2, 9.8, -1.3]), motion: pull([[0, .3, 0], [-.6, 2, 0]]), removes: ['wastegateHoseRight'], was: { wastegateHoseRight: [-2.29, 9.49, -1.21] } },
         ]),
         { part: p('coilConnectors'), do: `Slide the lock back and unplug the coils of cylinders ${cylinders}.`, tools: ['flatSmall'], view, motion: pull(m([.05, .22, 0], [.3, 1.2, 0])), removes: [p('coilConnectors')], was: { coilConnectorsLeft: [1.78, 10.28, -1.75], coilConnectorsRight: [-1.78, 10.28, -1.75] } },
-        { part: p('coilBolts'), do: 'Remove the coil bolts.', tools: ['sockets', 'extension', 'ratchet'], view, motion: pull(along), removes: [p('coilBolts')], was: { coilBoltsLeft: [2.46, 9.87, -1.6], coilBoltsRight: [-2.46, 9.87, -1.6] } },
+        { part: p('coilBolts'), do: 'Blow the dirt away from the coils. Then remove the coil bolts.', tools: ['airBlower', 'glasses', 'sockets', 'extension', 'ratchet'], view, motion: pull(along), removes: [p('coilBolts')], was: { coilBoltsLeft: [2.46, 9.87, -1.6], coilBoltsRight: [-2.46, 9.87, -1.6] } },
         { part: p('coils'), with: [p('coilBoots')], do: 'Turn each coil a little to break it loose and pull it straight out.', tools: [], stuck: [newOnes, 'If a boot stays behind, pull it out with long pliers.'], view, motion: pull(along), removes: [p('coils'), p('coilBoots')], was: { coilsLeft: [2.24, 10.02, -1.6], coilsRight: [-2.24, 10.02, -1.6] } },
         { part: p('sparkPlugs'), seeThrough: [p('camCover'), p('head')], do: 'Blow the plug wells clean. Then screw the spark plugs out.', tools: ['airBlower', 'glasses', 'sparkSocket', 'extension', 'ratchet'], stuck: ['If one is tight, stop, put penetrating oil on it and wait. Never force it.', 'Look at the tips. One that looks washed clean can mean a coolant leak into that cylinder.'], view: close, motion: pull(along), removes: [p('sparkPlugs')], was: { sparkPlugsLeft: [1.55, 8.96, -1.6], sparkPlugsRight: [-1.55, 8.96, -1.6] } },
         { part: p('sparkPlugs'), fits: [p('sparkPlugs')], seeThrough: [p('camCover'), p('head')], do: 'Look at the gap of each new plug. Return a plug that is outside the range or was dropped.', tools: ['flashlight'], specs: [['Gap', '0.028–0.037 in (0.70–0.95 mm)'], ['Adjust it', 'No. Bending the iridium tip breaks it']], view: close, was: { sparkPlugsLeft: [1.55, 8.96, -1.6], sparkPlugsRight: [-1.55, 8.96, -1.6] } },
         { part: p('sparkPlugs'), seeThrough: [p('camCover'), p('head')], do: 'Turn the new plugs in by hand with only the socket and the extension. Then tighten them.', tools: ['sparkSocket', 'extension', 'torqueIn'], specs: [['Torque', '133 in-lb (15 N·m)']], stuck: ['The threads stay dry and clean.'], view: close, motion: fit(along), fits: [p('sparkPlugs')], was: { sparkPlugsLeft: [1.55, 8.96, -1.6], sparkPlugsRight: [-1.55, 8.96, -1.6] } },
-        { part: p('coilBoots'), with: [p('coils')], do: 'Pull the old boots off the coils and push the new ones on. Put a thin film of dielectric grease inside the end of each.', tools: ['gloves'], view, motion: fit(along), fits: [p('coilBoots')], was: { coilBootsLeft: [1.83, 9.48, -1.6], coilBootsRight: [-1.83, 9.48, -1.6] } },
+        { part: p('coilBoots'), with: [p('coils')], do: 'Pull the old boots off the coils and push the new ones on. Put a thin film of dielectric grease inside the end of each.', tools: ['gloves'], stuck: ['Look at the seal at the top of each coil. Replace one that is torn.'], view, motion: fit(along), fits: [p('coilBoots')], was: { coilBootsLeft: [1.83, 9.48, -1.6], coilBootsRight: [-1.83, 9.48, -1.6] } },
         { part: p('coils'), do: 'Push each coil straight down onto its plug.', tools: [], view, motion: fit(along), fits: [p('coils')], was: { coilsLeft: [2.24, 10.02, -1.6], coilsRight: [-2.24, 10.02, -1.6] } },
         { part: p('coilBolts'), do: 'Fit the coil bolts and tighten them.', tools: ['sockets', 'torqueIn'], specs: [['Torque', '62 in-lb (7 N·m)']], view, motion: fit(along), fits: [p('coilBolts')], was: { coilBoltsLeft: [2.46, 9.87, -1.6], coilBoltsRight: [-2.46, 9.87, -1.6] } },
         { part: p('coilConnectors'), do: 'Plug the coils in until they click, and slide the locks shut.', tools: [], view, motion: fit(m([.05, .22, 0], [.3, 1.2, 0])), fits: [p('coilConnectors')], was: { coilConnectorsLeft: [1.78, 10.28, -1.75], coilConnectorsRight: [-1.78, 10.28, -1.75] } },
@@ -51,15 +52,15 @@ export default {
   drainEngineOil: {
     name: 'Drain the oil', safety: ['hotOil', 'usedOil'],
     steps: [
-      { part: 'oilDrainPlug', do: 'Set the pan below. Take the drain plug out and let the oil run until it only drips.', tools: ['oilDrainPan', 'sockets', 'ratchet', 'gloves', 'glasses'], specs: [['Comes out', 'About 6 qt (5.6 L)']], view: drain, motion: pull(down), removes: ['oilDrainPlug'], was: { oilDrainPlug: [-0.9, 5, -3.31] } },
-      { part: 'oilDrainPlug', do: 'Clean the plug and look at its seal. Screw it in and tighten it.', tools: ['sockets', 'torqueFt', 'rags'], specs: [['Torque', '20 ft-lb (27 N·m)']], stuck: ['Fit a new plug if the seal is flat or cracked.'], view: drain, motion: fit(down), fits: ['oilDrainPlug'], was: { oilDrainPlug: [-0.9, 5, -3.31] } },
+      { part: 'oilDrainPlug', do: 'Set the drain pan below and behind the plug, which faces back. Take it out and let the oil run until it only drips.', tools: ['oilDrainPan', 'sockets', 'ratchet', 'gloves', 'glasses'], specs: [['Comes out', 'About 6 qt (5.6 L)']], view: drain, motion: pull(back), removes: ['oilDrainPlug'], was: { oilDrainPlug: [-0.9, 5, -3.31] } },
+      { part: 'oilDrainPlug', do: 'Clean the plug and look at its seal. Screw it in and tighten it.', tools: ['sockets', 'torqueFt', 'rags'], specs: [['Torque', '20 ft-lb (27 N·m)']], stuck: ['Fit a new plug if the seal is flat or cracked.'], view: drain, motion: fit(back), fits: ['oilDrainPlug'], was: { oilDrainPlug: [-0.9, 5, -3.31] } },
     ],
   },
   swapOilFilter: {
     name: 'Replace the oil filter', safety: ['hotOil', 'usedOil'], supplies: ['Oil filter, WIX 57502XP or Motorcraft FL-500-S'],
     steps: [
-      { part: 'oilFilter', do: 'Hold the pan below and screw the old filter off.', tools: ['filterWrench', 'oilDrainPan', 'gloves'], stuck: ['Check that the old gasket came off with it. Two gaskets on top of each other pour the oil out.'], view: filterView, motion: pull([[.12, -.12, 0], [2, -1.6, 0]]), removes: ['oilFilter'], was: { oilFilter: [2.83, 5.65, -0.42] } },
-      { part: 'oilFilter', do: 'Wipe the sealing face clean. Screw the new filter on until it is snug, then turn it further by half a turn.', tools: ['lintCloth', 'gloves'], specs: [['Torque', '44 in-lb (5 N·m)'], ['Then', '180°'], ['Gasket', 'Fit it dry, as Ford says for this engine']], view: filterView, motion: fit([[.12, -.12, 0], [2, -1.6, 0]]), fits: ['oilFilter'], was: { oilFilter: [2.83, 5.65, -0.42] } },
+      { part: 'oilFilter', do: 'Hold the pan below and screw the old filter off.', tools: ['filterWrench', 'oilDrainPan', 'gloves'], stuck: ['Check that the old gasket came off with it. Two gaskets on top of each other pour the oil out.'], view: filterView, motion: pull(filterOut), removes: ['oilFilter'], was: { oilFilter: [2.83, 5.65, -0.42] } },
+      { part: 'oilFilter', do: 'Wipe the sealing face clean. Screw the new filter on until it is snug, then turn it further by half a turn.', tools: ['lintCloth', 'gloves'], specs: [['Torque', '44 in-lb (5 N·m)'], ['Then', '180°'], ['Gasket', 'Fit it dry, as Ford says for this engine']], view: filterView, motion: fit(filterOut), fits: ['oilFilter'], was: { oilFilter: [2.83, 5.65, -0.42] } },
     ],
   },
   fillEngineOil: {
@@ -75,6 +76,10 @@ export default {
       { part: 'oilFilter', with: ['oilDrainPlug'], do: 'Run the engine for a minute and look at the filter and the drain plug.', tools: ['flashlight'], stuck: ['Turn the engine off at once if the oil light stays on.'], view: filterView, was: { oilFilter: [2.83, 5.65, -0.42] } },
       { part: 'dipstick', do: 'Turn the engine off, wait ten minutes and read the dipstick once more.', tools: ['rags'], view: dip, was: { dipstick: [2.58, 7.89, -0.05] } },
     ],
+  },
+  resetOilLife: {
+    name: 'Reset the oil life',
+    steps: [{ part: 'steeringWheel', area: 'cabin', view: V([2.2, 14.6, -14.5], [3.9, 11.2, -7.6]), do: 'Turn the ignition on and set the oil life in the message center back to 100%.', specs: [['With arrow buttons', 'Main Menu, Settings, Oil Life Reset, then OK'], ['With a SETUP button', 'Press SETUP until the oil life shows, then hold RESET for 2 seconds']], was: { steeringWheel: [4.3, 11.65, -11.05] } }],
   },
   // ---- brake vacuum pump
   vacuumPumpOff: {

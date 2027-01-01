@@ -72,7 +72,7 @@ const parts = {
   rearDriveshaft: { name: 'Rear driveshaft', file: 'driveline', nodes: ['rear_driveshaft'] },
   splashShield: { name: 'Underbody splash shield', file: 'driveline', nodes: ['splash_shield'] },
   skidPlate: { name: 'Front skid plate', file: 'driveline', nodes: ['skid_plate'] },
-  skidPlateBolts: { name: 'Skid plate bolts', file: 'driveline', nodes: ['skid_plate_bolts'], specs: [['Torque', '30 ft-lb (40 N·m)', 'check']], axis: [0, -1, 0] },
+  skidPlateBolts: { name: 'Skid plate bolts', file: 'driveline', nodes: ['skid_plate_bolts'], specs: [['Torque', '35 ft-lb (48 N·m)', 'check']], axis: [0, -1, 0] },
   // exhaust
   yPipe: { name: 'Exhaust Y-pipe with catalytic converters', file: 'exhaust', nodes: ['exhaust_y_pipe'] },
   ...two('yPipeNuts', 'catalytic converter nuts', 'exhaust', 'exhaust_y_pipe_nuts', bolts('30 ft-lb (40 N·m)', [0, 0, -1], once, ['Count', '2'])),

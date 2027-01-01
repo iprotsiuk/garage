@@ -38,14 +38,21 @@ export default {
       { part: 'hood', do: 'Open the hood.', view: V([16, 20, 22], [0, 12, 2]), was: { hood: [0, 11.96, 2.7] } },
     ],
   },
+  parkTruckWarm: {
+    name: 'Park the truck and let it cool a little',
+    steps: [
+      { part: 'tireRear', do: 'Park on hard, level ground, shift to Park and set the parking brake.', view: rearWheel, was: { tireRear: [8.51, 4.07, -36.7] } },
+      { part: 'hood', do: 'Open the hood and let the engine cool until you can rest your hand on it. It should still feel warm.', specs: [['Not hot and not cold', 'Either can damage the plug threads in the aluminum head']], view: V([16, 20, 22], [0, 12, 2]), was: { hood: [0, 11.96, 2.7] } },
+    ],
+  },
   disconnectBattery: {
     name: 'Disconnect the battery', safety: ['batteryGas'],
-    steps: [{ part: 'batteryCableNegative', with: ['battery'], do: 'Loosen the negative clamp, lift it off the post and tuck it away from the battery.', tools: ['sockets', 'ratchet', 'glasses', 'gloves'], stuck: ['Always the negative side first, marked with a minus.'], view: batteryView, motion: pull([[0, .3, 0], [1.5, 1.5, 0]]), was: { batteryCableNegative: [-4.86, 8.8, -3.46] } }],
+    steps: [{ part: 'batteryCableNegative', do: 'Loosen the negative clamp, lift it off the post and tuck it away from the battery.', tools: ['sockets', 'ratchet', 'glasses', 'gloves'], stuck: ['Always the negative side first, marked with a minus.'], view: batteryView, motion: pull([[0, .3, 0], [1.5, 1.5, 0]]), was: { batteryCableNegative: [-4.86, 8.8, -3.46] } }],
   },
   connectBattery: {
     name: 'Connect the battery', safety: ['batteryGas'],
     steps: [
-      { part: 'batteryCableNegative', with: ['battery'], do: 'Put the negative clamp on its post and tighten it.', tools: ['sockets', 'torqueIn', 'glasses'], specs: [['Torque', '44 in-lb (5 N·m)']], stuck: ['Set the clock and the one-touch windows again. The idle can be rough for a few miles while the computer learns.'], view: batteryView, motion: fit([[0, .3, 0], [1.5, 1.5, 0]]), was: { batteryCableNegative: [-4.86, 8.8, -3.46] } },
+      { part: 'batteryCableNegative', do: 'Put the negative clamp on its post and tighten it.', tools: ['sockets', 'torqueIn', 'glasses'], specs: [['Torque', '44 in-lb (5 N·m)']], stuck: ['Set the clock and the one-touch windows again. The idle can be rough for a few miles while the computer learns.'], view: batteryView, motion: fit([[0, .3, 0], [1.5, 1.5, 0]]), was: { batteryCableNegative: [-4.86, 8.8, -3.46] } },
     ],
   },
   engineCoverOff: {
@@ -85,7 +92,7 @@ export default {
   shieldsOn: {
     name: 'Fit the shields below the engine', safety: ['stands'],
     steps: [
-      { part: 'skidPlateBolts', with: ['skidPlate'], do: 'Hold the skid plate up, start its four bolts by hand, then tighten them.', tools: ['sockets', 'torqueFt', 'helper'], specs: [['Torque', '30 ft-lb (40 N·m)', 'check']], view: underView, motion: fit(down), fits: ['skidPlate', 'skidPlateBolts'], was: { skidPlateBolts: [0, 3.83, -0.35] } },
+      { part: 'skidPlateBolts', with: ['skidPlate'], do: 'Hold the skid plate up, start its four bolts by hand, then tighten them.', tools: ['sockets', 'torqueFt', 'helper'], specs: [['Torque', '35 ft-lb (48 N·m)', 'check']], view: underView, motion: fit(down), fits: ['skidPlate', 'skidPlateBolts'], was: { skidPlateBolts: [0, 3.83, -0.35] } },
       { part: 'splashShield', do: 'Fit the splash shield and all its fasteners.', tools: ['sockets', 'ratchet'], specs: [['Torque', 'No value given. Snug, by hand']], view: underView, motion: fit(down), fits: ['splashShield'], was: { splashShield: [0, 4.35, 4.85] } },
     ],
   },

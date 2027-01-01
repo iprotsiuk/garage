@@ -77,8 +77,9 @@ From the repo's folder, with `pip install bpy` (5.3). Each script writes its fil
 Where the manual gives more than one value, the jobs use:
 
 - **Transmission crossmember, its four nuts:** 66 ft-lb, as in the turbocharger, exhaust, transmission and transfer case chapters, and marked. The body chapter says 76.
-- **Skid plate:** 30 ft-lb, as in the turbocharger and transmission chapters, and marked. The front suspension chapter says 35, and the steering chapter 18 for every F-150 but the Raptor.
+- **Skid plate:** 35 ft-lb, as in the engine and front suspension chapters, and marked. The turbocharger and transmission chapters say 30, and the steering chapter 18 for every F-150 but the Raptor.
 - **Spark plug gap:** 0.028 to 0.037 in, which holds both other values, 0.031 and 0.035. The plugs are not to be bent.
+- **Engine for the spark plugs:** warm to the touch, as in the ignition chapter: neither hot nor cold.
 - **Spark plugs:** SP-580-X, from ford.com. The manual names CYFS-12-YT3.
 
 ## Estimates
