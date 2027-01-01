@@ -14,7 +14,7 @@ No viewer code needed. The car stays still, the ground moves: `pose` drops the j
 Jack at the center of the front crossmember and the center of the differential, block the wheels, stands on both side sills front and rear. The drawing shows the seam with two notches, just behind the front wheel and just ahead of the rear wheel. 6306, 6303: never work under a lifted car that isn't on stands. 5293: level ground, supported evenly.
 
 ## Not in the manual
-- "Check on car" tags: stand rating (2 tons or more), lift height.
+- "*" tags: stand rating (2 tons or more), lift height.
 - Usual practice, no tag: front end first, chocks on both sides of a wheel, slotted rubber pads, push test, spirit level, boards for a low car.
 - The manual doesn't give a car weight, a height or a stand type.
 

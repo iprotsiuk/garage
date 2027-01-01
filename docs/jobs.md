@@ -16,7 +16,7 @@ Wherever a field takes `'driver'` or `'passenger'`, `'driver'` means the car's l
 | `nodes` | Its objects in the 3D file. A hidden helper has `hidden: true` |
 | `file` | Key in `areas.js`. Left out: `base`, which always loads |
 | `area` | Only if it differs from the area of its file |
-| `specs` | `[label, value]`, or `[label, value, 'check']` for what isn't confirmed on a real car |
+| `specs` | `[label, value]`, or `[label, value, 'check']` for what isn't confirmed on a real car yet. The app shows a small `*` |
 | `manual` | Pages of the car's manual on lemon-manuals.la that its torque or number comes from, `[6219, 5072]`. Also on a step whose torque belongs to no part. For readers of the data: the app doesn't show it |
 | `axis` | Points out of the head of what gets turned. Needed for `motion: { kind: 'turn' }` |
 | `head` | `{ at, size }`: the visible end of a long bolt, for its arrow |
@@ -59,7 +59,7 @@ A procedure is a block of steps with a `name`. It can have `safety` (keys of `sa
 | `view`, `seeThrough`, `label` | Camera `{ from, at }`, parts to see through, place of the label |
 | `area`, `side` | Only if they differ from the part's. `side: 'both'` for what exists once |
 | `measure` | `{ from, to }` draws a measuring line |
-| `motion` | How it moves: `pull` and `fit` with `out: [first, then]`, `turn` with `deg`, `swing` with `pivot`, `axis`, `deg`, `slide` along a hose |
+| `motion` | How it moves: `pull` and `fit` with `out: [first, then]`: a short move off the mount, then one on which the part fades out, `turn` with `deg`, `swing` with `pivot`, `axis`, `deg`, `slide` along a hose |
 | `pose` | `{ parts, pivot, axis, deg, move }` holds parts in another position until a later step poses them again. Measured from home, so `deg: 0` puts them back |
 
 **Tools.** Name everything the step needs: extension, helper, flashlight, jack. A `?` after the id, as in `'socket14?'`, means the size isn't confirmed on a real car. Manuals rarely give socket sizes, so most have one. The app makes the list for the job from its steps.
@@ -98,6 +98,10 @@ Model the left part. The right one is the same mesh, mirrored, with `_r` after t
 - **Its own job** starts with the car as it was: parts in `takesOff` are still on, so name them in `removes`. Parts in `poses` are in the old place, so move them with a `pose`. A step's own `pose` wins over the place's.
 - **On the car today?** Then the mod is the `now` of its place and has `until: 'place/factory'`. The factory part is the option, with `spare: 'place/factory'`.
 - **A trim part that gets cut or drilled** is a new part that `replaces` the uncut one, with its own joints at the same points.
+
+## Starting the engine: `start.js`
+
+Optional, imported in `data/car.js`. It shows step by step what happens from the key to the running engine. The first lines of `cars/mx5-mazdaspeed-2005/data/start.js` explain the format.
 
 ## Look at it
 

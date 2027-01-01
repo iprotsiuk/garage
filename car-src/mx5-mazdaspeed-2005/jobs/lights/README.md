@@ -116,7 +116,7 @@ Only what is still open. Checked against the body of 10:30, the rear body in `ne
 | trunk_opening_frame | clip hole 0.62 | -49.55, 285.43, 8.13 | -0.00, -0.14, -0.99 | lamp_loom_rear_clips 13 |
 
 ## Back-up light switch
-Ours stays: `lamp_reverse_switch` on the passenger's side at (-6.05, 77.5, -44.5). The one in the gearbox file goes out, see above. The place keeps its tag "Check on car".
+Ours stays: `lamp_reverse_switch` on the passenger's side at (-6.05, 77.5, -44.5). The one in the gearbox file goes out, see above. The place keeps its tag "*".
 
 ## From the manual
 Wire colors, ends, fuses, connectors: pages 3591 (headlights), 3593 (parking, tail, plate), 3594 (fog), 3596 (turn, hazard), 3597 (back-up), 3598 (brake), 3589 (indicators), 3625 (grounds), 3576 to 3578 (fuses, connectors).

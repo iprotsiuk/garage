@@ -10,7 +10,7 @@ for n,a in enumerate(G['bolts'],1):
     c=dict(type='thread',on='shift.lever',dir=[0,0,1],size=.6,src='manual 2484',by='itself')
     J[f'shift.lever_bolt.{n}']=dict(a='gearbox',b='dash_shift_lever_bolts',at=b0(a,-.6),**c)
     J[f'shift.lever_bolt_head.{n}']=dict(a='dash_shift_dust_boot',b='dash_shift_lever_bolts',at=b0(a,.5),**{**c,'type':'rest','size':1.2,'by':'rests'})
-J['shift.dust_boot']=dict(a='dash_shift_lever',b='dash_shift_dust_boot',type='face',on='shift.lever',at=[0,0,.3],dir=[0,0,1],size=[6.4,6.4],src='manual 2484, shape estimate',by='dash_shift_lever_bolts')
+J['shift.dust_boot']=dict(a='dash_shift_lever_plate',b='dash_shift_dust_boot',type='face',on='shift.lever',at=[0,0,.3],dir=[0,0,1],size=[6.4,6.4],src='manual 2484, shape estimate',by='dash_shift_lever_bolts')
 s['by']='dash_shift_lever_bolts';s['type']='bore';s['src']='manual 2484, scan'
 J['dash.crossbar_lower_l'].update(by='itself',note='the dashboard comes off as one piece with its metal frame (manual 3116)');J['dash.crossbar_lower_r'].update(by='itself',note='as left')
 J['cluster.hood_clip.1']['at']=[35.25,79.1,7.2];J['cluster.hood_pin']['at']=[36.95,79.1,7.2]

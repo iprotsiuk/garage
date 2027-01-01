@@ -4,7 +4,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Everything that may be at the top of the repo, and what it is for
 const TOP = {
-  '.github': 'forms, checks and owners on GitHub', '.gitattributes': 'which files go through Git LFS', '.gitignore': 'what stays out', '.lfsconfig': 'no downloads on clone', '.editorconfig': 'indents and line ends',
+  '.claude': 'skills: how to do one kind of work, for any agent', '.github': 'forms, checks and owners on GitHub', '.gitattributes': 'which files go through Git LFS', '.gitignore': 'what stays out', '.lfsconfig': 'no downloads on clone', '.editorconfig': 'indents and line ends',
   'README.md': 'for people who find the repo', 'AGENTS.md': 'how the repo works', 'CLAUDE.md': 'points to AGENTS.md', 'CONTRIBUTING.md': 'how to send a change', 'MAINTAINING.md': 'how the owner’s threads work',
   'GOVERNANCE.md': 'who decides, and what happens if the owner leaves', 'CONTRIBUTORS.md': 'who built what', 'SECURITY.md': 'how to report a security problem', 'CODE_OF_CONDUCT.md': 'how people treat each other', 'LICENSE': 'MIT, for the code', 'LICENSE-CC-BY-SA': 'for models, jobs and parts', 'THIRD-PARTY.md': 'licenses of what others made', 'VERSIONS.md': 'versions of the app, written by update.py',
   'index.html': 'the app’s page', 'app.css': 'the app’s look', 'js': 'the app’s code, the same for every car', 'lib': 'libraries by others',
@@ -29,6 +29,9 @@ let bad = 0; const no = (...a) => { bad++; console.log('WRONG', ...a); };
 
 // 1. The top of the repo
 for (const t of new Set(files.map(f => f.split('/')[0]))) if (!(t in TOP)) no(`${t}: has no place at the top of the repo. Folders and what goes in them: AGENTS.md, "Where things are"`);
+
+// A skill is a text. Settings, hooks and commands in .claude/ would run on the computer of whoever opens the repo
+for (const f of files.filter(f => f.startsWith('.claude/') && !/^\.claude\/skills\/[a-z0-9-]+\/[\w-]+\.md$/.test(f))) no(`${f}: only .claude/skills/NAME/*.md may be in .claude/`);
 
 // 2. No copies. By git's own hash, so that a 3D file and the pointer to it count as the same
 const same = {};
@@ -58,7 +61,7 @@ for (const f of files.filter(f => /^js\/.*\.js$/.test(f))) {
 }
 
 // 5. Guides stay short, and what they point to exists. Capitals such as KEY or JOB stand for a name
-const GUIDES = files.filter(f => /^[^/]+\.md$|^docs\/.*\.md$|^car-src\/([^/]+\/)?README\.md$/.test(f) && f !== 'VERSIONS.md');
+const GUIDES = files.filter(f => /^[^/]+\.md$|^docs\/.*\.md$|^car-src\/([^/]+\/)?README\.md$|^\.claude\/skills\/.*\.md$/.test(f) && f !== 'VERSIONS.md');
 // data/ and model/ in a guide are in a car's folder, and the examples are the first car's
 const there = (f, p) => [p, at(f, p), ...(/^(data|model)\//.test(p) ? [FIRST + p] : [])].some(q => !q.startsWith('../') && fs.existsSync(path.join(ROOT, q)));
 for (const f of GUIDES) {

@@ -1,0 +1,5627 @@
+{
+ "ecu.ecu_relay_coil_e.0.a": {
+  "a": "fuse_box",
+  "b": "ecu_relay_coil_e",
+  "type": "plug",
+  "at": [
+   -59.15,
+   36.65,
+   -6.8
+  ],
+  "dir": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_coil_e.0.b": {
+  "a": "pwr_x08_e",
+  "b": "ecu_relay_coil_e",
+  "type": "plug",
+  "at": [
+   -63.26,
+   37.2,
+   -15.6
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_out_e.0.a": {
+  "a": "fuse_box",
+  "b": "ecu_relay_out_e",
+  "type": "plug",
+  "at": [
+   -58.6,
+   36.7,
+   -6.8
+  ],
+  "dir": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_out_e.0.b": {
+  "a": "pwr_x08_e",
+  "b": "ecu_relay_out_e",
+  "type": "plug",
+  "at": [
+   -62.78,
+   37.2,
+   -12.32
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_fuel_power_e.0.a": {
+  "a": "fuse_box",
+  "b": "ecu_fuel_power_e",
+  "type": "plug",
+  "at": [
+   -58.05,
+   36.7,
+   -6.8
+  ],
+  "dir": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_fuel_power_e.0.b": {
+  "a": "pwr_x08_e",
+  "b": "ecu_fuel_power_e",
+  "type": "plug",
+  "at": [
+   -63.26,
+   37.2,
+   -12.32
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_coil_f.0.a": {
+  "a": "pwr_x08_f",
+  "b": "ecu_relay_coil_f",
+  "type": "plug",
+  "at": [
+   -63.26,
+   32.8,
+   -15.6
+  ],
+  "dir": [
+   -0.0,
+   -1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_coil_f.0.b": {
+  "a": "pwr_x04_f",
+  "b": "ecu_relay_coil_f",
+  "type": "plug",
+  "at": [
+   56.5,
+   84.06,
+   -1.98
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_out_f.0.a": {
+  "a": "pwr_x08_f",
+  "b": "ecu_relay_out_f",
+  "type": "plug",
+  "at": [
+   -62.78,
+   32.8,
+   -12.32
+  ],
+  "dir": [
+   -0.0,
+   -1.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_out_f.0.b": {
+  "a": "pwr_x04_f",
+  "b": "ecu_relay_out_f",
+  "type": "plug",
+  "at": [
+   56.5,
+   83.4,
+   -3.45
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_fuel_power_f.0.a": {
+  "a": "pwr_x08_f",
+  "b": "ecu_fuel_power_f",
+  "type": "plug",
+  "at": [
+   -63.26,
+   32.8,
+   -12.32
+  ],
+  "dir": [
+   -0.0,
+   -1.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_fuel_power_f.0.b": {
+  "a": "pwr_x04_f",
+  "b": "ecu_fuel_power_f",
+  "type": "plug",
+  "at": [
+   56.5,
+   86.95,
+   -3.45
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_fuel_power_f.1.a": {
+  "a": "ecu_fuel_power_f",
+  "b": "ecu_fuel_power_f",
+  "type": "weld",
+  "at": [
+   54.728,
+   84.329,
+   -3.78
+  ],
+  "dir": [
+   0.016,
+   -0.994,
+   -0.106
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_fuel_power_f.1.b": {
+  "a": "fuel_pump_relay",
+  "b": "ecu_fuel_power_f",
+  "type": "plug",
+  "at": [
+   30.25,
+   65.4,
+   -19.8
+  ],
+  "dir": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_fuel_power_f.2.a": {
+  "a": "ecu_fuel_power_f",
+  "b": "ecu_fuel_power_f",
+  "type": "weld",
+  "at": [
+   31.801,
+   68.262,
+   -21.143
+  ],
+  "dir": [
+   0.482,
+   0.791,
+   0.377
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_fuel_power_f.2.b": {
+  "a": "fuel_pump_relay",
+  "b": "ecu_fuel_power_f",
+  "type": "plug",
+  "at": [
+   31.75,
+   65.4,
+   -19.8
+  ],
+  "dir": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_pump_control_f.0.a": {
+  "a": "pwr_x04_f",
+  "b": "ecu_pump_control_f",
+  "type": "plug",
+  "at": [
+   56.5,
+   84.78,
+   -3.73
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_pump_control_f.0.b": {
+  "a": "fuel_pump_relay",
+  "b": "ecu_pump_control_f",
+  "type": "plug",
+  "at": [
+   30.25,
+   66.6,
+   -19.8
+  ],
+  "dir": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_memory_f.0.a": {
+  "a": "wire_fuse_block",
+  "b": "ecu_memory_f",
+  "type": "plug",
+  "at": [
+   62.36,
+   71.1,
+   -31.38
+  ],
+  "dir": [
+   -0.0,
+   -1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_memory_f.0.b": {
+  "a": "pwr_x04_f",
+  "b": "ecu_memory_f",
+  "type": "plug",
+  "at": [
+   56.5,
+   84.06,
+   -4.45
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ignition_f.0.a": {
+  "a": "wire_fuse_block",
+  "b": "ecu_ignition_f",
+  "type": "plug",
+  "at": [
+   65.26,
+   71.1,
+   -26.94
+  ],
+  "dir": [
+   -0.0,
+   -1.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ignition_f.0.b": {
+  "a": "pwr_x04_f",
+  "b": "ecu_ignition_f",
+  "type": "plug",
+  "at": [
+   56.5,
+   85.26,
+   -3.73
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_pump_power_f.0.a": {
+  "a": "fuel_pump_relay",
+  "b": "ecu_pump_power_f",
+  "type": "plug",
+  "at": [
+   31.75,
+   66.6,
+   -19.8
+  ],
+  "dir": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_pump_power_f.0.b": {
+  "a": "wire_x07_f",
+  "b": "ecu_pump_power_f",
+  "type": "plug",
+  "at": [
+   69.95,
+   194.9,
+   -22.425
+  ],
+  "dir": [
+   -0.032,
+   -0.999,
+   -0.028
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_pump_power_r.0.a": {
+  "a": "wire_x07_rear",
+  "b": "ecu_pump_power_r",
+  "type": "plug",
+  "at": [
+   69.95,
+   199.3,
+   -22.425
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_pump_power_r.0.b": {
+  "a": "fuel_pump_cover",
+  "b": "ecu_pump_power_r",
+  "type": "plug",
+  "at": [
+   11.8,
+   209.28,
+   -18.33
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_pump_ground.0.a": {
+  "a": "fuel_pump_cover",
+  "b": "ecu_pump_ground",
+  "type": "plug",
+  "at": [
+   11.8,
+   209.7,
+   -18.33
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_pump_ground.0.b": {
+  "a": "lamp_ground_rear",
+  "b": "ecu_pump_ground",
+  "type": "plug",
+  "at": [
+   -38.01,
+   233.351,
+   -10.14
+  ],
+  "dir": [
+   -0.0,
+   -0.57,
+   -0.822
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_coil_em.0.a": {
+  "a": "pwr_x04_em",
+  "b": "ecu_relay_coil_em",
+  "type": "plug",
+  "at": [
+   60.7,
+   84.06,
+   -1.98
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_coil_em.0.b": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_relay_coil_em",
+  "type": "plug",
+  "at": [
+   63.4,
+   60.6,
+   -26.65
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_out_em.0.a": {
+  "a": "pwr_x04_em",
+  "b": "ecu_relay_out_em",
+  "type": "plug",
+  "at": [
+   60.7,
+   83.4,
+   -3.45
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_relay_out_em.0.b": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_relay_out_em",
+  "type": "plug",
+  "at": [
+   62.98,
+   60.6,
+   -28.4
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_memory_em.0.a": {
+  "a": "pwr_x04_em",
+  "b": "ecu_memory_em",
+  "type": "plug",
+  "at": [
+   60.7,
+   84.06,
+   -4.45
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_memory_em.0.b": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_memory_em",
+  "type": "plug",
+  "at": [
+   63.4,
+   60.6,
+   -28.4
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ignition_em.0.a": {
+  "a": "pwr_x04_em",
+  "b": "ecu_ignition_em",
+  "type": "plug",
+  "at": [
+   60.7,
+   85.26,
+   -3.73
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ignition_em.0.b": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_ignition_em",
+  "type": "plug",
+  "at": [
+   63.4,
+   60.6,
+   -29.9
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_pump_control_em.0.a": {
+  "a": "pwr_x04_em",
+  "b": "ecu_pump_control_em",
+  "type": "plug",
+  "at": [
+   60.7,
+   84.78,
+   -3.73
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_pump_control_em.0.b": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_pump_control_em",
+  "type": "plug",
+  "at": [
+   62.98,
+   60.6,
+   -22.5
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_coil_1.0.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_coil_1",
+  "type": "plug",
+  "at": [
+   63.82,
+   60.6,
+   -26.95
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_coil_1.0.b": {
+  "a": "ignition_coils",
+  "b": "ecu_coil_1",
+  "type": "plug",
+  "at": [
+   -0.701,
+   45.472,
+   -1.75
+  ],
+  "dir": [
+   -0.975,
+   0.222,
+   -0.012
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_coil_2.0.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_coil_2",
+  "type": "plug",
+  "at": [
+   63.82,
+   60.6,
+   -26.65
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_coil_2.0.b": {
+  "a": "ignition_coils",
+  "b": "ecu_coil_2",
+  "type": "plug",
+  "at": [
+   -0.757,
+   45.239,
+   -1.51
+  ],
+  "dir": [
+   -0.975,
+   0.222,
+   -0.012
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_coil_power.0.a": {
+  "a": "ecu_ignition_em",
+  "b": "ecu_coil_power",
+  "type": "weld",
+  "at": [
+   58.9,
+   76.733,
+   -13.543
+  ],
+  "dir": [
+   0.145,
+   -0.462,
+   -0.875
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_coil_power.0.b": {
+  "a": "ignition_coils",
+  "b": "ecu_coil_power",
+  "type": "plug",
+  "at": [
+   -0.808,
+   45.004,
+   -1.75
+  ],
+  "dir": [
+   -0.975,
+   0.222,
+   -0.012
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_coil_ground.0.a": {
+  "a": "ignition_coils",
+  "b": "ecu_coil_ground",
+  "type": "plug",
+  "at": [
+   -0.752,
+   45.238,
+   -1.99
+  ],
+  "dir": [
+   -0.975,
+   0.22,
+   -0.012
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_coil_ground.0.b": {
+  "a": "ecu_x15_em",
+  "b": "ecu_coil_ground",
+  "type": "plug",
+  "at": [
+   -12.116,
+   -1.81,
+   -13.135
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_power_em.0.a": {
+  "a": "pwr_x04_em",
+  "b": "ecu_injector_power_em",
+  "type": "plug",
+  "at": [
+   60.7,
+   86.95,
+   -3.45
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_power_em.0.b": {
+  "a": "ecu_x14_em",
+  "b": "ecu_injector_power_em",
+  "type": "plug",
+  "at": [
+   -13.566,
+   1.35,
+   -11.275
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_1_em.0.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_injector_1_em",
+  "type": "plug",
+  "at": [
+   62.98,
+   60.6,
+   -23.7
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_1_em.0.b": {
+  "a": "ecu_x14_em",
+  "b": "ecu_injector_1_em",
+  "type": "plug",
+  "at": [
+   -13.566,
+   1.35,
+   -10.835
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_1.0.a": {
+  "a": "ecu_x14_inj",
+  "b": "ecu_injector_1",
+  "type": "plug",
+  "at": [
+   -16.666,
+   1.35,
+   -10.835
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_1.0.b": {
+  "a": "ecu_injector_plug_1",
+  "b": "ecu_injector_1",
+  "type": "plug",
+  "at": [
+   -14.54,
+   7.8,
+   -11.207
+  ],
+  "dir": [
+   -0.999,
+   -0.0,
+   0.036
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_2_em.0.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_injector_2_em",
+  "type": "plug",
+  "at": [
+   62.98,
+   60.6,
+   -23.4
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_2_em.0.b": {
+  "a": "ecu_x14_em",
+  "b": "ecu_injector_2_em",
+  "type": "plug",
+  "at": [
+   -13.566,
+   1.79,
+   -10.835
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_2.0.a": {
+  "a": "ecu_x14_inj",
+  "b": "ecu_injector_2",
+  "type": "plug",
+  "at": [
+   -16.666,
+   1.79,
+   -10.835
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_2.0.b": {
+  "a": "ecu_injector_plug_2",
+  "b": "ecu_injector_2",
+  "type": "plug",
+  "at": [
+   -14.54,
+   16.8,
+   -11.207
+  ],
+  "dir": [
+   -0.999,
+   -0.0,
+   0.036
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_3_em.0.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_injector_3_em",
+  "type": "plug",
+  "at": [
+   62.98,
+   60.6,
+   -23.1
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_3_em.0.b": {
+  "a": "ecu_x14_em",
+  "b": "ecu_injector_3_em",
+  "type": "plug",
+  "at": [
+   -13.566,
+   2.67,
+   -10.835
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_3.0.a": {
+  "a": "ecu_x14_inj",
+  "b": "ecu_injector_3",
+  "type": "plug",
+  "at": [
+   -16.666,
+   2.67,
+   -10.835
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_3.0.b": {
+  "a": "ecu_injector_plug_3",
+  "b": "ecu_injector_3",
+  "type": "plug",
+  "at": [
+   -14.54,
+   25.8,
+   -11.207
+  ],
+  "dir": [
+   -0.999,
+   -0.0,
+   0.036
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_4_em.0.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_injector_4_em",
+  "type": "plug",
+  "at": [
+   62.98,
+   60.6,
+   -22.8
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_4_em.0.b": {
+  "a": "ecu_x14_em",
+  "b": "ecu_injector_4_em",
+  "type": "plug",
+  "at": [
+   -13.566,
+   2.67,
+   -11.275
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_4.0.a": {
+  "a": "ecu_x14_inj",
+  "b": "ecu_injector_4",
+  "type": "plug",
+  "at": [
+   -16.666,
+   2.67,
+   -11.275
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_4.0.b": {
+  "a": "ecu_injector_plug_4",
+  "b": "ecu_injector_4",
+  "type": "plug",
+  "at": [
+   -14.54,
+   34.8,
+   -11.207
+  ],
+  "dir": [
+   -0.999,
+   -0.0,
+   0.036
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_power.0.a": {
+  "a": "ecu_x14_inj",
+  "b": "ecu_injector_power",
+  "type": "plug",
+  "at": [
+   -16.666,
+   1.35,
+   -11.275
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_power.0.b": {
+  "a": "ecu_injector_plug_4",
+  "b": "ecu_injector_power",
+  "type": "plug",
+  "at": [
+   -14.54,
+   35.4,
+   -11.207
+  ],
+  "dir": [
+   -0.999,
+   -0.0,
+   0.036
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_power.1.a": {
+  "a": "ecu_injector_power",
+  "b": "ecu_injector_power",
+  "type": "weld",
+  "at": [
+   -17.775,
+   6.772,
+   -12.813
+  ],
+  "dir": [
+   -0.029,
+   -0.898,
+   0.439
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_injector_power.1.b": {
+  "a": "ecu_injector_plug_1",
+  "b": "ecu_injector_power",
+  "type": "plug",
+  "at": [
+   -14.54,
+   8.4,
+   -11.207
+  ],
+  "dir": [
+   -0.999,
+   -0.0,
+   0.034
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_power.2.a": {
+  "a": "ecu_injector_power",
+  "b": "ecu_injector_power",
+  "type": "weld",
+  "at": [
+   -18.193,
+   15.823,
+   -13.015
+  ],
+  "dir": [
+   -0.266,
+   -0.945,
+   0.19
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_injector_power.2.b": {
+  "a": "ecu_injector_plug_2",
+  "b": "ecu_injector_power",
+  "type": "plug",
+  "at": [
+   -14.54,
+   17.4,
+   -11.207
+  ],
+  "dir": [
+   -0.999,
+   -0.0,
+   0.036
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_injector_power.3.a": {
+  "a": "ecu_injector_power",
+  "b": "ecu_injector_power",
+  "type": "weld",
+  "at": [
+   -17.291,
+   24.676,
+   -13.506
+  ],
+  "dir": [
+   -0.152,
+   -0.983,
+   -0.104
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_injector_power.3.b": {
+  "a": "ecu_injector_plug_3",
+  "b": "ecu_injector_power",
+  "type": "plug",
+  "at": [
+   -14.54,
+   26.4,
+   -11.207
+  ],
+  "dir": [
+   -0.999,
+   -0.0,
+   0.036
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_coil_ground_inj.0.a": {
+  "a": "ecu_x15_inj",
+  "b": "ecu_coil_ground_inj",
+  "type": "plug",
+  "at": [
+   -15.216,
+   -1.81,
+   -13.135
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_coil_ground_inj.0.b": {
+  "a": "ecu_ground_9",
+  "b": "ecu_coil_ground_inj",
+  "type": "plug",
+  "at": [
+   -8.45,
+   41.38,
+   -10.6
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_cam_signal.0.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_cam_signal",
+  "type": "plug",
+  "at": [
+   63.4,
+   60.6,
+   -25.15
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_cam_signal.0.b": {
+  "a": "cam_sensor",
+  "b": "ecu_cam_signal",
+  "type": "plug",
+  "at": [
+   -9.262,
+   -5.971,
+   -9.037
+  ],
+  "dir": [
+   -0.206,
+   -0.158,
+   -0.966
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_crank_signal.0.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_crank_signal",
+  "type": "plug",
+  "at": [
+   63.4,
+   60.6,
+   -24.85
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_crank_signal.0.b": {
+  "a": "crank_sensor_connector",
+  "b": "ecu_crank_signal",
+  "type": "plug",
+  "at": [
+   10.181,
+   -1.401,
+   -24.09
+  ],
+  "dir": [
+   0.412,
+   0.243,
+   -0.878
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_air_signal.0.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_air_signal",
+  "type": "plug",
+  "at": [
+   63.4,
+   60.6,
+   -29.3
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_air_signal.0.b": {
+  "a": "maf_sensor",
+  "b": "ecu_air_signal",
+  "type": "plug",
+  "at": [
+   24.8,
+   0.05,
+   -3.3
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_sensor_power.0.a": {
+  "a": "ecu_relay_out_em",
+  "b": "ecu_sensor_power",
+  "type": "weld",
+  "at": [
+   58.811,
+   76.004,
+   -13.131
+  ],
+  "dir": [
+   0.291,
+   -0.202,
+   -0.935
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_sensor_power.0.b": {
+  "a": "maf_sensor",
+  "b": "ecu_sensor_power",
+  "type": "plug",
+  "at": [
+   24.8,
+   -0.35,
+   -3.3
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_sensor_power.1.a": {
+  "a": "ecu_sensor_power",
+  "b": "ecu_sensor_power",
+  "type": "weld",
+  "at": [
+   -11.977,
+   -4.218,
+   -13.03
+  ],
+  "dir": [
+   -0.85,
+   0.094,
+   0.518
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_sensor_power.1.b": {
+  "a": "cam_sensor",
+  "b": "ecu_sensor_power",
+  "type": "plug",
+  "at": [
+   -9.512,
+   -5.971,
+   -9.037
+  ],
+  "dir": [
+   -0.229,
+   -0.152,
+   -0.961
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_sensor_power.2.a": {
+  "a": "ecu_sensor_power",
+  "b": "ecu_sensor_power",
+  "type": "weld",
+  "at": [
+   9.092,
+   -5.584,
+   -15.896
+  ],
+  "dir": [
+   -0.893,
+   0.202,
+   0.401
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_sensor_power.2.b": {
+  "a": "crank_sensor_connector",
+  "b": "ecu_sensor_power",
+  "type": "plug",
+  "at": [
+   9.961,
+   -1.401,
+   -24.09
+  ],
+  "dir": [
+   0.365,
+   0.214,
+   -0.906
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_sensor_ground.0.a": {
+  "a": "ecu_x16",
+  "b": "ecu_sensor_ground",
+  "type": "plug",
+  "at": [
+   49.85,
+   76.25,
+   -14.47
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_sensor_ground.0.b": {
+  "a": "maf_sensor",
+  "b": "ecu_sensor_ground",
+  "type": "plug",
+  "at": [
+   24.8,
+   0.5,
+   -3.3
+  ],
+  "dir": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_sensor_ground.1.a": {
+  "a": "ecu_sensor_ground",
+  "b": "ecu_sensor_ground",
+  "type": "weld",
+  "at": [
+   -11.757,
+   -4.003,
+   -12.957
+  ],
+  "dir": [
+   -0.896,
+   0.082,
+   0.437
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_sensor_ground.1.b": {
+  "a": "cam_sensor",
+  "b": "ecu_sensor_ground",
+  "type": "plug",
+  "at": [
+   -9.012,
+   -5.971,
+   -9.037
+  ],
+  "dir": [
+   -0.194,
+   -0.143,
+   -0.97
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_sensor_ground.2.a": {
+  "a": "ecu_sensor_ground",
+  "b": "ecu_sensor_ground",
+  "type": "weld",
+  "at": [
+   9.351,
+   -5.509,
+   -15.733
+  ],
+  "dir": [
+   -0.902,
+   0.169,
+   0.397
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "weld"
+ },
+ "ecu.ecu_sensor_ground.2.b": {
+  "a": "crank_sensor_connector",
+  "b": "ecu_sensor_ground",
+  "type": "plug",
+  "at": [
+   10.401,
+   -1.401,
+   -24.09
+  ],
+  "dir": [
+   0.529,
+   0.208,
+   -0.823
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ground_link.0.a": {
+  "a": "ecu_x16",
+  "b": "ecu_ground_link",
+  "type": "plug",
+  "at": [
+   49.85,
+   75.81,
+   -14.47
+  ],
+  "dir": [
+   1.0,
+   -0.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ground_link.0.b": {
+  "a": "ecu_ground_5",
+  "b": "ecu_ground_link",
+  "type": "plug",
+  "at": [
+   -18.058,
+   4.668,
+   -8.494
+  ],
+  "dir": [
+   0.825,
+   -0.016,
+   0.565
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ground.0.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_ground",
+  "type": "plug",
+  "at": [
+   62.98,
+   60.6,
+   -27.25
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ground.0.b": {
+  "a": "ecu_ground_5",
+  "b": "ecu_ground",
+  "type": "plug",
+  "at": [
+   -18.058,
+   5.808,
+   -8.462
+  ],
+  "dir": [
+   0.825,
+   -0.016,
+   0.565
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ground.1.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_ground",
+  "type": "plug",
+  "at": [
+   63.4,
+   60.6,
+   -27.25
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ground.1.b": {
+  "a": "ecu_ground_5",
+  "b": "ecu_ground",
+  "type": "plug",
+  "at": [
+   -18.058,
+   5.428,
+   -8.473
+  ],
+  "dir": [
+   0.825,
+   -0.016,
+   0.565
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ground.2.a": {
+  "a": "pwr_pcm_plug",
+  "b": "ecu_ground",
+  "type": "plug",
+  "at": [
+   62.98,
+   60.6,
+   -31.7
+  ],
+  "dir": [
+   -0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_ground.2.b": {
+  "a": "ecu_ground_5",
+  "b": "ecu_ground",
+  "type": "plug",
+  "at": [
+   -18.058,
+   5.048,
+   -8.483
+  ],
+  "dir": [
+   0.825,
+   -0.016,
+   0.565
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front.on.ecu_fuel_power_f": {
+  "a": "ecu_fuel_power_f",
+  "b": "ecu_loom_front",
+  "type": "rest",
+  "at": [
+   -62.533,
+   31.889,
+   -12.435
+  ],
+  "dir": [
+   0.677,
+   0.727,
+   0.111
+  ],
+  "size": 1.36,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_front.on.ecu_ignition_f": {
+  "a": "ecu_ignition_f",
+  "b": "ecu_loom_front",
+  "type": "rest",
+  "at": [
+   64.775,
+   69.377,
+   -27.558
+  ],
+  "dir": [
+   -0.52,
+   -0.713,
+   -0.471
+  ],
+  "size": 0.52,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_front.on.ecu_memory_f": {
+  "a": "ecu_memory_f",
+  "b": "ecu_loom_front",
+  "type": "rest",
+  "at": [
+   63.872,
+   67.981,
+   -27.577
+  ],
+  "dir": [
+   -0.398,
+   -0.726,
+   0.562
+  ],
+  "size": 0.69,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_front.on.ecu_pump_control_f": {
+  "a": "ecu_pump_control_f",
+  "b": "ecu_loom_front",
+  "type": "rest",
+  "at": [
+   54.336,
+   84.926,
+   -1.924
+  ],
+  "dir": [
+   0.021,
+   -0.52,
+   0.854
+  ],
+  "size": 0.68,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_front.on.ecu_pump_power_f": {
+  "a": "ecu_pump_power_f",
+  "b": "ecu_loom_front",
+  "type": "rest",
+  "at": [
+   41.458,
+   75.762,
+   -12.962
+  ],
+  "dir": [
+   -0.77,
+   -0.518,
+   -0.372
+  ],
+  "size": 0.9,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_front.on.ecu_relay_coil_f": {
+  "a": "ecu_relay_coil_f",
+  "b": "ecu_loom_front",
+  "type": "rest",
+  "at": [
+   -62.533,
+   31.889,
+   -12.435
+  ],
+  "dir": [
+   0.677,
+   0.727,
+   0.111
+  ],
+  "size": 1.36,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_front.on.ecu_relay_out_f": {
+  "a": "ecu_relay_out_f",
+  "b": "ecu_loom_front",
+  "type": "rest",
+  "at": [
+   -62.533,
+   31.889,
+   -12.435
+  ],
+  "dir": [
+   0.677,
+   0.727,
+   0.111
+  ],
+  "size": 1.36,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_air_signal": {
+  "a": "ecu_air_signal",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_cam_signal": {
+  "a": "ecu_cam_signal",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_coil_1": {
+  "a": "ecu_coil_1",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_coil_2": {
+  "a": "ecu_coil_2",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_coil_power": {
+  "a": "ecu_coil_power",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   57.291,
+   76.701,
+   -12.751
+  ],
+  "dir": [
+   -0.925,
+   0.21,
+   0.318
+  ],
+  "size": 1.96,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_crank_signal": {
+  "a": "ecu_crank_signal",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_ground": {
+  "a": "ecu_ground",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_ground_link": {
+  "a": "ecu_ground_link",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   50.184,
+   76.462,
+   -12.255
+  ],
+  "dir": [
+   -0.97,
+   -0.241,
+   0.04
+  ],
+  "size": 1.76,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_ignition_em": {
+  "a": "ecu_ignition_em",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_injector_1_em": {
+  "a": "ecu_injector_1_em",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_injector_2_em": {
+  "a": "ecu_injector_2_em",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_injector_3_em": {
+  "a": "ecu_injector_3_em",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_injector_4_em": {
+  "a": "ecu_injector_4_em",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_injector_power_em": {
+  "a": "ecu_injector_power_em",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   57.291,
+   76.701,
+   -12.751
+  ],
+  "dir": [
+   -0.925,
+   0.21,
+   0.318
+  ],
+  "size": 1.96,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_memory_em": {
+  "a": "ecu_memory_em",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_pump_control_em": {
+  "a": "ecu_pump_control_em",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_relay_coil_em": {
+  "a": "ecu_relay_coil_em",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_relay_out_em": {
+  "a": "ecu_relay_out_em",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   62.961,
+   64.545,
+   -22.924
+  ],
+  "dir": [
+   -0.36,
+   0.565,
+   0.743
+  ],
+  "size": 1.79,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_sensor_ground": {
+  "a": "ecu_sensor_ground",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   50.44,
+   76.523,
+   -12.268
+  ],
+  "dir": [
+   -0.976,
+   -0.217,
+   0.024
+  ],
+  "size": 1.76,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_em.on.ecu_sensor_power": {
+  "a": "ecu_sensor_power",
+  "b": "ecu_loom_em",
+  "type": "rest",
+  "at": [
+   56.825,
+   76.783,
+   -12.584
+  ],
+  "dir": [
+   -0.952,
+   0.125,
+   0.278
+  ],
+  "size": 1.96,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_air_signal": {
+  "a": "ecu_air_signal",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   14.612,
+   -4.711,
+   -16.781
+  ],
+  "dir": [
+   0.735,
+   0.446,
+   0.51
+  ],
+  "size": 0.57,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_coil_ground": {
+  "a": "ecu_coil_ground",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   -13.421,
+   -0.4,
+   -9.625
+  ],
+  "dir": [
+   0.565,
+   -0.421,
+   -0.71
+  ],
+  "size": 0.36,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_ground": {
+  "a": "ecu_ground",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   -16.564,
+   4.176,
+   -8.066
+  ],
+  "dir": [
+   -0.306,
+   0.952,
+   0.024
+  ],
+  "size": 0.94,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_ground_link": {
+  "a": "ecu_ground_link",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   -16.564,
+   4.176,
+   -8.066
+  ],
+  "dir": [
+   -0.306,
+   0.952,
+   0.024
+  ],
+  "size": 0.94,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_injector_1_em": {
+  "a": "ecu_injector_1_em",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   -13.886,
+   3.801,
+   -7.647
+  ],
+  "dir": [
+   0.388,
+   -0.42,
+   -0.82
+  ],
+  "size": 0.94,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_injector_2_em": {
+  "a": "ecu_injector_2_em",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   -13.886,
+   3.801,
+   -7.647
+  ],
+  "dir": [
+   0.388,
+   -0.42,
+   -0.82
+  ],
+  "size": 0.94,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_injector_3_em": {
+  "a": "ecu_injector_3_em",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   -13.886,
+   3.801,
+   -7.647
+  ],
+  "dir": [
+   0.388,
+   -0.42,
+   -0.82
+  ],
+  "size": 0.94,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_injector_4_em": {
+  "a": "ecu_injector_4_em",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   -13.886,
+   3.801,
+   -7.647
+  ],
+  "dir": [
+   0.388,
+   -0.42,
+   -0.82
+  ],
+  "size": 0.94,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_injector_power_em": {
+  "a": "ecu_injector_power_em",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   -13.886,
+   3.801,
+   -7.647
+  ],
+  "dir": [
+   0.388,
+   -0.42,
+   -0.82
+  ],
+  "size": 0.94,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_sensor_ground": {
+  "a": "ecu_sensor_ground",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   14.612,
+   -4.711,
+   -16.781
+  ],
+  "dir": [
+   0.735,
+   0.446,
+   0.51
+  ],
+  "size": 0.57,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_engine.on.ecu_sensor_power": {
+  "a": "ecu_sensor_power",
+  "b": "ecu_loom_engine",
+  "type": "rest",
+  "at": [
+   14.612,
+   -4.711,
+   -16.781
+  ],
+  "dir": [
+   0.735,
+   0.446,
+   0.51
+  ],
+  "size": 0.57,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_injectors.on.ecu_coil_ground_inj": {
+  "a": "ecu_coil_ground_inj",
+  "b": "ecu_loom_injectors",
+  "type": "rest",
+  "at": [
+   -16.94,
+   -0.846,
+   -12.771
+  ],
+  "dir": [
+   -0.305,
+   0.86,
+   0.408
+  ],
+  "size": 0.45,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_injectors.on.ecu_injector_1": {
+  "a": "ecu_injector_1",
+  "b": "ecu_loom_injectors",
+  "type": "rest",
+  "at": [
+   -17.871,
+   1.973,
+   -11.361
+  ],
+  "dir": [
+   -0.186,
+   0.899,
+   0.396
+  ],
+  "size": 1.16,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_injectors.on.ecu_injector_2": {
+  "a": "ecu_injector_2",
+  "b": "ecu_loom_injectors",
+  "type": "rest",
+  "at": [
+   -17.938,
+   2.203,
+   -11.28
+  ],
+  "dir": [
+   -0.161,
+   0.928,
+   0.336
+  ],
+  "size": 1.19,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_injectors.on.ecu_injector_3": {
+  "a": "ecu_injector_3",
+  "b": "ecu_loom_injectors",
+  "type": "rest",
+  "at": [
+   -18.08,
+   2.934,
+   -11.182
+  ],
+  "dir": [
+   -0.069,
+   0.997,
+   0.045
+  ],
+  "size": 1.23,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_injectors.on.ecu_injector_4": {
+  "a": "ecu_injector_4",
+  "b": "ecu_loom_injectors",
+  "type": "rest",
+  "at": [
+   -18.08,
+   2.934,
+   -11.182
+  ],
+  "dir": [
+   -0.069,
+   0.997,
+   0.045
+  ],
+  "size": 1.23,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_injectors.on.ecu_injector_power": {
+  "a": "ecu_injector_power",
+  "b": "ecu_loom_injectors",
+  "type": "rest",
+  "at": [
+   -17.8,
+   1.748,
+   -11.456
+  ],
+  "dir": [
+   -0.197,
+   0.882,
+   0.427
+  ],
+  "size": 1.11,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_rear.on.ecu_pump_ground": {
+  "a": "ecu_pump_ground",
+  "b": "ecu_loom_rear",
+  "type": "rest",
+  "at": [
+   12.471,
+   210.413,
+   -17.596
+  ],
+  "dir": [
+   -0.788,
+   0.497,
+   0.363
+  ],
+  "size": 0.48,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_rear.on.ecu_pump_power_r": {
+  "a": "ecu_pump_power_r",
+  "b": "ecu_loom_rear",
+  "type": "rest",
+  "at": [
+   69.985,
+   201.052,
+   -22.385
+  ],
+  "dir": [
+   0.052,
+   0.996,
+   0.072
+  ],
+  "size": 0.48,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_loom_front_clips.1.hole": {
+  "a": "inner_fender_right",
+  "b": "ecu_loom_front_clips",
+  "type": "plug",
+  "at": [
+   -64.123,
+   31.802,
+   -12.785
+  ],
+  "dir": [
+   0.86,
+   -0.439,
+   0.259
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.1.strap": {
+  "a": "ecu_loom_front_clips",
+  "b": "ecu_loom_front",
+  "type": "clamp",
+  "at": [
+   -62.114,
+   32.16,
+   -12.406
+  ],
+  "dir": [
+   0.6,
+   0.8,
+   0.015
+  ],
+  "size": 1.34,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.2.hole": {
+  "a": "body",
+  "b": "ecu_loom_front_clips",
+  "type": "plug",
+  "at": [
+   -60.383,
+   54.0,
+   -16.635
+  ],
+  "dir": [
+   -0.153,
+   0.979,
+   -0.134
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.2.strap": {
+  "a": "ecu_loom_front_clips",
+  "b": "ecu_loom_front",
+  "type": "clamp",
+  "at": [
+   -61.079,
+   57.783,
+   -17.303
+  ],
+  "dir": [
+   0.01,
+   0.993,
+   0.116
+  ],
+  "size": 0.75,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.3.hole": {
+  "a": "cowl",
+  "b": "ecu_loom_front_clips",
+  "type": "plug",
+  "at": [
+   -46.959,
+   77.866,
+   -6.0
+  ],
+  "dir": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.3.strap": {
+  "a": "ecu_loom_front_clips",
+  "b": "ecu_loom_front",
+  "type": "clamp",
+  "at": [
+   -46.969,
+   78.038,
+   -7.97
+  ],
+  "dir": [
+   0.988,
+   0.104,
+   0.112
+  ],
+  "size": 0.74,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.4.hole": {
+  "a": "dash_crossbar",
+  "b": "ecu_loom_front_clips",
+  "type": "plug",
+  "at": [
+   27.053,
+   84.355,
+   -8.05
+  ],
+  "dir": [
+   0.0,
+   -0.915,
+   0.404
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.4.strap": {
+  "a": "ecu_loom_front_clips",
+  "b": "ecu_loom_front",
+  "type": "clamp",
+  "at": [
+   27.035,
+   79.567,
+   -5.932
+  ],
+  "dir": [
+   0.965,
+   0.184,
+   0.186
+  ],
+  "size": 0.74,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.5.hole": {
+  "a": "cowl",
+  "b": "ecu_loom_front_clips",
+  "type": "plug",
+  "at": [
+   50.208,
+   80.0,
+   -3.43
+  ],
+  "dir": [
+   -0.0,
+   0.02,
+   -1.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.5.strap": {
+  "a": "ecu_loom_front_clips",
+  "b": "ecu_loom_front",
+  "type": "clamp",
+  "at": [
+   50.21,
+   80.203,
+   -4.972
+  ],
+  "dir": [
+   0.976,
+   0.08,
+   0.202
+  ],
+  "size": 0.76,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.6.hole": {
+  "a": "front_pillar_left",
+  "b": "ecu_loom_front_clips",
+  "type": "plug",
+  "at": [
+   69.3,
+   72.0,
+   -33.016
+  ],
+  "dir": [
+   -0.947,
+   -0.321,
+   -0.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.6.strap": {
+  "a": "ecu_loom_front_clips",
+  "b": "ecu_loom_front",
+  "type": "clamp",
+  "at": [
+   66.117,
+   70.923,
+   -33.016
+  ],
+  "dir": [
+   0.511,
+   0.384,
+   -0.769
+  ],
+  "size": 0.48,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.7.hole": {
+  "a": "sill_left",
+  "b": "ecu_loom_front_clips",
+  "type": "plug",
+  "at": [
+   65.92,
+   164.473,
+   -47.5
+  ],
+  "dir": [
+   0.0,
+   -0.0,
+   1.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.7.strap": {
+  "a": "ecu_loom_front_clips",
+  "b": "ecu_loom_front",
+  "type": "clamp",
+  "at": [
+   65.92,
+   164.473,
+   -46.556
+  ],
+  "dir": [
+   0.006,
+   1.0,
+   0.014
+  ],
+  "size": 0.48,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.8.hole": {
+  "a": "rear_quarter_inner_left",
+  "b": "ecu_loom_front_clips",
+  "type": "plug",
+  "at": [
+   67.405,
+   190.911,
+   -27.189
+  ],
+  "dir": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.8.strap": {
+  "a": "ecu_loom_front_clips",
+  "b": "ecu_loom_front",
+  "type": "clamp",
+  "at": [
+   67.405,
+   189.473,
+   -27.189
+  ],
+  "dir": [
+   -0.065,
+   0.688,
+   0.723
+  ],
+  "size": 0.48,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.9.hole": {
+  "a": "cowl",
+  "b": "ecu_loom_front_clips",
+  "type": "plug",
+  "at": [
+   53.193,
+   79.334,
+   -3.43
+  ],
+  "dir": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_front_clips.9.strap": {
+  "a": "ecu_loom_front_clips",
+  "b": "ecu_loom_front",
+  "type": "clamp",
+  "at": [
+   53.163,
+   79.488,
+   -5.231
+  ],
+  "dir": [
+   -0.709,
+   -0.459,
+   -0.535
+  ],
+  "size": 0.6,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_em_clips.1.hole": {
+  "a": "cowl",
+  "b": "ecu_loom_em_clips",
+  "type": "plug",
+  "at": [
+   3.829,
+   69.573,
+   -6.0
+  ],
+  "dir": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_em_clips.1.strap": {
+  "a": "ecu_loom_em_clips",
+  "b": "ecu_loom_em",
+  "type": "clamp",
+  "at": [
+   3.963,
+   69.453,
+   -7.753
+  ],
+  "dir": [
+   -0.706,
+   -0.708,
+   -0.026
+  ],
+  "size": 1.46,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_em_clips.2.hole": {
+  "a": "body",
+  "b": "ecu_loom_em_clips",
+  "type": "plug",
+  "at": [
+   -11.744,
+   54.0,
+   -5.099
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_em_clips.2.strap": {
+  "a": "ecu_loom_em_clips",
+  "b": "ecu_loom_em",
+  "type": "clamp",
+  "at": [
+   -11.451,
+   55.829,
+   -5.399
+  ],
+  "dir": [
+   -0.678,
+   -0.254,
+   -0.69
+  ],
+  "size": 1.47,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_rear_clips.1.hole": {
+  "a": "rear_quarter_inner_left",
+  "b": "ecu_loom_rear_clips",
+  "type": "plug",
+  "at": [
+   66.3,
+   210.004,
+   -21.898
+  ],
+  "dir": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_rear_clips.1.strap": {
+  "a": "ecu_loom_rear_clips",
+  "b": "ecu_loom_rear",
+  "type": "clamp",
+  "at": [
+   68.146,
+   210.004,
+   -21.898
+  ],
+  "dir": [
+   -0.052,
+   0.999,
+   -0.002
+  ],
+  "size": 0.48,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_rear_clips.2.hole": {
+  "a": "rear_bulkhead",
+  "b": "ecu_loom_rear_clips",
+  "type": "plug",
+  "at": [
+   51.419,
+   211.334,
+   -14.804
+  ],
+  "dir": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_rear_clips.2.strap": {
+  "a": "ecu_loom_rear_clips",
+  "b": "ecu_loom_rear",
+  "type": "clamp",
+  "at": [
+   51.419,
+   211.334,
+   -18.889
+  ],
+  "dir": [
+   -0.949,
+   -0.31,
+   -0.062
+  ],
+  "size": 0.48,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_rear_clips.3.hole": {
+  "a": "fuel_tank",
+  "b": "ecu_loom_rear_clips",
+  "type": "plug",
+  "at": [
+   19.777,
+   209.66,
+   -19.673
+  ],
+  "dir": [
+   -0.0,
+   0.0,
+   1.0
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_rear_clips.3.strap": {
+  "a": "ecu_loom_rear_clips",
+  "b": "ecu_loom_rear",
+  "type": "clamp",
+  "at": [
+   19.777,
+   209.66,
+   -18.322
+  ],
+  "dir": [
+   -1.0,
+   0.014,
+   -0.002
+  ],
+  "size": 0.48,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_rear_clips.4.hole": {
+  "a": "trunk_floor",
+  "b": "ecu_loom_rear_clips",
+  "type": "plug",
+  "at": [
+   -34.482,
+   232.152,
+   -21.622
+  ],
+  "dir": [
+   -0.025,
+   -0.564,
+   0.825
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_rear_clips.4.strap": {
+  "a": "ecu_loom_rear_clips",
+  "b": "ecu_loom_rear",
+  "type": "clamp",
+  "at": [
+   -34.505,
+   231.627,
+   -20.854
+  ],
+  "dir": [
+   -0.359,
+   0.317,
+   0.878
+  ],
+  "size": 0.48,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_rear_clips.5.hole": {
+  "a": "rear_bulkhead",
+  "b": "ecu_loom_rear_clips",
+  "type": "plug",
+  "at": [
+   -33.885,
+   236.571,
+   -7.972
+  ],
+  "dir": [
+   0.058,
+   -0.803,
+   0.594
+  ],
+  "size": 0.62,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ecu_loom_rear_clips.5.strap": {
+  "a": "ecu_loom_rear_clips",
+  "b": "ecu_loom_rear",
+  "type": "clamp",
+  "at": [
+   -33.867,
+   235.902,
+   -7.906
+  ],
+  "dir": [
+   -0.629,
+   -0.553,
+   -0.545
+  ],
+  "size": 0.91,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.injector_plug.1": {
+  "a": "fuel_distributor_fittings",
+  "b": "ecu_injector_plug_1",
+  "type": "plug",
+  "at": [
+   -13.271,
+   8.1,
+   -11.038
+  ],
+  "dir": [
+   -0.731,
+   0.0,
+   -0.682
+  ],
+  "size": [
+   1.5,
+   0.8
+  ],
+  "src": "manual 2337",
+  "by": "itself"
+ },
+ "ecu.injector_plug.2": {
+  "a": "fuel_distributor_fittings",
+  "b": "ecu_injector_plug_2",
+  "type": "plug",
+  "at": [
+   -13.271,
+   17.1,
+   -11.038
+  ],
+  "dir": [
+   -0.731,
+   0.0,
+   -0.682
+  ],
+  "size": [
+   1.5,
+   0.8
+  ],
+  "src": "manual 2337",
+  "by": "itself"
+ },
+ "ecu.injector_plug.3": {
+  "a": "fuel_distributor_fittings",
+  "b": "ecu_injector_plug_3",
+  "type": "plug",
+  "at": [
+   -13.271,
+   26.1,
+   -11.038
+  ],
+  "dir": [
+   -0.731,
+   0.0,
+   -0.682
+  ],
+  "size": [
+   1.5,
+   0.8
+  ],
+  "src": "manual 2337",
+  "by": "itself"
+ },
+ "ecu.injector_plug.4": {
+  "a": "fuel_distributor_fittings",
+  "b": "ecu_injector_plug_4",
+  "type": "plug",
+  "at": [
+   -13.271,
+   35.1,
+   -11.038
+  ],
+  "dir": [
+   -0.731,
+   0.0,
+   -0.682
+  ],
+  "size": [
+   1.5,
+   0.8
+  ],
+  "src": "manual 2337",
+  "by": "itself"
+ },
+ "ecu_x14.plug": {
+  "a": "ecu_x14_em",
+  "b": "ecu_x14_inj",
+  "type": "plug",
+  "at": [
+   -15.116,
+   2.01,
+   -11.055
+  ],
+  "dir": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "size": [
+   2.4,
+   1.5
+  ],
+  "src": "manual 3579",
+  "by": "itself"
+ },
+ "ecu_x15.plug": {
+  "a": "ecu_x15_em",
+  "b": "ecu_x15_inj",
+  "type": "plug",
+  "at": [
+   -13.666,
+   -1.59,
+   -13.355
+  ],
+  "dir": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "size": [
+   1.4,
+   1.4
+  ],
+  "src": "manual 3579",
+  "by": "itself"
+ },
+ "ecu.ground_5.ring": {
+  "a": "intake_manifold",
+  "b": "ecu_ground_5",
+  "type": "face",
+  "at": [
+   -19.616,
+   5.26,
+   -9.302
+  ],
+  "dir": [
+   0.565,
+   0.023,
+   -0.825
+  ],
+  "size": 1.2,
+  "src": "estimate",
+  "by": [
+   "ecu_ground_5_bolt"
+  ]
+ },
+ "ecu.ground_5.thread": {
+  "a": "intake_manifold",
+  "b": "ecu_ground_5_bolt",
+  "type": "thread",
+  "at": [
+   -19.616,
+   5.26,
+   -9.302
+  ],
+  "dir": [
+   0.565,
+   0.023,
+   -0.825
+  ],
+  "size": 0.55,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ground_5.head": {
+  "a": "ecu_ground_5",
+  "b": "ecu_ground_5_bolt",
+  "type": "rest",
+  "at": [
+   -19.56,
+   5.262,
+   -9.384
+  ],
+  "dir": [
+   0.565,
+   0.023,
+   -0.825
+  ],
+  "size": 1.1,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ground_9.ring": {
+  "a": "cylinder_head",
+  "b": "ecu_ground_9",
+  "type": "face",
+  "at": [
+   -6.7,
+   41.18,
+   -10.6
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1.2,
+  "src": "estimate",
+  "by": [
+   "ecu_ground_9_bolt"
+  ]
+ },
+ "ecu.ground_9.thread": {
+  "a": "cylinder_head",
+  "b": "ecu_ground_9_bolt",
+  "type": "thread",
+  "at": [
+   -6.7,
+   41.18,
+   -10.6
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 0.55,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.ground_9.head": {
+  "a": "ecu_ground_9",
+  "b": "ecu_ground_9_bolt",
+  "type": "rest",
+  "at": [
+   -6.7,
+   41.28,
+   -10.6
+  ],
+  "dir": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "size": 1.1,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.pump_relay_bracket": {
+  "a": "pedal_column_support",
+  "b": "ecu_pump_relay_bracket",
+  "type": "face",
+  "at": [
+   30.9,
+   74.4,
+   -15.459
+  ],
+  "dir": [
+   0.0,
+   -0.089,
+   0.996
+  ],
+  "size": 1.2,
+  "src": "estimate",
+  "by": [
+   "ecu_pump_relay_bracket_screw"
+  ]
+ },
+ "ecu.pump_relay_bracket.screw": {
+  "a": "pedal_column_support",
+  "b": "ecu_pump_relay_bracket_screw",
+  "type": "thread",
+  "at": [
+   30.9,
+   74.4,
+   -15.459
+  ],
+  "dir": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "size": 0.45,
+  "src": "estimate",
+  "by": "itself"
+ },
+ "ecu.pump_relay_bracket.head": {
+  "a": "ecu_pump_relay_bracket",
+  "b": "ecu_pump_relay_bracket_screw",
+  "type": "rest",
+  "at": [
+   30.9,
+   74.4,
+   -15.339
+  ],
+  "dir": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "size": 1.0,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_relay_coil_f.in.pwr_loom_cabin": {
+  "a": "pwr_loom_cabin",
+  "b": "ecu_relay_coil_f",
+  "type": "rest",
+  "at": [
+   54.671,
+   83.845,
+   -2.845
+  ],
+  "dir": [
+   0.827,
+   0.135,
+   0.545
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_relay_out_f.in.wire_firewall_grommet": {
+  "a": "wire_firewall_grommet",
+  "b": "ecu_relay_out_f",
+  "type": "rest",
+  "at": [
+   -60.779,
+   50.782,
+   -17.061
+  ],
+  "dir": [
+   -0.941,
+   0.005,
+   -0.338
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_fuel_power_f.in.wire_firewall_grommet": {
+  "a": "wire_firewall_grommet",
+  "b": "ecu_fuel_power_f",
+  "type": "rest",
+  "at": [
+   -60.685,
+   50.598,
+   -17.324
+  ],
+  "dir": [
+   -0.941,
+   0.005,
+   -0.338
+  ],
+  "size": 0.32,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_relay_coil_em.in.pwr_loom_cabin": {
+  "a": "pwr_loom_cabin",
+  "b": "ecu_relay_coil_em",
+  "type": "rest",
+  "at": [
+   63.611,
+   63.657,
+   -24.902
+  ],
+  "dir": [
+   -0.662,
+   0.712,
+   -0.233
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_1.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_coil_1",
+  "type": "rest",
+  "at": [
+   -13.217,
+   43.099,
+   -4.978
+  ],
+  "dir": [
+   0.24,
+   -0.965,
+   -0.109
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_1.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_coil_1",
+  "type": "rest",
+  "at": [
+   -13.211,
+   43.08,
+   -4.981
+  ],
+  "dir": [
+   -0.248,
+   0.961,
+   0.122
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_1.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_coil_1",
+  "type": "rest",
+  "at": [
+   -14.868,
+   47.562,
+   -6.663
+  ],
+  "dir": [
+   -0.199,
+   -0.96,
+   0.198
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_1.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_coil_1",
+  "type": "rest",
+  "at": [
+   -14.429,
+   50.162,
+   -7.36
+  ],
+  "dir": [
+   0.732,
+   0.184,
+   0.656
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_1.in.pwr_loom_cabin": {
+  "a": "pwr_loom_cabin",
+  "b": "ecu_coil_1",
+  "type": "rest",
+  "at": [
+   64.048,
+   63.369,
+   -25.061
+  ],
+  "dir": [
+   0.784,
+   -0.603,
+   -0.149
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_2.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_coil_2",
+  "type": "rest",
+  "at": [
+   -13.342,
+   43.223,
+   -5.593
+  ],
+  "dir": [
+   0.066,
+   0.993,
+   -0.102
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_2.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_coil_2",
+  "type": "rest",
+  "at": [
+   -12.936,
+   43.104,
+   -5.332
+  ],
+  "dir": [
+   -0.034,
+   0.978,
+   -0.204
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_2.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_coil_2",
+  "type": "rest",
+  "at": [
+   -14.639,
+   47.466,
+   -6.895
+  ],
+  "dir": [
+   -0.199,
+   -0.96,
+   0.198
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_2.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_coil_2",
+  "type": "rest",
+  "at": [
+   -14.221,
+   50.072,
+   -7.535
+  ],
+  "dir": [
+   0.488,
+   0.275,
+   0.829
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_2.in.pwr_loom_cabin": {
+  "a": "pwr_loom_cabin",
+  "b": "ecu_coil_2",
+  "type": "rest",
+  "at": [
+   63.619,
+   63.465,
+   -24.52
+  ],
+  "dir": [
+   -0.755,
+   0.289,
+   0.588
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_power.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_coil_power",
+  "type": "rest",
+  "at": [
+   -13.115,
+   43.254,
+   -5.265
+  ],
+  "dir": [
+   -0.003,
+   0.989,
+   -0.15
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_power.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_coil_power",
+  "type": "rest",
+  "at": [
+   -12.529,
+   43.268,
+   -4.872
+  ],
+  "dir": [
+   -0.119,
+   0.959,
+   -0.259
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_power.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_coil_power",
+  "type": "rest",
+  "at": [
+   -13.706,
+   49.942,
+   -7.568
+  ],
+  "dir": [
+   0.107,
+   0.936,
+   -0.334
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_power.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_coil_power",
+  "type": "rest",
+  "at": [
+   -13.732,
+   49.678,
+   -7.512
+  ],
+  "dir": [
+   -0.124,
+   0.296,
+   0.947
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_ground.in.throttle_sensor_branch_fittings": {
+  "a": "throttle_sensor_branch_fittings",
+  "b": "ecu_coil_ground",
+  "type": "rest",
+  "at": [
+   -14.44,
+   2.349,
+   -7.146
+  ],
+  "dir": [
+   0.031,
+   0.871,
+   0.49
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_ground.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_coil_ground",
+  "type": "rest",
+  "at": [
+   -14.283,
+   42.097,
+   -5.907
+  ],
+  "dir": [
+   0.037,
+   -0.996,
+   -0.082
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_ground.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_coil_ground",
+  "type": "rest",
+  "at": [
+   -13.039,
+   42.762,
+   -5.082
+  ],
+  "dir": [
+   -0.824,
+   -0.148,
+   -0.546
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_ground.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_coil_ground",
+  "type": "rest",
+  "at": [
+   -13.888,
+   8.317,
+   -5.563
+  ],
+  "dir": [
+   0.046,
+   0.999,
+   -0.015
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_coil_ground.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_coil_ground",
+  "type": "rest",
+  "at": [
+   -13.45,
+   -0.42,
+   -9.609
+  ],
+  "dir": [
+   0.749,
+   0.51,
+   -0.423
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_power_em.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_injector_power_em",
+  "type": "rest",
+  "at": [
+   -14.357,
+   42.573,
+   -6.608
+  ],
+  "dir": [
+   -0.784,
+   -0.076,
+   -0.616
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_power_em.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_injector_power_em",
+  "type": "rest",
+  "at": [
+   -14.356,
+   42.822,
+   -6.609
+  ],
+  "dir": [
+   0.225,
+   0.853,
+   -0.472
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_power_em.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_injector_power_em",
+  "type": "rest",
+  "at": [
+   -13.469,
+   49.848,
+   -7.758
+  ],
+  "dir": [
+   0.107,
+   0.936,
+   -0.334
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_power_em.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_injector_power_em",
+  "type": "rest",
+  "at": [
+   -13.39,
+   51.079,
+   -7.969
+  ],
+  "dir": [
+   -0.417,
+   0.356,
+   0.837
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_1_em.in.throttle_sensor_branch_fittings": {
+  "a": "throttle_sensor_branch_fittings",
+  "b": "ecu_injector_1_em",
+  "type": "rest",
+  "at": [
+   -13.691,
+   3.463,
+   -7.422
+  ],
+  "dir": [
+   0.897,
+   0.353,
+   -0.266
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_1_em.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_injector_1_em",
+  "type": "rest",
+  "at": [
+   -14.329,
+   42.068,
+   -5.577
+  ],
+  "dir": [
+   0.037,
+   -0.996,
+   -0.082
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_1_em.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_injector_1_em",
+  "type": "rest",
+  "at": [
+   -14.357,
+   42.81,
+   -5.461
+  ],
+  "dir": [
+   -0.406,
+   0.799,
+   0.443
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_1_em.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_injector_1_em",
+  "type": "rest",
+  "at": [
+   -13.834,
+   47.458,
+   -6.13
+  ],
+  "dir": [
+   -0.199,
+   -0.96,
+   0.198
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_1_em.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_injector_1_em",
+  "type": "rest",
+  "at": [
+   -13.696,
+   3.566,
+   -7.226
+  ],
+  "dir": [
+   0.925,
+   0.047,
+   -0.377
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_2_em.in.throttle_sensor_branch_fittings": {
+  "a": "throttle_sensor_branch_fittings",
+  "b": "ecu_injector_2_em",
+  "type": "rest",
+  "at": [
+   -14.064,
+   3.709,
+   -7.681
+  ],
+  "dir": [
+   0.493,
+   0.592,
+   -0.638
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_2_em.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_injector_2_em",
+  "type": "rest",
+  "at": [
+   -14.64,
+   42.275,
+   -6.472
+  ],
+  "dir": [
+   -0.036,
+   0.996,
+   0.083
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_2_em.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_injector_2_em",
+  "type": "rest",
+  "at": [
+   -14.548,
+   42.759,
+   -6.38
+  ],
+  "dir": [
+   -0.781,
+   -0.068,
+   -0.621
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_2_em.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_injector_2_em",
+  "type": "rest",
+  "at": [
+   -14.224,
+   8.329,
+   -5.828
+  ],
+  "dir": [
+   -0.046,
+   -0.999,
+   0.015
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_2_em.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_injector_2_em",
+  "type": "rest",
+  "at": [
+   -14.121,
+   3.973,
+   -7.527
+  ],
+  "dir": [
+   0.539,
+   0.308,
+   -0.784
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_3_em.in.throttle_sensor_branch_fittings": {
+  "a": "throttle_sensor_branch_fittings",
+  "b": "ecu_injector_3_em",
+  "type": "rest",
+  "at": [
+   -14.265,
+   3.742,
+   -7.806
+  ],
+  "dir": [
+   0.492,
+   0.591,
+   -0.639
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_3_em.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_injector_3_em",
+  "type": "rest",
+  "at": [
+   -14.903,
+   42.275,
+   -6.583
+  ],
+  "dir": [
+   -0.036,
+   0.996,
+   0.083
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_3_em.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_injector_3_em",
+  "type": "rest",
+  "at": [
+   -14.422,
+   8.335,
+   -6.031
+  ],
+  "dir": [
+   -0.046,
+   -0.999,
+   0.015
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_3_em.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_injector_3_em",
+  "type": "rest",
+  "at": [
+   -14.348,
+   3.898,
+   -7.663
+  ],
+  "dir": [
+   0.257,
+   0.395,
+   -0.882
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_4_em.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_injector_4_em",
+  "type": "rest",
+  "at": [
+   -14.621,
+   42.299,
+   -6.742
+  ],
+  "dir": [
+   -0.036,
+   0.996,
+   0.083
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_4_em.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_injector_4_em",
+  "type": "rest",
+  "at": [
+   -14.532,
+   36.83,
+   -6.846
+  ],
+  "dir": [
+   -0.019,
+   -0.997,
+   0.075
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_injector_4_em.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_injector_4_em",
+  "type": "rest",
+  "at": [
+   -13.696,
+   51.087,
+   -8.062
+  ],
+  "dir": [
+   -0.117,
+   0.357,
+   0.927
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.throttle_sensor_branch_fittings": {
+  "a": "throttle_sensor_branch_fittings",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   -14.73,
+   2.348,
+   -7.246
+  ],
+  "dir": [
+   0.989,
+   0.126,
+   -0.072
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.throttle_sensor_branch": {
+  "a": "throttle_sensor_branch",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   -14.743,
+   2.566,
+   -7.128
+  ],
+  "dir": [
+   0.993,
+   0.086,
+   -0.077
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   -14.784,
+   42.445,
+   -6.05
+  ],
+  "dir": [
+   -0.784,
+   -0.076,
+   -0.616
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   -14.801,
+   42.692,
+   -6.054
+  ],
+  "dir": [
+   -0.781,
+   -0.068,
+   -0.621
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.engine_harness_front_fittings": {
+  "a": "engine_harness_front_fittings",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   -11.423,
+   -4.25,
+   -12.938
+  ],
+  "dir": [
+   0.494,
+   -0.389,
+   -0.777
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.engine_harness_front": {
+  "a": "engine_harness_front",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   -12.026,
+   -4.104,
+   -12.507
+  ],
+  "dir": [
+   -0.396,
+   -0.768,
+   -0.503
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   -14.724,
+   36.724,
+   -6.252
+  ],
+  "dir": [
+   0.023,
+   0.996,
+   -0.087
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   -11.426,
+   -4.247,
+   -12.933
+  ],
+  "dir": [
+   0.499,
+   -0.379,
+   -0.78
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.cam_sensor_lead_fittings": {
+  "a": "cam_sensor_lead_fittings",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   -9.819,
+   -4.94,
+   -13.009
+  ],
+  "dir": [
+   -0.869,
+   0.474,
+   0.142
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.cam_sensor_lead": {
+  "a": "cam_sensor_lead",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   -9.262,
+   -5.971,
+   -9.037
+  ],
+  "dir": [
+   0.143,
+   0.417,
+   0.898
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_cam_signal.in.pwr_loom_cabin": {
+  "a": "pwr_loom_cabin",
+  "b": "ecu_cam_signal",
+  "type": "rest",
+  "at": [
+   63.275,
+   62.746,
+   -24.759
+  ],
+  "dir": [
+   -0.849,
+   0.368,
+   0.379
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.wastegate_valve_lead_fittings": {
+  "a": "wastegate_valve_lead_fittings",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -7.498,
+   -4.358,
+   -13.711
+  ],
+  "dir": [
+   0.816,
+   -0.565,
+   -0.12
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.wastegate_valve_lead": {
+  "a": "wastegate_valve_lead",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -8.074,
+   -4.381,
+   -13.772
+  ],
+  "dir": [
+   0.337,
+   -0.583,
+   -0.739
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.throttle_sensor_branch_fittings": {
+  "a": "throttle_sensor_branch_fittings",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -14.887,
+   2.293,
+   -7.02
+  ],
+  "dir": [
+   -0.031,
+   -0.871,
+   -0.49
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.throttle_sensor_branch": {
+  "a": "throttle_sensor_branch",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -14.884,
+   2.052,
+   -7.158
+  ],
+  "dir": [
+   0.176,
+   -0.818,
+   0.548
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -14.81,
+   41.125,
+   -5.851
+  ],
+  "dir": [
+   0.016,
+   -0.83,
+   0.557
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -14.853,
+   41.841,
+   -5.753
+  ],
+  "dir": [
+   -0.51,
+   -0.601,
+   0.615
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.engine_harness_front_fittings": {
+  "a": "engine_harness_front_fittings",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -12.477,
+   -4.352,
+   -12.487
+  ],
+  "dir": [
+   -0.472,
+   0.441,
+   0.764
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.engine_harness_front": {
+  "a": "engine_harness_front",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -10.839,
+   -4.668,
+   -13.558
+  ],
+  "dir": [
+   -0.081,
+   0.951,
+   0.3
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -14.122,
+   19.688,
+   -5.565
+  ],
+  "dir": [
+   0.023,
+   -0.999,
+   0.043
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -13.243,
+   -3.572,
+   -11.438
+  ],
+  "dir": [
+   0.366,
+   -0.651,
+   -0.665
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.crank_sensor_lead_fittings": {
+  "a": "crank_sensor_lead_fittings",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   12.323,
+   -5.605,
+   -17.667
+  ],
+  "dir": [
+   -0.042,
+   0.165,
+   -0.985
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.crank_sensor_lead": {
+  "a": "crank_sensor_lead",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   10.181,
+   -1.401,
+   -24.09
+  ],
+  "dir": [
+   -0.235,
+   -0.348,
+   0.908
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.cam_sensor_lead_fittings": {
+  "a": "cam_sensor_lead_fittings",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -10.069,
+   -4.619,
+   -13.759
+  ],
+  "dir": [
+   0.973,
+   0.162,
+   -0.162
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_crank_signal.in.cam_sensor_lead": {
+  "a": "cam_sensor_lead",
+  "b": "ecu_crank_signal",
+  "type": "rest",
+  "at": [
+   -10.118,
+   -4.619,
+   -13.741
+  ],
+  "dir": [
+   0.004,
+   -0.604,
+   -0.797
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.wastegate_valve_lead_fittings": {
+  "a": "wastegate_valve_lead_fittings",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -7.498,
+   -4.187,
+   -13.322
+  ],
+  "dir": [
+   0.921,
+   -0.157,
+   0.356
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.wastegate_valve_lead": {
+  "a": "wastegate_valve_lead",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -8.349,
+   -4.247,
+   -13.387
+  ],
+  "dir": [
+   0.984,
+   -0.107,
+   -0.144
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.throttle_sensor_branch_fittings": {
+  "a": "throttle_sensor_branch_fittings",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -14.627,
+   1.432,
+   -7.437
+  ],
+  "dir": [
+   -0.21,
+   -0.96,
+   0.187
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.throttle_sensor_branch": {
+  "a": "throttle_sensor_branch",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -14.703,
+   2.125,
+   -7.107
+  ],
+  "dir": [
+   0.993,
+   0.086,
+   -0.077
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -14.547,
+   41.117,
+   -5.894
+  ],
+  "dir": [
+   0.199,
+   -0.933,
+   0.3
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -14.569,
+   42.911,
+   -5.863
+  ],
+  "dir": [
+   -0.462,
+   0.792,
+   0.398
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.engine_harness_front_fittings": {
+  "a": "engine_harness_front_fittings",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -12.221,
+   -4.292,
+   -12.24
+  ],
+  "dir": [
+   -0.82,
+   0.03,
+   0.572
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.engine_harness_front": {
+  "a": "engine_harness_front",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -12.221,
+   -4.292,
+   -12.24
+  ],
+  "dir": [
+   -0.82,
+   0.03,
+   0.572
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -14.486,
+   36.737,
+   -6.041
+  ],
+  "dir": [
+   0.023,
+   0.996,
+   -0.087
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -11.449,
+   -4.505,
+   -12.798
+  ],
+  "dir": [
+   -0.846,
+   -0.185,
+   -0.5
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.crank_sensor_lead_fittings": {
+  "a": "crank_sensor_lead_fittings",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   12.82,
+   -5.632,
+   -16.958
+  ],
+  "dir": [
+   0.931,
+   0.155,
+   0.331
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.crank_sensor_lead": {
+  "a": "crank_sensor_lead",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   12.437,
+   -5.762,
+   -16.812
+  ],
+  "dir": [
+   0.814,
+   -0.374,
+   0.444
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.cam_sensor_lead_fittings": {
+  "a": "cam_sensor_lead_fittings",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -10.012,
+   -4.424,
+   -13.225
+  ],
+  "dir": [
+   -0.973,
+   -0.162,
+   0.162
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_air_signal.in.cam_sensor_lead": {
+  "a": "cam_sensor_lead",
+  "b": "ecu_air_signal",
+  "type": "rest",
+  "at": [
+   -10.479,
+   -4.496,
+   -13.143
+  ],
+  "dir": [
+   -0.864,
+   0.328,
+   0.382
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.wastegate_valve_lead_fittings": {
+  "a": "wastegate_valve_lead_fittings",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   -8.17,
+   -3.912,
+   -13.973
+  ],
+  "dir": [
+   0.992,
+   -0.034,
+   0.123
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.throttle_sensor_branch_fittings": {
+  "a": "throttle_sensor_branch_fittings",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   -14.861,
+   1.606,
+   -7.89
+  ],
+  "dir": [
+   -0.271,
+   -0.853,
+   -0.447
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.throttle_sensor_branch": {
+  "a": "throttle_sensor_branch",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   -14.913,
+   2.018,
+   -7.643
+  ],
+  "dir": [
+   0.09,
+   -0.825,
+   -0.558
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   -14.952,
+   42.249,
+   -6.289
+  ],
+  "dir": [
+   -0.036,
+   0.996,
+   0.083
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.engine_harness_front_fittings": {
+  "a": "engine_harness_front_fittings",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   -11.771,
+   -4.247,
+   -13.161
+  ],
+  "dir": [
+   0.494,
+   -0.389,
+   -0.777
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.engine_harness_front": {
+  "a": "engine_harness_front",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   -10.609,
+   -4.217,
+   -13.658
+  ],
+  "dir": [
+   -0.964,
+   -0.17,
+   0.204
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   -14.155,
+   50.113,
+   -7.235
+  ],
+  "dir": [
+   0.107,
+   0.936,
+   -0.334
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   -13.23,
+   -3.359,
+   -11.64
+  ],
+  "dir": [
+   0.366,
+   -0.651,
+   -0.665
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.crank_sensor_lead_fittings": {
+  "a": "crank_sensor_lead_fittings",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   12.171,
+   -5.536,
+   -17.903
+  ],
+  "dir": [
+   -0.898,
+   -0.123,
+   -0.423
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.crank_sensor_lead": {
+  "a": "crank_sensor_lead",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   11.722,
+   -2.317,
+   -24.188
+  ],
+  "dir": [
+   -0.915,
+   -0.402,
+   0.012
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.cam_sensor_lead_fittings": {
+  "a": "cam_sensor_lead_fittings",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   -10.596,
+   -4.232,
+   -13.648
+  ],
+  "dir": [
+   -0.049,
+   0.789,
+   -0.613
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_power.in.cam_sensor_lead": {
+  "a": "cam_sensor_lead",
+  "b": "ecu_sensor_power",
+  "type": "rest",
+  "at": [
+   -10.346,
+   -4.648,
+   -13.355
+  ],
+  "dir": [
+   0.867,
+   0.341,
+   0.364
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.wastegate_valve_lead_fittings": {
+  "a": "wastegate_valve_lead_fittings",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -8.862,
+   -3.887,
+   -13.383
+  ],
+  "dir": [
+   -0.786,
+   -0.066,
+   0.615
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.wastegate_valve_lead": {
+  "a": "wastegate_valve_lead",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -8.357,
+   -3.947,
+   -13.353
+  ],
+  "dir": [
+   -0.762,
+   0.392,
+   0.515
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.throttle_sensor_branch_fittings": {
+  "a": "throttle_sensor_branch_fittings",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -14.491,
+   2.531,
+   -7.467
+  ],
+  "dir": [
+   0.031,
+   0.871,
+   0.49
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -14.324,
+   42.275,
+   -6.33
+  ],
+  "dir": [
+   -0.036,
+   0.996,
+   0.083
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -14.3,
+   41.563,
+   -6.36
+  ],
+  "dir": [
+   0.16,
+   -0.969,
+   -0.188
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.engine_harness_front_fittings": {
+  "a": "engine_harness_front_fittings",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -11.521,
+   -4.045,
+   -13.103
+  ],
+  "dir": [
+   0.494,
+   -0.389,
+   -0.777
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.engine_harness_front": {
+  "a": "engine_harness_front",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -11.757,
+   -4.004,
+   -12.957
+  ],
+  "dir": [
+   -0.157,
+   -0.97,
+   -0.186
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -13.931,
+   8.315,
+   -5.854
+  ],
+  "dir": [
+   0.046,
+   0.999,
+   -0.015
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -13.018,
+   -3.191,
+   -11.688
+  ],
+  "dir": [
+   0.366,
+   -0.651,
+   -0.665
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.crank_sensor_lead_fittings": {
+  "a": "crank_sensor_lead_fittings",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   12.128,
+   -5.229,
+   -17.665
+  ],
+  "dir": [
+   -0.764,
+   0.554,
+   -0.331
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.crank_sensor_lead": {
+  "a": "crank_sensor_lead",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   12.331,
+   -5.073,
+   -18.086
+  ],
+  "dir": [
+   -0.76,
+   0.637,
+   0.129
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.cam_sensor_lead_fittings": {
+  "a": "cam_sensor_lead_fittings",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -10.592,
+   -4.022,
+   -13.378
+  ],
+  "dir": [
+   -0.049,
+   0.789,
+   -0.613
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_sensor_ground.in.cam_sensor_lead": {
+  "a": "cam_sensor_lead",
+  "b": "ecu_sensor_ground",
+  "type": "rest",
+  "at": [
+   -9.405,
+   -5.788,
+   -10.728
+  ],
+  "dir": [
+   0.785,
+   0.601,
+   -0.149
+  ],
+  "size": 0.24,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_ground_link.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_ground_link",
+  "type": "rest",
+  "at": [
+   -15.111,
+   42.213,
+   -5.926
+  ],
+  "dir": [
+   -0.036,
+   0.996,
+   0.083
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_ground_link.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_ground_link",
+  "type": "rest",
+  "at": [
+   -14.991,
+   42.508,
+   -5.796
+  ],
+  "dir": [
+   -0.781,
+   -0.068,
+   -0.621
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_ground_link.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_ground_link",
+  "type": "rest",
+  "at": [
+   -15.006,
+   36.736,
+   -6.187
+  ],
+  "dir": [
+   0.023,
+   0.996,
+   -0.087
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_ground_link.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_ground_link",
+  "type": "rest",
+  "at": [
+   -14.423,
+   49.864,
+   -6.98
+  ],
+  "dir": [
+   0.117,
+   0.941,
+   -0.318
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_ground.in.throttle_sensor_branch_fittings": {
+  "a": "throttle_sensor_branch_fittings",
+  "b": "ecu_ground",
+  "type": "rest",
+  "at": [
+   -15.394,
+   3.479,
+   -7.493
+  ],
+  "dir": [
+   0.675,
+   -0.397,
+   0.621
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_ground.in.ignition_harness_branch_fittings": {
+  "a": "ignition_harness_branch_fittings",
+  "b": "ecu_ground",
+  "type": "rest",
+  "at": [
+   -14.007,
+   42.15,
+   -6.422
+  ],
+  "dir": [
+   0.037,
+   -0.996,
+   -0.082
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_ground.in.ignition_harness_branch": {
+  "a": "ignition_harness_branch",
+  "b": "ecu_ground",
+  "type": "rest",
+  "at": [
+   -14.009,
+   42.166,
+   -6.42
+  ],
+  "dir": [
+   -0.624,
+   0.142,
+   0.768
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_ground.in.engine_harness_fittings": {
+  "a": "engine_harness_fittings",
+  "b": "ecu_ground",
+  "type": "rest",
+  "at": [
+   -13.998,
+   36.684,
+   -6.513
+  ],
+  "dir": [
+   0.023,
+   0.996,
+   -0.087
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "ecu.ecu_ground.in.engine_harness": {
+  "a": "engine_harness",
+  "b": "ecu_ground",
+  "type": "rest",
+  "at": [
+   -13.415,
+   49.98,
+   -7.459
+  ],
+  "dir": [
+   -0.673,
+   0.339,
+   0.657
+  ],
+  "size": 0.28,
+  "src": "estimate",
+  "by": "rests"
+ },
+ "fuel_pump_relay.bracket": {
+  "a": "ecu_pump_relay_bracket",
+  "b": "fuel_pump_relay",
+  "type": "plug",
+  "at": [
+   31.0,
+   65.0,
+   -14.95
+  ],
+  "dir": [
+   0.0,
+   -1.0,
+   0.0
+  ],
+  "size": [
+   1.0,
+   0.8
+  ],
+  "src": "estimate",
+  "by": "itself"
+ }
+}

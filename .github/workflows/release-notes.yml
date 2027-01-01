@@ -1,0 +1,31 @@
+# After a release of the app: tags the version that is live and writes its release notes, from its row in VERSIONS.md. See MAINTAINING.md, part 7
+# It only ever runs what is already on main.
+name: Release notes
+on:
+  push:
+    branches: [main]
+    paths: [VERSIONS.md]
+  pull_request:                                          # merges made by ./update.py approve say [skip ci], which skips `push`
+    types: [closed]
+    branches: [main]
+    paths: [VERSIONS.md]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-notes
+jobs:
+  notes:
+    if: github.repository == 'iprotsiuk/garage' && (github.event_name != 'pull_request' || github.event.pull_request.merged)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+          lfs: false
+      - run: ./update.py notes
+        env:
+          GH_TOKEN: ${{ github.token }}

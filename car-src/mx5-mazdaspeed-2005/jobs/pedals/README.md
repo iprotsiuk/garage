@@ -29,4 +29,4 @@ Final car coordinates. Replaces the live files of the job: model, .blend, joints
 - The brake pedal has 17.25 degrees of travel before it meets the firewall. The app doesn't move it.
 
 ## Estimates
-Column support, steering shaft boot, cable route, switch collar, foot rest support. Tool sizes and turning directions carry "Check on car".
+Column support, steering shaft boot, cable route, switch collar, foot rest support. Tool sizes and turning directions carry "*".

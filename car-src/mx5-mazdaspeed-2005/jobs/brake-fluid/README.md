@@ -24,7 +24,7 @@ Made for booster axis x 41.9 (second master cylinder, tank axis 41.6, 39.4), whe
 - Emptying the reservoir first with a syringe: shop practice, and what the manual does for the clutch (6462).
 - "Farthest" is read as passenger's rear, the usual order for this car. The manual names no wheel.
 - DOT 4 and 5.1 also work, amount of 1 quart, half a turn, 30 seconds, crossing the lug nuts, test drive: common practice.
-- "Check on car": bleeder wrench size (8 or 10 mm, no source found), quarter turn, 21 mm socket. The modeled screws are 8.0 and 8.7 mm across.
+- "*": bleeder wrench size (8 or 10 mm, no source found), quarter turn, 21 mm socket. The modeled screws are 8.0 and 8.7 mm across.
 
 ## Model
 `bleed.glb.txt` 0.31 MB: 3 fluid levels, syringe, and for front and rear hose, bottle and wrench with `_r` twins. Shapes, tank inside and colors are estimates; hose and bottle follow the drawing on 5293. Strainer and float in the tank are not modeled. The wrench swings one way only, so on the passenger's side it starts at the other end.

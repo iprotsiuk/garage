@@ -15,6 +15,8 @@ export default {
   clusterPlug3: { does: 'Connects the right side of the gauge cluster to the harness.' },
   clusterHarness: { does: 'Carries power and signals to the gauge cluster.' },
   clusterColumn: { does: 'Connects the steering wheel to the intermediate shaft and holds the ignition lock.' },
+  ignitionLock: { does: 'Turns with the key, unlocks the steering and works the ignition switch behind it.' },
+  ignitionKey: { does: 'Turns the lock cylinder. From START a spring pushes it back to ON.' },
   steeringShaft: { does: 'Carries the turn of the steering wheel through the firewall to the steering gear. Its universal joint takes up the angle to the column.', from: 'clusterColumn', to: 'steeringShaftCoupling' },
   steeringShaftCoupling: { does: 'Connects the intermediate shaft to the steering gear. A rubber boot covers the universal joint inside.', from: 'steeringShaft', to: 'steeringGear' },
   steeringShaftBolts: { does: 'Clamp the intermediate shaft to the column and the coupling to the shaft and the steering gear.' },

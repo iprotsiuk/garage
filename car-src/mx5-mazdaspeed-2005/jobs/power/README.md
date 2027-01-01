@@ -22,7 +22,7 @@ Pages 3583 (starting, charging), 2338 (alternator control), 3588 (warning lights
 - The main cable ends as `pwr_cable_battery_end`, an object of its own, so that it swings aside with the terminal.
 
 ## Estimates
-Course of the cables, clips, holes, tape and tube, cable thickness, height of the battery case (16.3) and of the engine computer (8.6 wide), bracket of X-04. The ground connection from the engine to the body is not in the diagrams and is tagged "Check on car".
+Course of the cables, clips, holes, tape and tube, cable thickness, height of the battery case (16.3) and of the engine computer (8.6 wide), bracket of X-04. The ground connection from the engine to the body is not in the diagrams and is tagged "*".
 
 ## Limits
 - pwr_ground_battery bends at radius 1.9, pwr_cable_battery_end at 3.0, pwr_charge at 3.05 and pwr_cable_battery at 3.38. The rule is 3.5.

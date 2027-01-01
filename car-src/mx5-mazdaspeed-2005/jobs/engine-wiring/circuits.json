@@ -1,0 +1,473 @@
+{
+ "mainRelay/Key ON signal": {
+  "path": [
+   "wire_x03",
+   "wire_fuse_block",
+   "wire_fuses",
+   "ecu_ignition_f",
+   "pwr_x04_f",
+   "pwr_x04_em",
+   "ecu_ignition_em",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "B/W"
+   ],
+   [
+    "B/W"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "mainRelay/Turning on the main relay": {
+  "path": [
+   "fuse_box",
+   "ecu_relay_coil_e",
+   "pwr_x08_e",
+   "pwr_x08_f",
+   "ecu_relay_coil_f",
+   "pwr_x04_f",
+   "pwr_x04_em",
+   "ecu_relay_coil_em",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "L/O"
+   ],
+   [
+    "L/O"
+   ],
+   [
+    "L/O"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "mainRelay/Power through the main relay": {
+  "path": [
+   "fuse_box",
+   "ecu_relay_out_e",
+   "pwr_x08_e",
+   "pwr_x08_f",
+   "ecu_relay_out_f",
+   "pwr_x04_f",
+   "pwr_x04_em",
+   "ecu_relay_out_em",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "W/R"
+   ],
+   [
+    "W/R"
+   ],
+   [
+    "W/R"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "mainRelay/Memory, always on": {
+  "path": [
+   "fuse_box",
+   "wire_f_room_feed",
+   "wire_fuse_block",
+   "wire_fuses",
+   "ecu_memory_f",
+   "pwr_x04_f",
+   "pwr_x04_em",
+   "ecu_memory_em",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "L/R"
+   ],
+   [
+    "L/R"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "mainRelay/Ground": {
+  "path": [
+   "pwr_pcm",
+   "pwr_pcm_plug",
+   "ecu_ground",
+   "ecu_ground_5"
+  ],
+  "wires": [
+   [
+    "B",
+    "B/R",
+    "B/L"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "fuelPump/Power to the pump": {
+  "path": [
+   "fuse_box",
+   "ecu_fuel_power_e",
+   "pwr_x08_e",
+   "pwr_x08_f",
+   "ecu_fuel_power_f",
+   "fuel_pump_relay",
+   "ecu_pump_power_f",
+   "wire_x07_f",
+   "wire_x07_rear",
+   "ecu_pump_power_r",
+   "fuel_pump_cover"
+  ],
+  "wires": [
+   [
+    "W/L"
+   ],
+   [
+    "W/L"
+   ],
+   [
+    "R/L"
+   ],
+   [
+    "R/L"
+   ]
+  ],
+  "src": "manual 3584, 2337"
+ },
+ "fuelPump/Turning on the relay": {
+  "path": [
+   "fuel_pump_relay",
+   "ecu_pump_control_f",
+   "pwr_x04_f",
+   "pwr_x04_em",
+   "ecu_pump_control_em",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "R/W"
+   ],
+   [
+    "R/W"
+   ]
+  ],
+  "src": "manual 3584, 2337"
+ },
+ "fuelPump/Ground": {
+  "path": [
+   "fuel_pump_cover",
+   "ecu_pump_ground",
+   "lamp_ground_rear"
+  ],
+  "wires": [
+   [
+    "B"
+   ]
+  ],
+  "src": "manual 3584, 2337"
+ },
+ "engineSensors/Power": {
+  "path": [
+   "fuse_box",
+   "ecu_relay_out_e",
+   "pwr_x08_e",
+   "pwr_x08_f",
+   "ecu_relay_out_f",
+   "pwr_x04_f",
+   "pwr_x04_em",
+   "ecu_relay_out_em",
+   "ecu_sensor_power",
+   "crank_sensor_connector"
+  ],
+  "wires": [
+   [
+    "W/R"
+   ],
+   [
+    "W/R"
+   ],
+   [
+    "W/R"
+   ],
+   [
+    "W/R"
+   ]
+  ],
+  "src": "manual 2338"
+ },
+ "engineSensors/Crankshaft position sensor signal": {
+  "path": [
+   "crank_sensor_connector",
+   "ecu_crank_signal",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "V/W"
+   ]
+  ],
+  "src": "manual 2338"
+ },
+ "engineSensors/Camshaft position sensor power": {
+  "path": [
+   "ecu_sensor_power",
+   "cam_sensor"
+  ],
+  "wires": [
+   [
+    "W/R"
+   ]
+  ],
+  "src": "manual 2338"
+ },
+ "engineSensors/Camshaft position sensor signal": {
+  "path": [
+   "cam_sensor",
+   "ecu_cam_signal",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "GY/L"
+   ]
+  ],
+  "src": "manual 2338"
+ },
+ "engineSensors/MAF sensor power": {
+  "path": [
+   "ecu_sensor_power",
+   "maf_sensor"
+  ],
+  "wires": [
+   [
+    "W/R"
+   ]
+  ],
+  "src": "manual 2338"
+ },
+ "engineSensors/MAF sensor signal": {
+  "path": [
+   "maf_sensor",
+   "ecu_air_signal",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "P"
+   ]
+  ],
+  "src": "manual 2338"
+ },
+ "engineSensors/Ground": {
+  "path": [
+   "crank_sensor_connector",
+   "ecu_sensor_ground",
+   "ecu_x16",
+   "ecu_ground_link",
+   "ecu_ground_5"
+  ],
+  "wires": [
+   [
+    "B/L"
+   ],
+   [
+    "B/L"
+   ]
+  ],
+  "src": "manual 2338"
+ },
+ "ignitionCoils/Power": {
+  "path": [
+   "wire_x03",
+   "wire_fuse_block",
+   "wire_fuses",
+   "ecu_ignition_f",
+   "pwr_x04_f",
+   "pwr_x04_em",
+   "ecu_ignition_em",
+   "ecu_coil_power",
+   "ignition_coils"
+  ],
+  "wires": [
+   [
+    "B/W"
+   ],
+   [
+    "B/W"
+   ],
+   [
+    "B/W"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "ignitionCoils/Signal for cylinders 1 and 4": {
+  "path": [
+   "pwr_pcm",
+   "pwr_pcm_plug",
+   "ecu_coil_1",
+   "ignition_coils"
+  ],
+  "wires": [
+   [
+    "BR/W"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "ignitionCoils/Signal for cylinders 2 and 3": {
+  "path": [
+   "pwr_pcm",
+   "pwr_pcm_plug",
+   "ecu_coil_2",
+   "ignition_coils"
+  ],
+  "wires": [
+   [
+    "B/Y"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "ignitionCoils/Ground": {
+  "path": [
+   "ignition_coils",
+   "ecu_coil_ground",
+   "ecu_x15_em",
+   "ecu_x15_inj",
+   "ecu_coil_ground_inj",
+   "ecu_ground_9"
+  ],
+  "wires": [
+   [
+    "B"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "fuelInjectors/Power": {
+  "path": [
+   "fuse_box",
+   "ecu_fuel_power_e",
+   "pwr_x08_e",
+   "pwr_x08_f",
+   "ecu_fuel_power_f",
+   "pwr_x04_f",
+   "pwr_x04_em",
+   "ecu_injector_power_em",
+   "ecu_x14_em",
+   "ecu_x14_inj",
+   "ecu_injector_power"
+  ],
+  "wires": [
+   [
+    "W/L"
+   ],
+   [
+    "W/L"
+   ],
+   [
+    "W/L"
+   ],
+   [
+    "W/L"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "fuelInjectors/Injector 1": {
+  "path": [
+   "ecu_injector_plug_1",
+   "ecu_injector_1",
+   "ecu_x14_inj",
+   "ecu_x14_em",
+   "ecu_injector_1_em",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "Y/B"
+   ],
+   [
+    "Y/B"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "fuelInjectors/Injector 2": {
+  "path": [
+   "ecu_injector_plug_2",
+   "ecu_injector_2",
+   "ecu_x14_inj",
+   "ecu_x14_em",
+   "ecu_injector_2_em",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "V/G"
+   ],
+   [
+    "V/G"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "fuelInjectors/Injector 3": {
+  "path": [
+   "ecu_injector_plug_3",
+   "ecu_injector_3",
+   "ecu_x14_inj",
+   "ecu_x14_em",
+   "ecu_injector_3_em",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "Y/R"
+   ],
+   [
+    "Y/R"
+   ]
+  ],
+  "src": "manual 2337"
+ },
+ "fuelInjectors/Injector 4": {
+  "path": [
+   "ecu_injector_plug_4",
+   "ecu_injector_4",
+   "ecu_x14_inj",
+   "ecu_x14_em",
+   "ecu_injector_4_em",
+   "pwr_pcm_plug",
+   "pwr_pcm"
+  ],
+  "wires": [
+   [
+    "Y/G"
+   ],
+   [
+    "Y/G"
+   ]
+  ],
+  "src": "manual 2337"
+ }
+}

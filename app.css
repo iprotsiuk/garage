@@ -30,7 +30,7 @@ h1{font-size:25px;line-height:1.15;font-weight:700}
 .block{margin-bottom:26px}
 .rows>li+li,.lines li+li,.ticks li+li,.notes li+li{border-top:1px solid var(--hair)}
 .row{display:flex;align-items:baseline;gap:14px;width:calc(100% + 16px);margin:0 -8px;padding:11px 8px 12px;border:0;border-radius:0;text-align:left;font-weight:500}
-.row span{flex:1}.row small{flex:0 1 auto;max-width:55%;font-size:15px;font-weight:500;color:var(--soft);text-align:right}
+.row span{flex:1}.row .by{display:block;font-size:15px;font-weight:500;color:var(--soft)}.row small{flex:0 1 auto;max-width:55%;font-size:15px;font-weight:500;color:var(--soft);text-align:right}
 .notes small{display:block;max-width:none;margin-top:2px;text-align:left}
 .folds{margin-bottom:26px;border-block:1px solid var(--hair)}#sheet>.folds:first-child{border-top:0;margin-top:-16px}.folds:empty{display:none}.fold+.fold{border-top:1px solid var(--hair)}
 summary{display:flex;align-items:center;gap:12px;margin:0 -8px;padding:14px 8px 15px;font-size:19px;line-height:1.2;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary span{flex:1}summary small{font-size:15px;font-weight:500;color:var(--soft)}
@@ -42,6 +42,8 @@ summary::after{content:"";width:9px;height:9px;margin:-5px 4px 0 2px;border:soli
 .tick{display:flex;gap:12px;padding:11px 0;cursor:pointer}.tick input{flex:none;width:19px;height:19px;margin:2px 0 0;accent-color:var(--mark)}.tick b,.tick small{display:block}.tick b{line-height:1.25;font-weight:600}.tick small{margin-top:3px;font-size:15px;color:var(--soft)}
 .option{display:flex;align-items:center;gap:10px}.option .tick{flex:1}.option .quiet{flex:none;margin:0 -8px 0 0}.option~p{margin:-4px 0 11px 31px;font-size:15px;color:var(--soft)}
 .clash{margin:0 0 20px}.clash,.option~.clash{padding-left:10px;border-left:3px solid var(--ink);color:var(--ink)}
+#now .why{margin:0 0 16px;text-wrap:pretty}#kinds{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;padding:0;list-style:none;font-size:15px}#kinds li{display:flex;align-items:center;gap:8px}#kinds i,.cycle i{flex:none;width:11px;height:11px;border-radius:50%}
+.cycle{margin:0 0 14px}.cycle ul{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:0 0 10px;padding:0;list-style:none;border-top:1px solid var(--hair)}.cycle li{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid var(--hair);font-size:16px}.cycle b{font-weight:600}.cycle .one{gap:0 8px}.cycle .one li{padding:6px 8px}.cycle .one b{font-weight:400}.cycle .now{background:var(--mark);color:#111}.cycle .now b{font-weight:600}.cycle p{margin:0 0 12px;min-height:3em}.cycle label{display:inline-grid;gap:2px;width:calc(100% - 90px);margin-right:12px;font-size:15px;color:var(--soft);vertical-align:bottom}.cycle input{width:100%;height:28px;margin:0;accent-color:var(--ink);touch-action:none}#gears{margin:0 0 14px}#gears [role=group]{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:0 0 12px}#gears [role=group] button{padding:9px 0;font-size:17px}#gears [role=group] button[aria-pressed=true]{background:var(--mark);color:#111;font-weight:600}#gears p{margin:0 0 10px;min-height:6em;text-wrap:pretty}#gears .ratio{min-height:1.5em;color:var(--soft);font-size:15px}.cycle button{width:78px;padding:8px 0;font-size:16px}
 #does{margin:0 0 20px;text-wrap:pretty}
 /* the steps that need a tool, beside its row */
 .row[aria-expanded=true]{background:var(--over)}.tool{display:block}.tool+.tool{margin-top:3px}
@@ -51,7 +53,8 @@ summary::after{content:"";width:9px;height:9px;margin:-5px 4px 0 2px;border:soli
 .saved{display:flex;align-items:center;gap:8px;margin:0 0 14px}.saved span{flex:1}.saved button:not(.quiet){padding:7px 13px}.saved button:hover{background:var(--over)}
 dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;overflow-wrap:break-word;hyphens:auto;margin:0 0 20px;padding:14px 0;border-block:1px solid var(--hair)}
 dt{font-size:15px;color:var(--soft)}dd{margin:0;line-height:1.3;font-weight:600}
-.check{display:inline-block;padding:0 5px 1px;border:1.5px dashed currentColor;font-size:13px;font-weight:600;white-space:nowrap}
+.check{color:var(--soft);font-weight:500}
+:is(dl,ul,ol):has(.check)::after{content:"* To confirm on the car";display:block;grid-column:1/-1;font-size:13px;color:var(--soft)}
 
 /* a step: the text on top, all steps folded under it, the buttons at the bottom */
 [data-mode=guide] #sheet{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
@@ -89,10 +92,27 @@ nav button{min-height:50px;display:flex;align-items:center;justify-content:cente
 #load{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:5px 11px 6px;background:var(--sheet);border:1.5px solid var(--line);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}#view:not(.ready) #load{bottom:48%}#load button{padding:7px 12px}
 #tools,#peel{display:flex}#tools{position:absolute;left:18px;bottom:18px}#tools button{border-radius:0;margin-right:-1.5px}
 #resume{position:absolute;left:18px;top:18px;width:330px;padding:14px 18px 4px;background:var(--sheet);border:1.5px solid var(--line);border-radius:3px}[data-part] #resume{display:none}
-#tools button,#keys{min-height:40px;padding:0 15px;background:#fff;color:#111315;border:1.5px solid #111315;font-size:16px}#tools button:hover,#keys:hover{background:#e4e7e7}
+#gap{display:flex;align-items:center;gap:10px;padding:0 15px;margin-right:-1.5px;background:#fff;color:#111315;border:1.5px solid #111315;font-size:16px;font-weight:600;white-space:nowrap}#gap[hidden]{display:none}#gap input{width:130px;accent-color:#111315}#tools button,#keys{min-height:40px;padding:0 15px;background:#fff;color:#111315;border:1.5px solid #111315;font-size:16px}#tools button:hover,#keys:hover{background:#e4e7e7}
 #keys[aria-expanded=true]{background:#111315;color:#fff}
+#speed{position:absolute;left:0;top:42%;white-space:pre;text-align:left;background:#111315;color:#fff;border:0;padding:6px 10px;font-size:13px}
 #keys{position:absolute;right:18px;bottom:18px}
 #keyList{position:absolute;right:18px;bottom:68px;width:340px;grid-template-columns:1fr;gap:0;margin:0;padding:12px 18px;background:var(--sheet);border:1.5px solid var(--line)}#keyList div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0}#keyList dt{color:var(--ink);font-size:16px}#keyList dd{font-size:16px;font-weight:500;color:var(--soft);text-align:right}
+
+/* driving: gas, brake, steering, gears and lights */
+#drive{position:absolute;left:18px;top:18px;z-index:1;width:348px;max-height:calc(100% - 96px);overflow-y:auto;display:grid;gap:12px;padding:14px 18px 14px;background:var(--sheet);color:var(--ink);border:1.5px solid var(--line);border-radius:3px;user-select:none;-webkit-user-select:none}
+#drive .dash{display:flex;align-items:flex-start;justify-content:space-between}#drive p{display:grid;margin:0;font-variant-numeric:tabular-nums}#drive p b{font-size:28px;line-height:1.1}#drive p span{font-size:15px;color:var(--soft)}#drive small{font-size:14px;line-height:1.3;color:var(--soft)}
+#drive button{min-height:36px;border-radius:0;font-size:15px;padding:0 6px}#drive .shut{padding:0 14px}
+.pick{display:flex;flex-wrap:wrap;margin-right:1.5px}.pick button{flex:1 0 auto;margin:0 -1.5px -1.5px 0;white-space:nowrap}.pick button:hover{background:var(--over)}.pick button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}.pick button.waits{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+.steer{display:grid;gap:2px;font-size:15px;font-weight:600}.steer input{width:100%;height:28px;margin:0;accent-color:var(--ink);touch-action:none}
+.pedals{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}#drive .pedal{position:relative;overflow:hidden;min-height:58px;border-width:2px;font-size:18px;font-weight:700;touch-action:none;isolation:isolate}.pedal i{position:absolute;inset:0;z-index:-1;transform:scaleY(var(--on,0));transform-origin:bottom;background:#3f9d5a}.pedal.brake i{background:#d8402f}
+.lights{display:grid;gap:8px}[data-driving] #resume{display:none}[data-driving] #named{z-index:2}
+/* doors, windows and the tailgate */
+#opens{position:absolute;left:18px;top:18px;z-index:1;width:330px;max-height:calc(100% - 96px);overflow-y:auto;display:grid;gap:12px;padding:14px 18px 16px;background:var(--sheet);color:var(--ink);border:1.5px solid var(--line);border-radius:3px;user-select:none;-webkit-user-select:none}
+#opens .dash{display:flex;align-items:center;justify-content:space-between;font-size:18px}#opens button{min-height:36px;border-radius:0;font-size:15px;padding:0 6px}#opens .shut{padding:0 14px}#opens button:disabled{border-color:var(--hair);color:var(--soft);background:none;cursor:default}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:15px}.pairs>span{color:var(--soft);font-weight:600}#opens .pairs button{display:grid;align-content:center;justify-items:start;min-height:50px;padding:4px 12px;text-align:left;font-weight:600;line-height:1.2}.pairs small{font-size:14px;font-weight:500;color:var(--soft)}.pairs button:hover{background:var(--over)}.pairs button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}.pairs button[aria-pressed=true] small{color:inherit}
+[data-doors] #resume{display:none}[data-doors] #named{z-index:2}#tools #doors[aria-expanded=true]{background:#111315;color:#fff}
+#swing{display:grid;gap:8px;margin:0 0 18px}#swing button{min-height:40px;border-radius:0;font-size:16px}#swing button:hover{background:var(--over)}
+#view.night{--stage1:#14171b;--stage2:#050607}
 
 /* right: one part. It lies over the 3D view, so the car stays where it is when a part is clicked */
 #detail{grid-area:2/2;justify-self:end;width:clamp(330px,25vw,400px);z-index:2;overflow-y:auto;padding:20px 24px 24px;background:var(--sheet);border-left:2px solid var(--line);overscroll-behavior:contain}
@@ -116,13 +136,21 @@ header{padding:10px 16px 9px}h1{font-size:20px}#up{margin:-8px 0 -4px -8px}
 .needs{position:static;width:auto;max-height:none;margin-bottom:8px}.needs button{min-height:44px;align-items:center}
 #detail{width:auto;justify-self:stretch;padding:14px 16px 18px;border-left:0}#part h2{font-size:21px}#shut{padding:10px}#peelPart button{min-height:44px}
 #tools{left:12px;bottom:12px;flex-wrap:wrap-reverse;max-width:calc(100% - 112px)}#tools button,#keys{padding:0 10px;font-size:15px}#keys{bottom:12px}#keyList{bottom:60px;max-width:calc(100% - 36px);max-height:calc(100% - 72px);overflow-y:auto}
-#resume{left:12px;top:12px;max-width:calc(100% - 24px)}#tag{font-size:15px}
+#resume{left:12px;top:12px;max-width:calc(100% - 24px)}
+#drive{left:0;right:0;top:auto;bottom:0;width:auto;max-height:52%;gap:8px;padding:8px 12px 10px;border-width:1.5px 0 0;border-radius:0}#drive p{display:flex;align-items:baseline;gap:10px}#drive p b{font-size:22px;flex:none}#drive small{display:none}#drive button{min-height:40px}#drive .pedal{min-height:56px}[data-driving] :is(#tools,#keys,#keyList),[data-doors] :is(#tools,#keys,#keyList){display:none}
+[data-doors] #view canvas{height:calc(100% - var(--opens))}
+#opens{left:0;right:0;top:auto;bottom:0;width:auto;max-height:52%;gap:8px;padding:8px 12px 10px;border-width:1.5px 0 0;border-radius:0}#opens button,#swing button{min-height:44px}#named:not([hidden])~#opens{padding-bottom:66px}#opens .pairs{gap:6px}#opens .pairs button{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+#tag{font-size:15px}
 }
 @media(max-width:700px),(hover:none) and (pointer:coarse) and (orientation:portrait) and (max-width:1100px){
 body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#bar{grid-area:1/1;flex-wrap:wrap;gap:0 12px}#bar #brand{max-width:46%}#find{order:1}#sections{order:2;flex:1 0 100%;justify-content:space-between;margin:0 -10px}
 #view{grid-area:2/1}#side,#detail{grid-area:3/1;width:auto;height:50dvh}[data-mode=guide] :is(#side,#detail){height:58dvh}[data-mode=guide]:has(#answers) :is(#side,#detail){height:66dvh}#side{border-right:0}#side,#detail{border-top:2px solid var(--line)}
 }
 @media(min-width:701px) and (max-height:500px){#side,#detail{grid-area:2/1;width:clamp(320px,44vw,400px)}#detail{border-right:2px solid var(--line)}#sections{order:0}#find{order:0}}
+/* a part that was tapped: its name and the way to its details, in place of the buttons under the car */
+#named{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:8px;min-height:56px;padding:5px 6px 5px 16px;background:var(--sheet);border-top:1.5px solid var(--line)}#named b{flex:1;line-height:1.2}#named button{min-height:44px;padding:0 16px}#unname{min-width:44px;display:grid;place-items:center;border:0}#named #unname{padding:0}
+/* what brings hidden parts back stays, above the bar */
+#named:not([hidden])~:is(#keys,#keyList),#named:not([hidden])~#tools>:is(button,#gap){display:none}#named:not([hidden])~#tools{bottom:68px}#named button:disabled{border-color:var(--hair);color:var(--soft)}
 /* fingers need more room than a mouse */
-@media(hover:none) and (pointer:coarse){kbd{display:none}#tools button,#keys,#up,.quiet,summary,#outline button,#answers button,#peelPart button,#areas button,#find input,#note button,.saved button{min-height:44px}#outline button{align-items:center}#shut{min-width:44px;min-height:44px;justify-content:center;margin:-8px -10px 0 0}}
+@media(hover:none) and (pointer:coarse){kbd{display:none}#tools button,#gap,#gap input,#keys,#up,.quiet,summary,#outline button,#answers button,#peelPart button,#areas button,#find input,#note button,.saved button,#swing button,#opens button{min-height:44px}#outline button{align-items:center}#shut{min-width:44px;min-height:44px;justify-content:center;margin:-8px -10px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

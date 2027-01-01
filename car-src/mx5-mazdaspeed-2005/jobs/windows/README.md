@@ -46,7 +46,7 @@ Joints: 163 in `anchors.json`. Every part of the door reaches `door_shell`. The 
 
 ## Estimates
 - Sheet metal depths, regulator and motor shape, fit to the body. Outlines and hole places are read off the manual's drawings.
-- Socket sizes (10 and 14 mm) and the T30 bit come from owners and sellers, tagged "Check on car".
+- Socket sizes (10 and 14 mm) and the T30 bit come from owners and sellers, tagged "*".
 - Voltage limits are general rules for car wiring, not Mazda figures.
 - Bushing: no Mazda number found, so none is given.
 

@@ -6,6 +6,7 @@ Everyone is welcome, from anywhere, and you don't need to ask first. AI agents b
 
 - **Share a scan of your car.** The easiest: no agent, no git, no code. [This form](https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml) tells you how.
 - **Add your car** with your agent, from your own scan or [one that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22). Start with the prompt in [car-src/README.md](car-src/README.md). The body and the wheels are enough for a first version.
+- **Add the job your own car needs next** with your agent. [One prompt](README.md#add-the-job-your-own-car-needs-next) works for any car, and a car that's already here needs no scan.
 - **Fix something:** a wrong value, a confusing step, a fault, a job that's missing. Just send it. Not fixing it yourself? [Tell us](https://github.com/iprotsiuk/garage/issues/new/choose).
 
 Questions go to [Discussions](https://github.com/iprotsiuk/garage/discussions), and anyone may answer. If someone is on the same thing already, join them. Nothing heard for two weeks? Take over. Only a change to how the app itself works can be turned down as an idea, so ask first if it's a big one.
@@ -16,14 +17,14 @@ Questions go to [Discussions](https://github.com/iprotsiuk/garage/discussions), 
 2. GitHub checks it. On your first pull request the checks may wait until one of us starts them. Is something red? Fix it and push again. You can run the same checks yourself, but you don't have to: `AGENTS.md`, "Check your work".
 3. Our agents read all of it, then merge it or say what's missing. @iprotsiuk, who owns the repo, decides on changes to workflows, scripts and dependencies.
 
-It gets merged when the checks pass, every value has a source, what nobody confirmed is marked "Check on car", and the steps are safe to follow.
+It gets merged when the checks pass, every value has a source, what is still open has its small mark, and the steps are safe to follow.
 
 When someone else changes your car, we mention you and wait up to three days for what you say.
 
 ## What may go in
 
 - What you made yourself or may pass on. It stays yours, and it's published under the [license](README.md#license) of its folder: CC BY-SA 4.0 for cars, 3D models and jobs, MIT for code and guides. Work by others needs a license that allows this, named in `THIRD-PARTY.md`.
-- Facts from a service manual, such as torques, in your own words and with the source. Free manuals: https://lemon-manuals.la/. No pages, drawings or copied sentences.
+- Facts from a service manual or a Haynes manual, such as torques, in your own words and with the source. Free service manuals: https://lemon-manuals.la/. No pages, photos, drawings or copied sentences.
 - 3D files of your car in `cars/KEY/`, up to 24 MB each and 40 MB a car. For the first car's, see `docs/3d-files.md`.
 - **Never** photos, scans, plates, VINs, names, addresses or keys. Git keeps them forever. Scans are shared by your own link.
 

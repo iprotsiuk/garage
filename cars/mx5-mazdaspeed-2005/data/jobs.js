@@ -18,26 +18,26 @@ import windows from './windows/jobs.js';
 // `related` names other jobs that reach the same place. They stay jobs of their own and are only linked.
 // with an undertray on the car
 const tray = proc => ({ proc, ifFitted: 'undertray' }), drain = [tray('openTrayDoor'), 'drainCoolant', tray('closeTrayDoor')], trayFile = { file: 'undertray', ifFitted: 'undertray' };
-const before = [...drain, 'raiseFront', tray('removeUnderCover'), 'removeAirHose1', 'removeStrutBar', 'removeAirPipe1', 'removePsBelt', 'loosenPumpPulley', 'removeAltBelt', 'disconnectRadiatorHoses', 'removeCoilsPlugs', 'removeValveCover', 'removeFrontPulleys', 'removeTimingCovers', 'removeTimingBelt'];
+const before = ['disconnectBattery', 'raiseFront', tray('removeUnderCover'), 'drainCoolant', 'removeAirHose1', 'removeStrutBar', 'removeAirPipe1', 'removePsBelt', 'loosenPumpPulley', 'removeAltBelt', 'disconnectRadiatorHoses', 'removeCoilsPlugs', 'removeValveCover', 'removeFrontPulleys', 'removeTimingCovers', 'removeTimingBelt'];
 const after = ['fitTimingBelt', 'setBeltTension', 'fitTimingCovers', 'fitFrontPulleys', 'fitValveCover', 'fitCoilsPlugs', 'connectRadiatorHoses'];
-const last = ['fitStrutBar', 'fitAirHose1', 'checkEngineOil', 'refillCoolant', 'checkFront', 'checkAltBelt', 'checkPsBelt', tray('fitUnderCover'), 'lowerFront'];
+const last = ['fitStrutBar', 'fitAirHose1', 'refillCoolant', 'checkAltBelt', 'checkPsBelt', 'checkFront', tray('fitUnderCover'), 'lowerFront', 'checkEngineOil'];
 const faint = [...bodyPanels, 'frontHarness', 'headlampHarness', 'engineHarness', 'radiator', 'radiatorCap', 'fans', 'condenser', 'intercooler', 'reservoir', 'reservoirHose', 'upperRadiatorHose', 'throttleHose', 'bypassHose', 'tee', 'thermostat', 'airHose1', 'airHose2', 'airHose8', 'airPipe1', 'airPipe5', 'airBypassValve', 'airBypassHose', 'vacuumHose', 'wastegateTee', 'wastegatePressure', 'wastegateActuator', 'wastegateValve', 'throttleElbow', 'psBelt', 'altBelt', 'waterPumpPulley', 'waterPumpPulleyBolts', 'crankPulley', 'crankPulleyBolts', 'crankSensorPlate', 'timingCoverUpper', 'timingCoverUpperBolts', 'timingCoverMiddle', 'timingCoverMiddleBolts', 'timingCoverLower', 'timingCoverLowerBolts', 'valveCover'];
 
 export default {
   bypassHose: {
     name: 'Coolant bypass hose', part: 'bypassHose', parts: ['bypassHose'], view: { from: [1.9, 1.3, 4.6], at: [0.8, -2.1, 0.6] }, seeThrough: ['airHose1'],
-    files: [trayFile], procedures: [...drain, 'removeAirHose1', 'removeBypassHose', 'fitBypassHose', 'fitAirHose1', 'refillCoolant'],
+    files: [trayFile, 'jacking', 'rear_floor'], procedures: ['disconnectBattery', 'raiseFront', ...drain, 'lowerFront', 'removeAirHose1', 'removeBypassHose', 'fitBypassHose', 'fitAirHose1', 'refillCoolant'],
     also: [{ id: 'throttleHose', part: 'throttleHose', why: 'It connects to the same tee. The coolant only has to be drained once.',
       insert: [['removeBypassHose', ['removeThrottleHose', 'fitThrottleHose']]] }], was: { bypassHose: [0.83, -2.74, 0.54] },
   },
   psBelt: {
     name: 'Power steering belt', part: 'psBelt', parts: ['psBelt'], view: { from: [1.4, 1.0, 5.4], at: [0.85, -3.2, 0.7] }, seeThrough: ['airHose1', 'airHose2', 'radiator', 'fans', 'condenser', 'intercooler', 'reservoirHose'],
-    procedures: ['removeAirHose1', 'removePsBelt', 'fitPsBelt', 'fitAirHose1', 'runEngine', 'checkPsBelt'],
+    procedures: ['disconnectBattery', 'removeAirHose1', 'removePsBelt', 'fitPsBelt', 'fitAirHose1', 'runEngine', 'checkPsBelt'],
     related: [['altBelt', 'It sits right behind this belt.']], was: { psBelt: [0.84, -3.82, 0.7] },
   },
   altBelt: {
     name: 'Alternator belt', part: 'altBelt', parts: ['altBelt'], view: { from: [-0.6, 1.0, 5.6], at: [-0.6, -3.3, 0.5] }, seeThrough: ['radiator', 'radiatorCap', 'reservoir', 'fans', 'upperRadiatorHose', 'throttleHose', 'vacuumHose', 'airBypassValve', 'airBypassHose', 'airHose1', 'psBelt', 'condenser', 'intercooler', 'reservoirHose', 'airHose8', 'airPipe5'],
-    procedures: ['removeAirHose1', 'removePsBelt', 'removeAltBelt', 'fitAltBelt', 'fitPsBelt', 'fitAirHose1', 'runEngine', 'checkAltBelt', 'checkPsBelt'],
+    files: [trayFile, 'jacking', 'rear_floor'], procedures: ['disconnectBattery', 'raiseFront', tray('removeUnderCover'), 'removeAirHose1', 'removePsBelt', 'removeAltBelt', 'fitAltBelt', 'fitPsBelt', 'fitAirHose1', 'runEngine', 'checkAltBelt', 'checkPsBelt', tray('fitUnderCover'), 'lowerFront'],
     related: [['psBelt', 'It comes off for this job.']], was: { altBelt: [-0.59, -3.67, 0.45] },
   },
   oilChange: {

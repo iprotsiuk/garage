@@ -73,7 +73,7 @@
  },
  "gearbox.shifter": {
   "a": "gearbox",
-  "b": "dash_shift_lever",
+  "b": "dash_shift_lever_plate",
   "type": "bore",
   "at": [
    0.0,

@@ -3,7 +3,7 @@
   "dash_airbag_door", "dash_airbag_switch", "dash_airbag_switch_key", "dash_airbag_switch_plug", "dash_center_frame", "dash_center_panel",
   "dash_center_panel_cut", "dash_console", "dash_console_screw_cover_l", "dash_console_screw_cover_r", "dash_crossbar", "dash_fuel_lever", "dash_glovebox",
   "dash_hazard_switch", "dash_heater_panel", "dash_lighter_plug", "dash_lighter_socket", "dash_lower", "dash_lower_panel", "dash_opener_bracket", "dash_radio",
-  "dash_radio_plug", "dash_radio_trim", "dash_shift_boot", "dash_shift_dust_boot", "dash_shift_knob", "dash_shift_lever", "dash_transceiver",
+  "dash_radio_plug", "dash_radio_trim", "dash_shift_boot", "dash_shift_dust_boot", "dash_shift_knob", "dash_shift_lever", "dash_shift_lever_plate", "dash_transceiver",
   "dash_transceiver_bracket", "dash_trunk_lever", "dash_tunnel", "dash_upper"
  ],
  "set": [

@@ -1,5 +1,6 @@
 // Runs inside the page, for the scripts that open the app: the steps and checks of the jobs, and what can be told about one without drawing it.
 import * as THREE from 'three';
+import { prefix } from '/js/car.js';
 const D = garage.debug, { ray, camera } = D, get = async f => (await import(`/${garage.at}data/${f}.js`)).default, pause = () => new Promise(r => setTimeout(r, 5));
 
 // all 3D files in, nothing drawn until `drawing(true)`
@@ -19,10 +20,10 @@ const ways = c => { const way = { [c.start]: [] }, queue = [c.start]; for (const
 export async function steps(only) {
   const C = await get('checks'), J = await get('jobs'), T = [], seen = new Set();
   for (const j in J) { if (only?.length && ![only].flat().includes(j)) continue; for (const side of J[j].sides ? ['driver', 'passenger'] : ['driver']) {
-    const set = () => { localStorage['garage-side-' + j] = JSON.stringify(side); }, tail = side === 'passenger' ? ' (passenger)' : '', way = C[j]?.start ? ways(C[j]) : {}; set();
+    const set = () => { localStorage['garage-' + prefix + 'side-' + j] = JSON.stringify(side); }, tail = side === 'passenger' ? ' (passenger)' : '', way = C[j]?.start ? ways(C[j]) : {}; set();
     const add = (name, key, s, go) => T.push({ name: name + tail, key, side, s, open: async () => { set(); go(); await ready(); } });
-    for (const q in C[j]?.steps || {}) if (C[j].steps[q].ask) add(`${j} check ${q}`, `${j}?${q}`, C[j].steps[q], () => { localStorage['garage-check-' + j + (tail && '@passenger')] = JSON.stringify({ path: way[q] || [], at: q }); garage.check(j); });
-    for (const id of C[j] ? Object.keys(C[j].ends).map(e => j + '/' + e) : [j]) garage.plan(id).steps.forEach((s, i) => { const u = [j, s.proc, s.i, s.side].join(); if (!seen.has(u)) { seen.add(u); add(`${id} step ${i + 1}`, `${s.proc} ${s.i}`, s, () => { for (const t of ['', '@passenger']) localStorage.removeItem('garage-check-' + j + t); garage.guide(id, i); }); } });
+    for (const q in C[j]?.steps || {}) if (C[j].steps[q].ask) add(`${j} check ${q}`, `${j}?${q}`, C[j].steps[q], () => { localStorage['garage-' + prefix + 'check-' + j + (tail && '@passenger')] = JSON.stringify({ path: way[q] || [], at: q }); garage.check(j); });
+    for (const id of C[j] ? Object.keys(C[j].ends).map(e => j + '/' + e) : [j]) garage.plan(id).steps.forEach((s, i) => { const u = [j, s.proc, s.i, s.side].join(); if (!seen.has(u)) { seen.add(u); add(`${id} step ${i + 1}`, `${s.proc} ${s.i}`, s, () => { for (const t of ['', '@passenger']) localStorage.removeItem('garage-' + prefix + 'check-' + j + t); garage.guide(id, i); }); } });
   } }
   return T;
 }
@@ -34,7 +35,8 @@ export function flight(s) {
   D.set(0); const own = [...new Set([s.part, ...s.with || [], ...[s.pose || []].flat().flatMap(p => p.parts), ...(s.motion?.also || []).flatMap(a => a.parts)])].filter(Boolean).flatMap(D.of).filter(o => o.visible), list = own.flatMap(o => o.meshes), at = { x: 0, y: 0 }, p = camera.position.clone();
   let most = 0, least = 1, near = Infinity, far = 0, full = 0, close = 0; ray.firstHitOnly = true;
   for (let t = .3; t < 3.9; t += .1) {
-    D.animate(t); for (const o of own) o.updateWorldMatrix(true, true); let hit = 0;
+    D.animate(t); if (D.state().whole < .3) continue; // faded out
+    for (const o of own) o.updateWorldMatrix(true, true); let hit = 0;
     for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) { at.x = (i + .5) / COLS * 2 - 1; at.y = (j + .5) / ROWS * 2 - 1; ray.setFromCamera(at, camera); if (ray.intersectObjects(list, false).length) hit++; }
     let d = Infinity; for (const m of list) { m.worldToLocal(p.copy(camera.position)); d = Math.min(d, m.geometry.boundsTree.closestPointToPoint(p).distance * Math.abs(m.getWorldScale(p).x)); }
     const share = hit / COLS / ROWS; if (share > most) { most = share; full = t; } least = Math.min(least, share); if (d < near) { near = d; close = t; } far = Math.max(far, d);
@@ -79,7 +81,7 @@ export function print(s) {
   const round = a => Array.from(a, x => Math.round(x * 100)).join(), out = [];
   for (const t of [0, 2.6]) {
     D.set(t); camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(narrow.projectionMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); out.push(round(camera.matrixWorld.elements));
-    for (const n in D.nodes) { const o = D.nodes[n]; if (o.visible) for (const m of o.meshes) if (m.visible && m.layers.mask === 1 && frustum.intersectsObject(m)) out.push([n, o.fade.to, !!m.userData.thin, !!m.userData.skin, shape(m.geometry), paint(m.userData.base), round(m.matrixWorld.elements)].join()); }
+    for (const n in D.nodes) { const o = D.nodes[n]; if (o.visible) for (const m of o.meshes) if (m.visible && m.layers.mask !== 2 && frustum.intersectsObject(m)) out.push([n, o.fade.to, !!m.userData.thin, !!m.userData.skin, shape(m.geometry), paint(m.userData.base), round(m.matrixWorld.elements)].join()); }
   }
   return hash(JSON.stringify([s.motion, s.measure, out.sort()]));
 }

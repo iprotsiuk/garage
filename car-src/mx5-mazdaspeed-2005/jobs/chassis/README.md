@@ -22,7 +22,7 @@ Three files, `area: 'bay'`: `wheels` (0.74 MB), `front_corner` (2.46), `rear_cor
 ## Brake fluid job
 Ready: frontBleeder, frontBleederCap, frontBrakeHose, frontBrakeHoseBolt, frontBrakeCaliper, and the same with rear. Bleeder torque 5.9 to 8.8 Nm (52-78 in-lb).
 ## Estimates
-Hidden faces, wall thicknesses, hose and cable routes, thread sizes, tire tread, rear stabilizer mounting, bolt colors. Disc sizes (270 x 22 front, 276 x 10 rear) are the larger brakes the Mazdaspeed has; tagged "Check on car". Positions: factory chart for the front crossmember and wheel center, the rest scaled from published track, wheelbase and arm spacing.
+Hidden faces, wall thicknesses, hose and cable routes, thread sizes, tire tread, rear stabilizer mounting, bolt colors. Disc sizes (270 x 22 front, 276 x 10 rear) are the larger brakes the Mazdaspeed has; tagged "*". Positions: factory chart for the front crossmember and wheel center, the rest scaled from published track, wheelbase and arm spacing.
 ## Checks
 attach.py and joints.py with this folder: left are only lines about the old crossmember, old body and old steering gear, which the new body replaces, and joints waiting for the rear body and rear subframe.
 

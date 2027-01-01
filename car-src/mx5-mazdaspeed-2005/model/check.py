@@ -12,7 +12,7 @@ spec/open_ends.json: {"line_id end a|b": "reason"} for ends that are free on the
 spec/left_out.json: {"line_id": "reason"} or [{"id","reason"}].  Exit code 1 on any FAIL."""
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from base import *
-import copy,glob,re,time
+import glob,re,time
 from collections import defaultdict
 from mathutils.bvhtree import BVHTree
 np.seterr(all='ignore')
@@ -21,7 +21,7 @@ DIRS=[U((.93,.31,.21)),U((-.25,.95,.17)),U((.13,-.29,.95)),U((-.61,-.55,-.57)),U
 
 class Part:
     def __init__(s,o):
-        me=o.data;s.name=o.name;s.at=None;s.sys=o.get('sys');s.line=o.get('line');s.role=o.get('role','line' if s.line else 'solid')
+        me=o.data;s.name=o.name;s.sys=o.get('sys');s.line=o.get('line');s.role=o.get('role','line' if s.line else 'solid')
         ls=o.get('lines');s.lines=set(ls.split(',') if isinstance(ls,str) else list(ls) if ls is not None else [])|({s.line} if s.line else set())
         s.lines={i.strip() for i in s.lines}
         n=len(me.vertices);c=np.empty(n*3);me.vertices.foreach_get('co',c);M=np.array(o.matrix_world);s.v=c.reshape(-1,3)@M[:3,:3].T+M[:3,3]
@@ -31,10 +31,6 @@ class Part:
         s.poly=[tuple(p.vertices) for p in me.polygons if len(p.vertices)>=8]
         s.T=s.v[s.t];s.lo=s.v.min(0);s.hi=s.v.max(0);s.tlo=s.T.min(1);s.thi=s.T.max(1)
         s.bvh=BVHTree.FromPolygons(s.v.tolist(),s.t.tolist());s._isl=None
-    def moved(s,M):
-        """the same part somewhere else. M: 16 numbers"""
-        q=copy.copy(s);A=np.array(M,float).reshape(4,4);q.at=M;q.v=s.v@A[:3,:3].T+A[:3,3];q.T=q.v[q.t];q.lo=q.v.min(0);q.hi=q.v.max(0);q.tlo=q.T.min(1);q.thi=q.T.max(1)
-        q.bvh=BVHTree.FromPolygons(q.v.tolist(),q.t.tolist());return q
     def weld(s):
         """vertex -> welded id (rings that share a place are one)"""
         _,inv=np.unique(np.round(s.v,3),axis=0,return_inverse=True);return inv.reshape(-1)

@@ -9,7 +9,8 @@
   ./update.py release                             on GitHub, after each merge: copy new 3D files from Git LFS to the release that everyone downloads from
   ./update.py busy                                model files that open branches are changing
   ./update.py back v3                             print what to publish to get v3 back on the app page
-  ./update.py live v3 --page ID                   after publishing: note in VERSIONS.md that v3 is on the app page, and the version id it got there
+  ./update.py live v3 --page ID --news "..."      after publishing: note in VERSIONS.md that v3 is on the app page, the version id it got there, and what is new for users, one --news a line
+  ./update.py notes                               on GitHub, after that: tag the live version and write its release from its row in VERSIONS.md
   ./update.py list                                versions, and which one is live
 
 --commit "What changed: path path"   put these paths in a commit of their own. Repeat it: one commit per job, fix or tool.
@@ -23,6 +24,7 @@ if os.name == 'nt' and not sys.flags.utf8_mode:                                 
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PAGE = {'slug': '341302d6-9b11-43c9-90df-47ff10bf3afe', 'artifact_title': 'garage', 'shared_live': 'public'}
+LINK = 'https://claude.ai/artifact/7RxhpNPdJeXdHXUJUYG62h'
 FIRST = 'mx5-mazdaspeed-2005'                                                        # the car the app opens with. Its 3D files are in Git LFS and its Blender sources have checks
 CAR, SOURCES = f'cars/{FIRST}', f'car-src/{FIRST}'
 JOINS = f'{CAR}/data/joins.js'
@@ -208,6 +210,19 @@ def release():
     print(f'{len(new)} new 3D files in the release, {len(want)} in all')
 
 
+def notes():
+    """Tags the version on the app page and writes its GitHub release. Runs in .github/workflows/release-notes.yml."""
+    v = live()
+    at = versions()[v]
+    what, *news = re.search(rf'^\| {v} \| [^|]* \| (.*) \|$', open(f'{ROOT}/VERSIONS.md').read(), re.M)[1].split('<br>')
+    text = '\n'.join(f'- {n}' for n in news or [what]) + f'\n\nOpen the app: {LINK}'
+    if not git('ls-remote', 'origin', f'refs/tags/{v}').strip():                      # a tag can't be moved or deleted here
+        git('push', '-q', 'origin', f'{at}:refs/tags/{v}')
+    there = not run('gh', 'release', 'view', v, '--repo', REPO, ok=True).returncode
+    run('gh', 'release', 'edit' if there else 'create', v, '--repo', REPO, '--verify-tag', '--latest', '--title', v, '--notes', text)
+    print(f'{v} is tagged at {at[:7]} and has its release')
+
+
 def released():
     """{name: checksum} of the files in the release."""
     number, out, page = github(f'releases/tags/{RELEASE}')['id'], {}, 1
@@ -365,7 +380,7 @@ def cars():
     return json.loads(r.stdout)
 
 
-NO_PAGE = re.compile(r'.*\.md$|(docs|checks|\.github/ISSUE_TEMPLATE)/|LICENSE|cars/cover\.png$|scripts/(?!every-page|in-page|serve|check-data|package)')      # no page of the app can look different after a change to these
+NO_PAGE = re.compile(r'.*\.md$|(docs|checks|\.github/ISSUE_TEMPLATE)/|LICENSE|cars/cover\.png$|scripts/(?!every-page|in-page|serve|check-data|moves|joins|shapes|package)')      # no page of the app can look different after a change to these
 FOR_SEARCH = re.compile(r'<title>[^<]*</title>|<meta name="(?:description|claude:search)" content="[^"]*">')
 
 
@@ -429,6 +444,8 @@ def check_cars():
         k, top = c['id'], f"{ROOT}/cars/{c['id']}"
         if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', k) or c['at'] != f'cars/{k}/' or not c.get('name'):
             bad.append(f"cars/index.js: {k} needs a key of small letters, digits and hyphens, a name, and at: 'cars/{k}/'")
+        if not all(re.fullmatch(r'[A-Za-z0-9-]{1,39}', b) for b in c.get('by', [])):
+            bad.append(f'cars/index.js: `by` of {k} takes GitHub names only, without the @')
         if not os.path.isdir(top):
             bad.append(f'cars/index.js names {k}, but there is no cars/{k}')
             continue
@@ -465,7 +482,7 @@ def check_app():
     n, which = page_parts(), cars_to_check()
     print('cars checked:', ', '.join(which) or 'none, no page can look different', flush=True)
     with cf.ThreadPoolExecutor(n + 1) as ex:
-        for j in [ex.submit(check_data, c) for c in which] + [ex.submit(check_pages, k, n, FIRST) for k in range(n) if FIRST in which] + [ex.submit(check_pages, 0, 1, c) for c in which if c != FIRST]:
+        for j in [ex.submit(f, c) for c in which for f in (check_data, check_moves, check_joins)] + [ex.submit(check_pages, k, n, FIRST) for k in range(n) if FIRST in which] + [ex.submit(check_pages, 0, 1, c) for c in which if c != FIRST]:
             b, s = j.result()
             bad += b
             notes += s
@@ -476,6 +493,22 @@ def check_data(car):
     r = run('node', 'scripts/check-data.mjs', f'{ROOT}/cars/{car}', ok=True)
     wrong = [l + f' (cars/{car})' for l in r.stdout.split('\n') if l.startswith('WRONG')]
     return wrong or ([] if r.returncode == 0 else [f'check-data {car}: ' + r.stdout[-300:]]), []
+
+
+def check_moves(car):
+    """Parts that run into others as they come off their mount."""
+    r = run('node', 'scripts/moves.mjs', f'cars/{car}', ok=True)
+    found = [l.split(' | ') for l in r.stdout.split('\n') if l.startswith('MOVES INTO | ')]
+    return [f'moves {car} did not finish: ' + r.stdout[-300:]] if r.returncode else [], [f"move: {car}: {step} into {', '.join(sorted(x.split()[0] for x in into.split(', ')))}" for _, step, into, _ in found]
+
+
+def check_joins(car):
+    """Parts that hang on nothing, or don't meet what they hang on. The first car has joints of its own, checked with its sources."""
+    if car == FIRST:
+        return [], []
+    r = run('node', 'scripts/joins.mjs', f'cars/{car}', ok=True)
+    found = [l.split(' | ') for l in r.stdout.split('\n') if re.match(r'(NO JOIN|APART|FLOATS) \| ', l)]
+    return [f'joins {car} did not finish: ' + r.stdout[-300:]] if r.returncode else [], [f'join: {car}: {kind} {what}' for kind, what, *_ in found]
 
 
 def check_pages(k, of, car):
@@ -527,6 +560,8 @@ def check(accept, model, before):
     def ran(note):                                           # whether this run would have found the note again
         if note.startswith('page: '):
             return next((k for k in keys if note.startswith(f'page: {k}: ')), FIRST) in which
+        if note.startswith(('move: ', 'join: ')):
+            return note.split(': ')[1] in which
         return model is not None and note.startswith('model: ')
     ask += [s for s in dict.fromkeys(seen) if s not in known]
     fixed = [k for k in known if ran(k) and k not in seen]
@@ -719,10 +754,11 @@ def publish_list(v):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument('do', choices=['check', 'approve', 'publish', 'save', 'models', 'release', 'busy', 'back', 'live', 'list', 'ci'])
+    a.add_argument('do', choices=['check', 'approve', 'publish', 'save', 'models', 'release', 'notes', 'busy', 'back', 'live', 'list', 'ci'])
     a.add_argument('what', nargs='*')
     a.add_argument('--read-by', dest='reader', default='')
     a.add_argument('--page', default='')
+    a.add_argument('--news', action='append', default=[])
     a.add_argument('--commit', action='append', default=[])
     a.add_argument('--model', action='store_true')
     a.add_argument('--accept', action='store_true')
@@ -731,6 +767,8 @@ def main():
         return models(a.what or [f'{CAR}/model'])
     if a.do == 'release':
         return release()
+    if a.do == 'notes':
+        return notes()
     if a.do == 'busy':
         return busy()
     if a.do == 'ci':
@@ -770,6 +808,9 @@ def main():
                 stop(f'--commit "{message}": there is no {p}')
     if a.do == 'live':
         edit_versions(lambda t: re.sub(r'^Live: .*', f'Live: {a.what}' + f', page {a.page}' * bool(a.page), t, flags=re.M))
+        if a.news:
+            news = ''.join('<br>' + n.replace('|', '/') for n in a.news)
+            edit_versions(lambda t: re.sub(rf'^(\| {a.what} \| [^|]* \| )(.*?)(<br>.*)? \|$', lambda m: m[1] + m[2] + news + ' |', t, flags=re.M))
         if git('status', '--porcelain').strip():
             git('add', 'VERSIONS.md')
             commit(f'{a.what} is live')

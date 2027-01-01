@@ -5,6 +5,8 @@ export default {
     steps: {
       fuse2: {
         part: 'fuseBlock',
+        view: { from: [11, 9.0, -12], at: [7.2, 8.4, -8.5] },
+        seeThrough: ['door'],
         area: 'cabin',
         do: 'Check interior Fuse 2 (HORN-DIM 20 A) on the left end of the dash. Also check if the dome light or power outlets work (all share fusible link D).',
         tools: ['testLight', 'flashlight'],
@@ -16,7 +18,8 @@ export default {
       },
       relayFeed: {
         part: 'relayCenter',
-        seeThrough: ['hood'],
+        view: { from: [-4, 10.5, -13.5], at: [-4.8, 8.2, -7.8] },
+        seeThrough: ['dashboard'],
         area: 'cabin',
         do: 'Open the access panel behind the glove box, pull the horn relay (GM 12077866), and probe socket pins C3 and C4 to body ground with a test light.',
         tools: ['testLight', 'flashlight'],
@@ -28,7 +31,8 @@ export default {
       },
       columnGround: {
         part: 'relayCenter',
-        seeThrough: ['hood'],
+        view: { from: [-4, 10.5, -13.5], at: [-4.8, 8.2, -7.8] },
+        seeThrough: ['dashboard'],
         area: 'cabin',
         do: 'Clip the test light to +12 V and probe relay socket pin A3 while a helper presses the steering wheel horn pad.',
         tools: ['testLight', 'helper'],
@@ -40,7 +44,8 @@ export default {
       },
       hornPower: {
         part: 'horn',
-        seeThrough: ['headlight'],
+        view: { from: [8, 11, 12], at: [5.6, 7.2, 5.75] },
+        seeThrough: ['hood', 'headlight', 'grille'],
         area: 'bay',
         do: 'Reinstall (or swap) the horn relay and probe the dark green wire at the horn plug to battery negative while pressing the horn pad.',
         tools: ['testLight', 'helper'],
@@ -88,6 +93,7 @@ export default {
     steps: {
       backupCheck: {
         part: 'taillight',
+        view: { from: [13, 11, -52], at: [7.6, 8.5, -40.8] },
         area: 'bed',
         do: 'Key ON (engine off), foot on brake, shift to Reverse and check if the white backup lights come on (they share Fuse 16 TURN-B/U 15 A). Also check if 4-way hazards flash (separate Fuse 1 flasher).',
         tools: ['key', 'helper'],
@@ -99,7 +105,8 @@ export default {
       },
       flasherCheck: {
         part: 'convenienceCenter',
-        seeThrough: ['steeringWheel'],
+        view: { from: [0.3, 10.5, -14], at: [0.3, 7.8, -8] },
+        seeThrough: ['dashboard'],
         area: 'cabin',
         do: 'Locate the convenience center behind the center of the dash and swap or test the turn signal flasher (pin E PNK input -> pin D PPL output).',
         tools: ['testLight', 'flashlight'],
@@ -150,6 +157,8 @@ export default {
     steps: {
       fuse17: {
         part: 'fuseBlock',
+        view: { from: [11, 9.0, -12], at: [7.2, 8.4, -8.5] },
+        seeThrough: ['door'],
         area: 'cabin',
         do: 'Turn key to ACC/RUN and probe both tabs of interior Fuse 17 (WIPER 25 A) with a test light.',
         tools: ['testLight', 'key'],
@@ -161,21 +170,25 @@ export default {
       },
       modulePower: {
         part: 'wiperMotor',
+        view: { from: [3.5, 14, 2], at: [1.3, 9.5, -3.1] },
         seeThrough: ['hood'],
         area: 'bay',
-        do: 'At the firewall wiper motor module connector, probe pin C (yellow wire) to battery negative with key in RUN.',
+        do: 'With the key in RUN, probe pin C (yellow wire) of the wiper module.',
+        stuck: ['The connector is at the firewall. Clip the test light to battery negative.'],
         tools: ['testLight', 'key', 'flashlight'],
-        ask: 'Does pin C (YEL) light the test light?',
+        ask: 'Does the test light come on?',
         answers: [
-          ['Yes — 12 V reaches the wiper module', 'moduleGround'],
-          ['No — open yellow wire from Fuse 17', 'openYellow'],
+          ['Yes, the module gets 12 V', 'moduleGround'],
+          ['No, the yellow wire is open', 'openYellow'],
         ],
       },
       moduleGround: {
         part: 'groundG117',
-        seeThrough: ['hood'],
+        view: { from: [-5, 14, 2], at: [-2, 7.5, -3.2] },
+        seeThrough: ['hood', 'oilFillCap', 'valveCover'],
         area: 'bay',
-        do: 'Clip the test light to +12 V and probe wiper module pin B (black ground wire) to test its ground path to G117 on the rear of the right cylinder head.',
+        do: 'Clip the test light to +12 V and probe pin B (black wire) of the wiper motor module.',
+        stuck: ['The black wire goes to ground G117, on the rear of the right cylinder head.'],
         tools: ['testLight', 'flashlight'],
         ask: 'Does the test light glow brightly on pin B?',
         answers: [
@@ -214,6 +227,7 @@ export default {
     steps: {
       domeFuse: {
         part: 'fuseBlock',
+        view: { from: [11, 9.0, -12], at: [7.2, 8.4, -8.5] },
         seeThrough: ['door'],
         area: 'cabin',
         do: 'Check Fuse 2 (HORN-DIM 20 A) on the left dash fuse block. It supplies constant 12 V on the orange wire to the dome lamp and courtesy lamps.',
@@ -226,6 +240,7 @@ export default {
       },
       domePower: {
         part: 'sunVisor',
+        view: { from: [2, 12.5, -18], at: [3.5, 14, -10.8] },
         area: 'cabin',
         do: 'If the interior lights glow dimly, probe Pin A (ORG +12 V) and Pin B (BLK ground) at the driver visor, Pin C/D/A/B (ORG/YEL/WHT/BLK) at the rearview mirror, and white 10-pin connector C208 near the left A-pillar for water-leak green corrosion.',
         tools: ['testLight', 'flashlight'],

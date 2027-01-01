@@ -1,15 +1,16 @@
 // Starts a new car: its folder in cars/, with every data file the app needs and a gray box in place of the 3D model, and its line in cars/index.js.
 // node scripts/new-car.mjs KEY "2006 Make Model" --length 400 --width 170 --height 125 --wheelbase 233      (cm)
-// Right-hand drive: add --driver right
+// Right-hand drive: add --driver right. Your GitHub name, for "Built by" in the app: --by NAME
 // The guide for what comes next: car-src/README.md
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), stop = why => { console.error('STOPPED: ' + why); process.exit(1); };
 const args = process.argv.slice(2), size = {}, plain = [];
-while (args.length) { const a = args.shift(); if (a.startsWith('--')) size[a.slice(2)] = a === '--driver' ? args.shift() : Number(args.shift()); else plain.push(a); }
-const [key, name] = plain, { length: L, width: W, height: H, wheelbase: B, driver = 'left' } = size;
+while (args.length) { const a = args.shift(); if (a.startsWith('--')) size[a.slice(2)] = ['--driver', '--by'].includes(a) ? args.shift() : Number(args.shift()); else plain.push(a); }
+const [key, name] = plain, { length: L, width: W, height: H, wheelbase: B, driver = 'left', by } = size;
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key || '') || !name || plain.length > 2) stop('give a key and a name: new-car.mjs honda-s2000-2006 "2006 Honda S2000" --length ...');
 if (![L, W, H, B].every(v => v > 50 && v < 1000) || B >= L) stop('give --length, --width, --height and --wheelbase of the car in cm');
 if (!['left', 'right'].includes(driver)) stop('--driver is left or right, the side the steering wheel is on');
+if (by != null && !/^[a-zA-Z0-9-]{1,39}$/.test(by)) stop('--by is your GitHub name, without the @');
 const dir = `${ROOT}/cars/${key}`, index = `${ROOT}/cars/index.js`; if (fs.existsSync(dir)) stop(`cars/${key} is already there`);
 
 // ---- the gray box: the car's outer size, with blocks where the wheels are. App units: 1 = 10 cm, x to the car's left, y up, z forward. The middle of the front axle, on the ground, is 0, 0, 0
@@ -52,5 +53,5 @@ const q = s => `'${s.replace(/[\\']/g, '\\$&')}'`, example = 'cars/mx5-mazdaspee
 fs.mkdirSync(dir + '/data', { recursive: true }); fs.mkdirSync(dir + '/model');
 for (const f in files) fs.writeFileSync(`${dir}/data/${f}.js`, files[f]);
 fs.writeFileSync(dir + '/model/base.glb.txt', Buffer.concat([head, body]).toString('base64')); fs.writeFileSync(dir + '/model/paths.json', '{}\n');
-fs.writeFileSync(index, fs.readFileSync(index, 'utf8').replace(/\];\s*$/, `  { id: ${q(key)}, name: ${q(name)}, at: 'cars/${key}/' },\n];\n`));
+fs.writeFileSync(index, fs.readFileSync(index, 'utf8').replace(/\];\s*$/, `  { id: ${q(key)}, name: ${q(name)}, at: 'cars/${key}/'${by ? `, by: ['${by}']` : ''} },\n];\n`));
 console.log(`cars/${key} is ready. Look at it: python3 -m http.server 8000, then http://localhost:8000/?car=${key}\nNext: car-src/README.md, from step 3`);

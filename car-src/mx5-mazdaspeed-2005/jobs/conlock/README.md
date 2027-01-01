@@ -22,7 +22,7 @@ The lock fixes take the window switch out first, because one console screw is un
 The three catch fixes include the measurements for a printed catch.
 
 ## Counts
-Lid catch 2 screws, lid lock 2 screws (from below), finger latch 1 screw, cushions 2 (photos, manual 4527). Estimates, tagged "Check on car" where shown: 9 clips between lid top and inner panel, 2 locating pins on the catch and the latch, 1 spring, hinge pin only at the rear end.
+Lid catch 2 screws, lid lock 2 screws (from below), finger latch 1 screw, cushions 2 (photos, manual 4527). Estimates, tagged "*" where shown: 9 clips between lid top and inner panel, 2 locating pins on the catch and the latch, 1 spring, hinge pin only at the rear end.
 
 ## From where
 - Manual 4526 (console out), 4527 (order of parts: catch before inner panel before latch), 708 (lock). No torques given.

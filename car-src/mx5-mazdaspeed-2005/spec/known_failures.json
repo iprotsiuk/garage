@@ -407,486 +407,6 @@
   0,
   "the socket has no hole, seen only when the part in it is hidden"
  ],
- "steps: BLOCKED | adjustLatch 3: roofLatchProtector": [
-  0.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barFrontFeet 5: rollBarFrontPlates": [
-  11.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barHeadrest 1: rollBarPadding": [
-  1.83,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barIn 1: rollBar": [
-  20.39,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barIn 3: rollBarReelBolts": [
-  8.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barIn 4: rollBarTowerBolts": [
-  0.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barIn 6: rollBarGuides": [
-  11.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barRearFeet 4: rollBarRearPlates": [
-  5.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barRearFeet 6: rollBarRearBolts": [
-  3.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barReels 1: beltRetractorBolt": [
-  0.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barShelfOpen 2: rearEndMat": [
-  58.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barShelfOpen 4: fuelTankCover": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOff 1: scuffPlate": [
-  62.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOff 2: beltlineCover": [
-  3.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOff 3: seamingWelt": [
-  8.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOff 5: beltUpperBolt": [
-  0.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOff 6: beltGuide": [
-  8.75,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOff 9: quarterTrim": [
-  9.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOn 10: rollBarTrimFront": [
-  21.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOn 11: rollBarBezels": [
-  3.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOn 12: seamingWelt": [
-  3.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOn 13: scuffPlate": [
-  3.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOn 14: beltlineCover": [
-  3.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOn 4: rollBarTankCover": [
-  27.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOn 6: rollBarMat": [
-  58.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barTrimsOn 9: rollBarTrimRear": [
-  18.75,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | barWindbreaker 3: speaker_housing": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | buildCenterPanel 2: dash_airbag_switch": [
-  0.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | buildCenterPanel 3: dash_lighter_socket": [
-  0.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | cleanTrunkPlug 1: lock_trunk_actuator_plug": [
-  1.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | cutUndertray 2: trayOffcutD": [
-  1.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | drainCoolant 1: radiatorCap": [
-  1.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | fitCluster 2: clusterNew": [
-  5.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | fitLidCatch 1: conlock_stay": [
-  0.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | fitMirrorGlass 1: mirror_glass_holder": [
-  0.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | fitUnderCover 1: underTray": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | fitWaterPump 6: waterPump": [
-  3.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | lowerFront 6: jackFront": [
-  2.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | moveAcCompressor 2: acCompressor": [
-  9.95,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | movePsPump 2: psPump": [
-  4.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | openEndCovers 1: speaker_end_cover_L": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | openEndCovers 2: speaker_end_cover_R": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | preparePedalCheck 2: floorMat": [
-  0.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | raiseFlatFront 3: sillJackFront": [
-  1.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | raiseFlatRear 3: sillJackRear": [
-  1.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | raiseFront 3: jackFront": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | raiseWholeCar 11: jackRear": [
-  3.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeAirCleaner 2: airBox": [
-  0.75,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeAirPipe1 8: airPipe1": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeAltBelt 4: altBelt": [
-  8.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeBattery 4: pwrBatteryClamp": [
-  0.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeBattery 6: pwrBattery": [
-  2.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeBattery 7: pwrBatteryTray": [
-  4.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeCluster 9: clusterOld": [
-  5.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeClusterHood 1: clusterHood": [
-  6.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeCoilsPlugs 2: coils": [
-  0.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeColumnCover 4: clusterCoverUpper": [
-  7.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeConsole 11: dash_console": [
-  2.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorGlass 3: door_glass_stoppers": [
-  10.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorGlass 4: door_glass": [
-  4.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorLock 5: lock_latch_screws": [
-  5.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorLock 6: lock_latch": [
-  7.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorScreen 3: door_pad_bolts": [
-  14.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorScreen 4: door_pads": [
-  38.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorScreen 5: door_screen": [
-  108.75,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorSpeaker 1: door_speaker_screws": [
-  0.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorSpeaker 3: door_speaker": [
-  1.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorTrim 10: door_inner_handle_cover": [
-  1.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorTrim 11: door_trim": [
-  199.05,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeDoorTrim 2: door_trim_handle_screw_cover": [
-  1.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeFrontGuide 1: door_front_guide_screw": [
-  0.96,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeFrontGuide 3: door_front_guide": [
-  21.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeFrontPulleys 1: waterPumpPulley": [
-  6.75,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeFrontPulleys 2: crankPulleyBolts": [
-  6.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeFrontPulleys 3: crankPulley": [
-  15.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeFrontPulleys 4: crankSensorPlate": [
-  7.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeFrontPulleys 5: crankLockBolt": [
-  11.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeFrontPulleys 6: crankBoss": [
-  13.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeHeatShield 4: heatShield": [
-  18.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeIdler 1: idler": [
-  0.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeLidCatch 3: conlock_stay_screws": [
-  0.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeLidShell 2: conlock_lid_outer": [
-  5.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeLowerPanel 2: dash_lower_panel": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeOilFilter 2: oilFilter": [
-  3.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removePsBelt 5: psBelt": [
-  1.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeRearGuide 2: door_rear_guide_nut_lower": [
-  1.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeRearGuide 3: door_rear_guide": [
-  35.75,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeRegulator 4: door_regulator_nuts_lower": [
-  3.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeStrutBar 3: strutBar": [
-  2.53,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeTensioner 1: tensionerSpring": [
-  1.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeTensioner 2: tensioner": [
-  2.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeTimingBelt 1: crankBoss": [
-  13.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeTimingBelt 9: timingBelt": [
-  2.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeTimingCovers 1: timingCoverUpper": [
-  1.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeTimingCovers 2: timingCoverMiddle": [
-  8.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeTimingCovers 3: timingCoverLower": [
-  6.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeTransceiver 3: dash_transceiver": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeTrunkLock 2: lock_trunk_relay_plug": [
-  3.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeTrunkLock 7: lock_trunk_latch": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeValveCover 5: valveCover": [
-  1.03,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeWaterPump 3: waterPumpBolts": [
-  0.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeWaterPump 4: waterPump": [
-  3.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | removeWaterPump 5: waterPumpGasket": [
-  0.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | repairDoorWire 2: lock_actuator_plug": [
-  7.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | replaceGuideBushing 1: door_glass_bushing_bolt": [
-  1.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | replaceGuideBushing 2: door_glass_bushing": [
-  5.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | replaceKeySwitch 1: lock_key_switch_plug": [
-  2.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | replaceKeySwitch 2: lock_key_switch": [
-  6.75,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | replaceLidLock 3: conlock_lock_body": [
-  5.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | replaceLockModule 1: lock_module_plug": [
-  0.75,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | replaceLockSwitch 3: lock_switch": [
-  8.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | replaceWindbreakerAmp 3: speaker_amp": [
-  0.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | replaceWindbreakerSpeaker 1: speaker_grille_L": [
-  5.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | replaceWindbreakerSpeaker 2: speaker_driver_L": [
-  4.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | splitMotor 2: door_regulator_drum_cover": [
-  0.5,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | splitMotor 4: door_window_motor": [
-  20.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | takeOutSpare 2: spareJackHandle": [
-  4.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | takeOutSpare 4: spareJack": [
-  7.0,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | takeOutSpare 6: spareHoldDown": [
-  0.25,
-  "moves through another part in the app, path to be fixed"
- ],
- "steps: BLOCKED | takeOutSpare 7: spareTire": [
-  16.0,
-  "moves through another part in the app, path to be fixed"
- ],
  "steps: LEFT HANGING | movePsPump 2: ps_pressure_pipe": [
   0.0,
   "its holder is taken off first in the app, step order to be fixed"
@@ -1662,5 +1182,449 @@
  "attach: FLOATS | lamp_low_rest_r": [
   1.0,
   "only the joint data is missing since wires no longer count as holding a part, 26 Dec"
+ ],
+ "attach: NO SEAT | cylinder_head.exhaust_camshaft": [
+  0.46,
+  "the cylinder head has no bearing caps, so the camshaft lies in solid metal"
+ ],
+ "attach: POKES IN | pwr_starter.starter_winding": [
+  1.7,
+  "the starter is modeled as a solid body, its inside only shows when the body is see-through"
+ ],
+ "attach: POKES IN | pwr_starter.starter_contacts": [
+  1.11,
+  "the starter is modeled as a solid body, its inside only shows when the body is see-through"
+ ],
+ "joints: NO JOINT | fuel_distributor_fittings x intake_manifold": [
+  0.1,
+  "the seal of an injector brushes the flange of the manifold, 0.2 mm"
+ ],
+ "joints: NO JOINT | engine_harness_fittings x vacuum_hose": [
+  0.03,
+  "the harness connector touches the hose by 0.2 mm since it runs over the injectors"
+ ],
+ "joints: NO JOINT | engine_harness x fuel_distributor_fittings": [
+  0.1,
+  "the harness lies on an injector, 0.2 mm"
+ ],
+ "graph: DATA | circuit mainRelay/Key ON signal: wire_x03 is not joined to wire_fuse_block": [
+  0.0,
+  "the supply wire from the ignition switch has no part yet, the circuit names it"
+ ],
+ "graph: DATA | circuit ignitionCoils/Power: wire_x03 is not joined to wire_fuse_block": [
+  0.0,
+  "the supply wire from the ignition switch has no part yet, the circuit names it"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_front.on.ecu_fuel_power_f": [
+  0.41,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_front.on.ecu_ignition_f": [
+  0.18,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_front.on.ecu_memory_f": [
+  0.25,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_front.on.ecu_pump_control_f": [
+  0.21,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_front.on.ecu_pump_power_f": [
+  0.36,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_front.on.ecu_relay_coil_f": [
+  0.4,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_front.on.ecu_relay_out_f": [
+  0.36,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_air_signal": [
+  0.37,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_cam_signal": [
+  0.8,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_coil_1": [
+  0.34,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_coil_2": [
+  0.58,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_coil_power": [
+  0.72,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_crank_signal": [
+  0.54,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_ground": [
+  0.4,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_ground_link": [
+  0.71,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_ignition_em": [
+  0.33,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_injector_1_em": [
+  0.6,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_injector_2_em": [
+  0.7,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_injector_3_em": [
+  0.46,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_injector_4_em": [
+  0.37,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_injector_power_em": [
+  0.49,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_memory_em": [
+  0.55,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_pump_control_em": [
+  0.48,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_relay_coil_em": [
+  0.4,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_relay_out_em": [
+  0.71,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_sensor_ground": [
+  0.73,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_em.on.ecu_sensor_power": [
+  0.66,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_engine.on.ecu_air_signal": [
+  0.26,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_engine.on.ecu_injector_1_em": [
+  0.29,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_engine.on.ecu_injector_2_em": [
+  0.4,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_engine.on.ecu_injector_3_em": [
+  0.35,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_engine.on.ecu_injector_4_em": [
+  0.35,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_engine.on.ecu_injector_power_em": [
+  0.38,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_engine.on.ecu_sensor_ground": [
+  0.22,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_engine.on.ecu_sensor_power": [
+  0.22,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_injectors.on.ecu_injector_1": [
+  0.27,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_injectors.on.ecu_injector_2": [
+  0.37,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_injectors.on.ecu_injector_3": [
+  0.52,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_injectors.on.ecu_injector_4": [
+  0.51,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_loom_injectors.on.ecu_injector_power": [
+  0.48,
+  "wires run inside their harness tape"
+ ],
+ "attach: POKES IN | ecu.ecu_relay_coil_em.in.pwr_loom_cabin": [
+  0.19,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_1.in.ignition_harness_branch": [
+  0.29,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_1.in.engine_harness": [
+  0.47,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_1.in.pwr_loom_cabin": [
+  0.21,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_2.in.ignition_harness_branch": [
+  0.43,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_2.in.engine_harness": [
+  0.36,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_2.in.pwr_loom_cabin": [
+  0.23,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_power.in.ignition_harness_branch": [
+  0.28,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_power.in.engine_harness_fittings": [
+  0.78,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_power.in.engine_harness": [
+  0.43,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_ground.in.ignition_harness_branch_fittings": [
+  0.3,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_ground.in.ignition_harness_branch": [
+  0.51,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_coil_ground.in.engine_harness": [
+  0.59,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_injector_power_em.in.ignition_harness_branch_fittings": [
+  0.17,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_injector_power_em.in.engine_harness": [
+  0.18,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_injector_1_em.in.engine_harness_fittings": [
+  1.02,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_injector_1_em.in.engine_harness": [
+  0.67,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_injector_2_em.in.engine_harness": [
+  0.56,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_injector_3_em.in.engine_harness": [
+  0.44,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_injector_4_em.in.engine_harness": [
+  0.19,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_cam_signal.in.ignition_harness_branch_fittings": [
+  0.16,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_cam_signal.in.engine_harness_front_fittings": [
+  0.32,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_cam_signal.in.cam_sensor_lead_fittings": [
+  0.28,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_cam_signal.in.cam_sensor_lead": [
+  0.3,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_crank_signal.in.wastegate_valve_lead_fittings": [
+  0.16,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_crank_signal.in.ignition_harness_branch_fittings": [
+  0.19,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_crank_signal.in.engine_harness_front_fittings": [
+  0.4,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_crank_signal.in.engine_harness_front": [
+  0.25,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_crank_signal.in.engine_harness": [
+  1.04,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_crank_signal.in.crank_sensor_lead_fittings": [
+  0.21,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_crank_signal.in.crank_sensor_lead": [
+  0.32,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_crank_signal.in.cam_sensor_lead_fittings": [
+  0.24,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_air_signal.in.wastegate_valve_lead_fittings": [
+  0.3,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_air_signal.in.ignition_harness_branch_fittings": [
+  0.32,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_air_signal.in.engine_harness_front_fittings": [
+  0.39,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_air_signal.in.crank_sensor_lead_fittings": [
+  0.17,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_air_signal.in.cam_sensor_lead_fittings": [
+  0.23,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_power.in.engine_harness_front_fittings": [
+  0.38,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_power.in.engine_harness_front": [
+  0.53,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_power.in.engine_harness_fittings": [
+  0.51,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_power.in.engine_harness": [
+  0.91,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_power.in.crank_sensor_lead_fittings": [
+  0.22,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_power.in.crank_sensor_lead": [
+  0.28,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_power.in.cam_sensor_lead_fittings": [
+  0.27,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_power.in.cam_sensor_lead": [
+  0.33,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_ground.in.wastegate_valve_lead_fittings": [
+  0.17,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_ground.in.ignition_harness_branch_fittings": [
+  0.33,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_ground.in.engine_harness_front_fittings": [
+  0.33,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_ground.in.engine_harness": [
+  0.83,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_ground.in.crank_sensor_lead_fittings": [
+  0.2,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_ground.in.crank_sensor_lead": [
+  0.24,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_ground.in.cam_sensor_lead_fittings": [
+  0.26,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_sensor_ground.in.cam_sensor_lead": [
+  0.23,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_ground_link.in.engine_harness": [
+  0.7,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_ground.in.ignition_harness_branch_fittings": [
+  0.24,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: POKES IN | ecu.ecu_ground.in.engine_harness": [
+  0.48,
+  "wires run inside the finished engine harness"
+ ],
+ "attach: FLOATS | ecu_loom_em": [
+  1.0,
+  "wires run inside their harness tape"
+ ],
+ "attach: FLOATS | ecu_loom_engine": [
+  1.0,
+  "wires run inside their harness tape"
+ ],
+ "attach: FLOATS | ecu_loom_front": [
+  1.0,
+  "wires run inside their harness tape"
+ ],
+ "attach: FLOATS | ecu_loom_injectors": [
+  1.0,
+  "wires run inside their harness tape"
+ ],
+ "graph: DATA | circuit mainRelay/Key ON signal: wire_fuses is not joined to ecu_ignition_f": [
+  0.0,
+  "fuses sit in the fuse block, the joint names the block"
+ ],
+ "graph: DATA | circuit mainRelay/Memory, always on: wire_fuses is not joined to ecu_memory_f": [
+  0.0,
+  "fuses sit in the fuse block, the joint names the block"
+ ],
+ "graph: DATA | circuit ignitionCoils/Power: wire_fuses is not joined to ecu_ignition_f": [
+  0.0,
+  "fuses sit in the fuse block, the joint names the block"
  ]
 }

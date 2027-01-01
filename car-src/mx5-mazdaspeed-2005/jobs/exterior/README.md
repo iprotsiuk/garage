@@ -42,7 +42,7 @@ Shape solved from seven studio photos of a complete Mazdaspeed (look only) and t
 Skin and every gap in car coordinates: `model/shell.py`, needs shell_build.py, flank.py, shell.npz and rear.npz beside it. nose.py is right for the front bumper.
 
 ## Counts and torques
-Manual drawings of the right car: rear bumper Z5U0910WA1, front fender X5U910WA4, cowl grille X5U916WB4, tail lamp X5U918WA6, windshield X5U912WB, soft top A5U0916W001. Drawings with E5U910ZW show the 2006 car; numbers taken from them (hood, trunk hinge and fuel lid torques) are tagged "Check on car", as are all counts read off drawings.
+Manual drawings of the right car: rear bumper Z5U0910WA1, front fender X5U910WA4, cowl grille X5U916WB4, tail lamp X5U918WA6, windshield X5U912WB, soft top A5U0916W001. Drawings with E5U910ZW show the 2006 car; numbers taken from them (hood, trunk hinge and fuel lid torques) are tagged "*", as are all counts read off drawings.
 
 ## Estimates
 Everything behind the skins: hood and trunk lid frames, flanges, hinges, lamp housings, rear reinforcement, gutters.

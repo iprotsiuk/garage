@@ -17,7 +17,7 @@ const trunkOutside = { from: [-1.8, 6, -41.5], at: [-0.3, -0.3, -30.8] };
 const trunkKeyView = { from: [-3.5, 0, -35.8], at: [-1.9, -1.25, -32] }, keyCover = ['rearBumper', 'rearBumperBeam', 'rearPanel'];
 const switchView = { from: [3.7, -0.2, -13.6], at: [6.1, -1.2, -11.1] };
 const trunkLock = { from: [0.9, 0.95, -27.61], at: [-0.5, -0.5, -31.41] };
-const trunkTrim = { from: [1.4, 1.1, -26.9], at: [0, -0.6, -31.41] };
+const trunkTrim = { from: [0, 0.8, -26], at: [0, -0.6, -31.41] };
 const trunkStriker = { from: [-0.9, 7.2, -30.9], at: [0, 7.3, -27.3] };
 const trunkClawView = { from: [0.9, 1.7, -29.71], at: [0.05, -0.2, -31.41] };
 

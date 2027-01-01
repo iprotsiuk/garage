@@ -51,7 +51,7 @@ if SEAT:
     print(f'\nLOOK HERE FIRST: {len(SEAT)} new places where a part stands beside its seat, in cm')
     for g,l in sorted(SEAT,reverse=True):print(f'NEW NO SEAT {g:7.2f}  '+' | '.join(l.split(' | ')[3:])+f'   [attach: NO SEAT | {l.split(" | ")[1]}]')
 if old:print('NO SEAT, known and still open:',', '.join(old))
-RANK=['FLOATS','IN PIECES','BLOCKED','LEFT HANGING','STILL ON','CUTTING IN','NO JOINT','APART','MISALIGNED','POKES IN','WRONG SIZE'];rank=lambda i:next((n for n,k in enumerate(RANK) if k in i),99)     # what can be seen in the app first, what is only missing in the data last
+RANK=['FLOATS','IN PIECES','LEFT HANGING','STILL ON','CUTTING IN','NO JOINT','APART','MISALIGNED','POKES IN','WRONG SIZE'];rank=lambda i:next((n for n,k in enumerate(RANK) if k in i),99)     # what can be seen in the app first, what is only missing in the data last
 rest=[(i,l) for i,l in new if ': NO SEAT |' not in i];rest.sort(key=lambda q:(rank(q[0]),q[0].split(' | ')[0],-gap(q[1])))
 gone=sorted({re.findall(r'part does not exist: (\S+)',l)[0].strip(',') for i,l in rest if 'part does not exist: ' in l});miss=[q for q in rest if 'part does not exist: ' in q[1]];rest=[q for q in rest if q not in miss]
 if gone:print(f'\nNEW {len(miss)} joints name parts that no model file has:',', '.join(gone))

@@ -26,7 +26,7 @@ Job key `windbreakerSpeakers`, area cabin, file key `speakers`. Starts with chec
 ## Facts from the manual
 Pages 3607-3609 (wiring with Bose), 3036 and 6838 (connector places), 6837-6839 (audio relay). The unit has its own amplifier. Its 6-wire connector: blue/orange 12 V from the audio relay, black ground, blue/yellow, yellow, green/orange, green/black signal. Left and right inputs are joined inside the unit, so the fix uses one rear RCA channel on blue/yellow and yellow only. Radio connector: doors black, green, red, white; light green/black switches the relay; 20 A AUDIO fuse.
 
-## Not confirmed (tagged "Check on car" where the app states it)
+## Not confirmed (tagged "*" where the app states it)
 Amplifier screw count (1 seen in a photo), 5 cover tabs, speaker size and 4 screws, amplifier number, RCA center and shield assignment, blue/white turn-on wire, exact place of relay and ground point, a few ohms for a good speaker. The cause on the owner's car is not confirmed either; speakerLevel is the most likely one.
 
 ## Tested, 2026-12-26, on garage-app/next of 06:12 UTC with center-trim merged and moved 9 cm

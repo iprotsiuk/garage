@@ -1,5 +1,5 @@
 // Checks the data of one car: node check-data.mjs FOLDER [job, job ...], where FOLDER is cars/KEY
-import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';
+import {modelsOf} from './models-of.mjs';import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';
 const A=path.resolve(process.argv[2]),only=process.argv.slice(3),m=async f=>(await import(pathToFileURL(A+'/data/'+f+'.js')));
 const [P,D,R,J,S,C]=(await Promise.all(['parts','details','procedures','jobs','safety','checks'].map(m))).map(x=>x.default);const {areas,files}=await m('areas'),F=(await m('fitted')).default,T=(await m('tools')).default;
 let bad=0;const no=(...a)=>{bad++;console.log('WRONG',...a)};
@@ -25,6 +25,7 @@ const turns=new Set([...Object.values(R).flatMap(p=>p.steps),...Object.values(C)
 const procs=(w,L)=>{for(let q of L){if(q?.proc){if(!q.ifFitted||!place(q.ifFitted))no(w,'ifFitted names no place',q.ifFitted);q=q.proc}if(!R[q]){no(w,'no procedure',q);continue}for(const k of R[q].safety||[])if(!S[k])no(q,'no safety text',k);steps(q,R[q].steps)}};
 for(const k in files){if(!areas[files[k].area])no('file',k,'no area',files[k].area);if(!fs.existsSync(A+'/'+files[k].model))no('file missing',files[k].model)}
 {const L=(await m('menu')).default.flatMap(g=>g[1]);for(const j in J)if(L.filter(k=>k===j).length!==1)no('job',j,'has to be in one group of data/menu.js');for(const j of L)if(!J[j])no('menu.js names no job',j)}
+if(fs.existsSync(A+'/model/inside.json')&&JSON.parse(fs.readFileSync(A+'/model/inside.json')).of!==modelsOf(A))no('a 3D file has changed since model/inside.json was written: run node scripts/inside.mjs',A.split(path.sep).slice(-2).join('/'));
 const nodes={};const glb=f=>{if(!nodes[f]){let b=fs.readFileSync(A+'/'+f);if(f.endsWith('.txt'))b=Buffer.from(b.toString('latin1'),'base64');nodes[f]=new Set(JSON.parse(b.slice(20,20+b.readUInt32LE(12))).nodes.map(x=>x.name))}return nodes[f]};
 for(const p in P){const f=P[p].file;if(f&&!files[f]){no('part',p,'no file',f);continue}if(f)for(const n of P[p].nodes)if(!glb(files[f].model).has(n))no('part',p,'node not in',f,n);if(!D[p]&&!P[p].hidden)no('part',p,'no details')}
 for(const c of (await m('car')).default.credits||[]){for(const k of ['what','title','by','license'])if(!c[k])no('a credit in data/car.js has no',k);for(const k of ['source','terms'])if(!/^https:/.test(c[k]))no('a credit in data/car.js needs a link as',k)}

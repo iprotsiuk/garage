@@ -1,4 +1,5 @@
 import power from './power/circuits.js';
+import engineWiring from './engine-wiring/circuits.js';
 import lights from './lights/circuits.js';
 // Circuits: what is wired to what, stop by stop.
 // legs: each leg is a list of 3D object names in the order the current takes. A leg with `branch` starts at an object of another leg, which is not listed again.
@@ -127,5 +128,6 @@ export default {
     ],
   },
   ...power,
+  ...engineWiring,
   ...lights,
 };
