@@ -104,7 +104,8 @@ const perBank = banks.map(b => {
       steps: [
         { part: p('head'), do: 'Close the three exhaust ports and the other openings with rags. Clean the broken ends and soak them.', tools: ['rags', 'wireBrush', 'flashlight', 'mirror'], stuck: ['Count the rags, and count them again when you take them out.'], view: face, was: { headLeft: [1.48, 8.76, -1.82], headRight: [-1.48, 8.76, -1.82] } },
         { part: p('head'), do: 'If a stud sticks out, clamp locking pliers on it and work it back and forth until it turns out.', tools: ['lockPliers', 'glasses'], view: face, was: { headLeft: [1.48, 8.76, -1.82], headRight: [-1.48, 8.76, -1.82] } },
-        { part: p('head'), do: 'If it is broken off flush, weld a nut onto its end. Let it cool and turn it out.', tools: ['welder', 'extinguisher', 'glasses', 'workGloves'], stuck: ['The heat helps to break the rust. Several tries are normal.', 'Not a welder? This is the point to call one. A mobile stud repair costs less than a cylinder head.'], view: face, was: { headLeft: [1.48, 8.76, -1.82], headRight: [-1.48, 8.76, -1.82] } },
+        { part: p('head'), do: 'If it is broken off flush, it needs welding. Take out all rags, plug the openings with crumpled foil and wipe off the oil.', tools: ['rags', 'foil', 'flashlight'], stuck: ['Use a dry rag. Never use brake cleaner before you weld: its fumes can turn into poison gas.', 'Carry the oily rags and the can of oil away from the truck.'], view: face, was: { headLeft: [1.48, 8.76, -1.82], headRight: [-1.48, 8.76, -1.82] } },
+        { part: p('head'), do: 'Weld a nut onto the end of the stud. Let it cool and turn it out.', tools: ['welder', 'weldHelmet', 'weldGloves', 'extinguisher'], stuck: ['The heat helps to break the rust. Several tries are normal.', 'Not a welder? This is the point to call one. A mobile stud repair costs less than a cylinder head.'], view: face, was: { headLeft: [1.48, 8.76, -1.82], headRight: [-1.48, 8.76, -1.82] } },
         { part: p('head'), do: 'If that fails, drill the stud in its exact middle through a guide, first small, then larger. Turn the rest out.', tools: ['drillGuide', 'glasses'], stuck: ['The head is aluminum and much softer than the stud. A drill that wanders off ruins the thread, and the hole then needs a thread insert.'], view: face, was: { headLeft: [1.48, 8.76, -1.82], headRight: [-1.48, 8.76, -1.82] } },
       ],
     },
@@ -112,7 +113,7 @@ const perBank = banks.map(b => {
       name: `Prepare the ${word} cylinder head`, safety: ['drilling'], supplies: ['Metal surface prep, Motorcraft ZC-31-B'],
       steps: [
         { part: p('head'), do: 'Turn the thread chaser through all eleven holes by hand, with a drop of oil. Blow the holes out.', tools: ['threadChaser', 'airBlower', 'glasses'], specs: [['Thread', 'M8 x 1.25']], stuck: ['Use a chaser, not a cutting tap. A tap takes good metal away.'], view: face, was: { headLeft: [1.48, 8.76, -1.82], headRight: [-1.48, 8.76, -1.82] } },
-        { part: p('head'), do: 'Clean the face of the head with a plastic scraper and metal surface prep. Take the rags out of the ports.', tools: ['scraper', 'rags'], stuck: ['Never use a wire brush, a metal scraper or an abrasive disc here. Scratches leak.'], view: face, was: { headLeft: [1.48, 8.76, -1.82], headRight: [-1.48, 8.76, -1.82] } },
+        { part: p('head'), do: 'Clean the face of the head with a plastic scraper and metal surface prep. Take the rags or the foil out of the ports.', tools: ['scraper', 'rags'], stuck: ['Never use a wire brush, a metal scraper or an abrasive disc here. Scratches leak.'], view: face, was: { headLeft: [1.48, 8.76, -1.82], headRight: [-1.48, 8.76, -1.82] } },
       ],
     },
     ['bdManifoldOn' + b.S]: {
