@@ -78,6 +78,16 @@ Where the numbers are from:
 
 The camshaft turns at half the speed of the crankshaft, and the pistons follow the crank and the length of the rods. Each pulley turns as fast as its size makes it. The white marks on the belts are only there to show them running. The timing chain and the clutch plate of the A/C compressor (A/C off) stand still.
 
+## Doors, windows and the tailgate
+
+What opens, and how, is in `opens` in `cars/ram-1500-2023/data/groups.js`. `js/opens.js` moves it. A job starts with everything closed, and Drive closes the doors and the tailgate.
+
+- The doors turn on the pins of their hinges. How far they open, 66 degrees in front and 68 in the rear, is an estimate. The check strap turns on its own bolt instead of sliding through the door, and the rubber boot of the wires bends half as far as the door.
+- The side windows go down by about 41 cm on a curve that keeps the glass in the slot of the door. The distance and the curve are estimates. The rails, the cable and the motor of the regulator stay where they are.
+- The middle pane of the rear window slides to the right, as in the manual. Its two pull cables don't move along.
+- The tailgate turns by 90 degrees. The manual's page for the tailgate cables shows the small end bolted to the tailgate, the large end on a bolt of the box, and the cable hanging in a loop while the tailgate is closed. The model has two straight halves with a joint instead of a loop. Its length is what the open tailgate needs, and the hollow it hangs in is by eye.
+- The sills, the frame around the doors and the black seal between them are by eye.
+
 ## Service jobs
 
 The order of the steps, the torques, the fluids and the amounts are the manual's, for the engine with eTorque. What is not from it, or needs a look at the truck:
@@ -145,7 +155,7 @@ Not marked, because one of the two is clearly a slip:
 - The width follows Ram's guide: 2,017 mm over the front and the rear fenders, 2,025 mm at the front seats, 2,029 mm at its widest and 2,482 mm over the mirrors. The model is within 6 mm of each. Sales sheets give 82.1 in (2,085 mm) for the body, and nothing in the guide is that wide. How far the doors lean in toward the windows, and the cab above them, follow the front view in the guide (good to about 1.5 cm). How the box narrows toward the tailgate follows its top view.
 - The bedliner: the owner's truck has a black drop-in one, a tray that lies loose in the box. Its ribs, its thickness and the panel on the tailgate with its screws are by eye.
 - The front tow hooks: the owner's truck has tow hooks. The shape, the two bolts and the place under the end of the frame follow the manual's drawing, the sizes are by eye. The order guide has hooks in front only, so none are drawn at the back.
-- The rear of the body follows drawings in the manual. The windshield's curve, the size of the box and how hollow the body is are by eye. The doors and the tailgate don't open.
+- The rear of the body follows drawings in the manual. The windshield's curve, the size of the box and how hollow the body is are by eye.
 - Where each part under the truck sits: read off drawings that have no sizes. What is in front of what, above what and mounted on what follows them. The distances can be a few centimeters off.
 - The rear window: the owner's truck has one in three parts, with a middle pane that slides. How it is made follows the manual's drawings, the widths are measured on them, and thickness and depth are by eye. That a motor moves it is taken from the order guide, which has no manual one.
 - The frame, the crossmembers, the mounts of the cab and the box, the hitch and the skid plates: outline, holes and counts follow the drawings, the sizes are by eye. The transmission crossmember sits about 35 cm further back than in the drawings, because the transmission does. The front mounts sit about 16 cm further back.

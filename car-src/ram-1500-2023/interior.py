@@ -370,7 +370,7 @@ def door_panel(outline, front):
     put(f'door_handle_inside_{name}', D(round_off([(P(.18), 12.3), (P(.19), 12.55), (P(.34), 12.6), (P(.34), 12.35)], .08), SIDE - .42, SIDE - .3, silver), rod((SIDE - .36, 12.42, P(.31)), (SIDE - .1, 12.42, P(.31)), .06, steel), D(rect(*sorted((P(.2), P(.25))), 12.65, 12.76, .02), SIDE - .3, SIDE - .18, red))
     put(f'door_switches_{name}', prism([(x, z) for z, x in round_off([(P(.15), SIDE - .66), (P(.15), SIDE - .2), (P(back), SIDE - .2), (P(back), SIDE - .66)], .05)], 'y', 11.66, 11.75, piano),
         [box((x, 11.74, P(t) - .12), (x + .13, 11.8, P(t) + .12), hard) for t in ((.19, .24, .29) if front else (.205,)) for x in ((SIDE - .58, SIDE - .4) if front else (SIDE - .5,))])
-    put(f'door_trim_bolts_{name}', bolt((SIDE - .22, 12.2, P(.265)), (-1, 0, 0), .05, .2), [bolt((SIDE - .3, 10.95, P(t)), (-1, 0, 0), .05, .3) for t in (.55, .61)])
+    put(f'door_trim_bolts_{name}', bolt((SIDE - .22, 12.2, P(.265)), (-1, 0, 0), .05, .2), [bolt((SIDE - .19, 10.95, P(t)), (-1, 0, 0), .05, .19) for t in (.55, .61)])
 
 
 door_panel(DOOR_F, True)

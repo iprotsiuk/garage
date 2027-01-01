@@ -249,10 +249,15 @@ def side_door(name, outline, window):
     # the inner sheet, so that a door has a body of its own
     inner = cut(wall(-30, -4, 5.4, 13.6, 8.78, 8.9), prism(inset(outline, .3), 'x', 6, 12), 'INTERSECT')
     cut(inner, prism(inset(round_off(DOOR_OPENING[name[5:]], .35, 3), .06), 'x', 8.7, 8.95))
-    top = cut(cut(shell(cab, 0, .32, paint), prism(gap, 'x', 6, 12), 'INTERSECT'), wall(-60, 10, 0, 13.55, 0, 12))
+    # below the plates at its ends, a floor from the inner sheet to the outer panel
+    floor = cut(cut(prism(inset(outline, .24), 'x', 8.84, 12, paint), prism(inset(outline, .3), 'x', 8, 13, paint)), triangles(lower('tool', -.1)), 'INTERSECT')
+    split = (outline[0][0] + outline[2][0]) / 2 if name == 'door_rear' else -12
+    cut(floor, wall(split, 0, 6.32, 20, 6, 13))
+    cut(floor, wall(-40, split, 7.52 if name == 'door_rear' else 6.32, 20, 6, 13))
+    top = cut(cut(shell(cab, 0, .32, paint), prism(inset(outline, .075), 'x', 6, 12), 'INTERSECT'), wall(-60, 10, 0, 13.55, 0, 12))      # its edge lies just inside the edge of the trim
     hole = prism(round_off(window, .5), 'x', 6, 12)
     trim = cut(cut(sheet(cab, TRIM, 'x', 6, 12, black, .03, .3), prism(gap, 'x', 6, 12), 'INTERSECT'), prism(inset(round_off(window, .5), .02), 'x', 6, 12))
-    panel(name, recolor(low, paint), recolor(inner, paint), recolor(cut(top, hole), paint), twin=True)
+    panel(name, recolor(low, paint), recolor(inner, paint), recolor(floor, paint), recolor(cut(top, hole), paint), twin=True)
     panel(name + '_trim', trim, twin=True)
 
 
@@ -488,8 +493,19 @@ def underneath(o):
 
 
 under = m.material('underbody', (.05, .05, .052), 0, .85)
-panel('body', underneath(body))
-panel('cab', greenhouse)
+# the door openings: a sill between the floor and the outside, the foot of the front pillar, the pillar between the doors and the frame around both
+BOTH = DOOR_F[:6] + DOOR_R[1:-1] + DOOR_F[6:]
+sills, frames = [], []
+for s in (1, -1):
+    flat = lambda z0, z1, y0, y1, x0, x1: wall(z0, z1, y0, y1, *sorted((s * x0, s * x1)))
+    sills += [flat(-27.1, -5.75, 4.97, 5.04, 8.5, 8.96), flat(-27.1, -6, 5.03, 6.95, 8.69, 8.73), flat(-5.9, -5.72, 5.0, 7.02, 8.69, 9.45)]
+    ring = cut(prism(inset(BOTH, -.07), 'x', *sorted((s * 6, s * 12))), prism(inset(BOTH, .012), 'x', *sorted((s * 5, s * 13)), paint))
+    frames += [cut(cut(shell(cab, -.12, .8, paint), ring, 'INTERSECT'), wall(-60, 10, 0, 13.6, -12, 12)),
+               cut(shell(cab, -.37, .3, paint), flat(-17.45, -16.75, 13.05, 18.45, 6, 12), 'INTERSECT')]
+# a black seal on the pillar behind the gap between the doors
+seals = [cut(cut(cut(shell(cab, -.33, .06, black), wall(-18.5, -15.5, 13.6, 18.4, *sorted((s * 6, s * 12))), 'INTERSECT'), prism(inset(DOOR_F, .16), 'x', -13, 13)), prism(inset(DOOR_R, .16), 'x', -13, 13)) for s in (1, -1)]
+panel('body', underneath(body), *[recolor(o, paint) for o in sills])
+panel('cab', greenhouse, *[recolor(o, paint) for o in frames], *[recolor(o, black) for o in seals])
 # the cowl cover: a black grille from the hood up to the glass, with a wall down to the engine bay. The wiper drive is below it
 COWL = [(-7.4, 13.6), (-5, 13.88), (0, 14.0), (5, 13.88), (7.4, 13.6), (8.05, 14.05), (7.95, 14.38), (-7.95, 14.38), (-8.05, 14.05)]
 PIVOTS = {'driver': (V(6.6, 13.62, -4.92), .78), 'passenger': (V(-1.0, 13.66, -4.92), 1.03)}      # the same as in underhood.py, and how far along its shaft the head sits
@@ -598,8 +614,22 @@ edge_ = [j for j in range(k)] + [i * k + k - 1 for i in range(1, len(XS))] + [(l
 N = len(face_)
 outer = m.add('tool', face_ + back_, quads + [tuple(N + q for q in f[::-1]) for f in quads] + [(a, b, N + b, N + a) for a, b in zip(edge_, edge_[1:] + edge_[:1])], paint)
 cut(gate, wall(BOX_END - 2, BOX_END + .29, 7, 16, -9, 9))
-for q in (outer,):
-    cut(q, prism(HANDLE, 'z', BOX_END - 1, BOX_END + .25))
+cut(outer, prism(HANDLE, 'z', BOX_END - 1, BOX_END + .25))
+# a cable on each side holds it when it is open. Closed, the cable hangs folded in a hollow of the gate's edge. It is drawn as two halves with a joint between them, and as long as from bolt to bolt with the gate open
+HINGE, BOLT_BOX, BOLT_GATE = (8.2, -48.1), (11.45, BOX_END + .57), (11.45, BOX_END + .28)     # (height, z)
+half = math.dist(BOLT_BOX, (HINGE[0] + BOLT_GATE[1] - HINGE[1], HINGE[1] - BOLT_GATE[0] + HINGE[0])) / 2
+gap_ = np.subtract(BOLT_GATE, BOLT_BOX)
+down = V(-abs(gap_[1]), gap_[0] * np.sign(gap_[1]), 0)[:2] / np.linalg.norm(gap_)
+fold = np.add(BOLT_BOX, BOLT_GATE) / 2 + down * math.sqrt(half ** 2 - gap_ @ gap_ / 4)
+for q in (gate, outer):
+    for s in (1, -1):
+        cut(q, box((min(s * 7.88, s * 8.1), fold[0] - .25, BOX_END + .12), (max(s * 7.88, s * 8.1), 11.75, BOX_END + .75), paint))
+print('cable', half, BOLT_BOX, BOLT_GATE, fold)
+for name, p, x_ in (('box', BOLT_BOX, 8.06), ('gate', BOLT_GATE, 7.87)):
+    a_, b_ = V(7.955, *p), V(7.955, *fold)
+    d_ = (b_ - a_) / np.linalg.norm(b_ - a_)
+    panel(f'tailgate_cable_{name}', rod(a_, b_, .032, black, 10), rod(a_ + d_ * .12, a_ + d_ * .55, .052, plug_black, 12), rod((7.92, *p), (7.99, *p), .13, plug_black, 20), rod((x_, *p), (7.955, *p), .06, zinc, 14),
+          rod((7.923, *fold), (7.987, *fold), .034, black, 10), twin=True)
 panel('tailgate', recolor(gate, paint), outer, prism([(BOX_END - .02, 13.85), (BOX_END + .62, 13.85), (BOX_END + .62, 14.17), (BOX_END - .02, 14.15)], 'x', -8, 8, black))
 bezel = prism(inset(HANDLE, .03), 'z', BOX_END - .02, BOX_END + .22, paint)
 pocket = round_off([(-.86, 12.5), (.86, 12.5), (.97, 12.86), (-.97, 12.86)], .1)

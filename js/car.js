@@ -21,7 +21,7 @@ const data = Object.fromEntries(NAMES.map((n, i) => [n, all[i]]));
 export const [car, parts, procedures, jobs, menu, checks, safety, toolbox, places, circuits] = all.map(m => m.default);
 // 'driver' and 'passenger' in the data are the car's left and right, whichever side the wheel is on. This is what people read
 export const sideName = s => ((s === 'passenger') === (car.driver === 'right') ? 'driver’s side' : 'passenger’s side');
-export const { colors } = data.circuits, { areas, first } = data.areas, { hood, together, isWiring } = data.groups, { bodyPanels } = data.sets;
+export const { colors } = data.circuits, { areas, first } = data.areas, { hood, opens, together, isWiring } = data.groups, { bodyPanels } = data.sets;
 // paths of model files are written from the car's folder
 export const files = Object.fromEntries(Object.entries(data.areas.files).map(([k, f]) => [k, { ...f, model: shown.at + f.model }]));
 export const pathsFile = shown.at + 'model/paths.json', insideFile = shown.at + 'model/inside.json';

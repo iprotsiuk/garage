@@ -344,7 +344,7 @@ export default {
   // ---- taillight
   openTailgate: {
     name: 'Open the tailgate',
-    steps: [{ part: 'tailgate', do: 'Open the tailgate.', tools: [], stuck: ['Do this before you disconnect the battery. Its lock can be electric.'], view: tailgateView, pose: { parts: ['tailgate', 'tailgateHandle'], pivot: [0, 8.454, -48.1], axis: [1, 0, 0], deg: -90 } }],
+    steps: [{ part: 'tailgate', do: 'Open the tailgate.', tools: [], stuck: ['Do this before you disconnect the battery. Its lock can be electric.'], view: tailgateView, pose: { parts: ['tailgate', 'tailgateHandle', 'tailgateCables'], pivot: [0, 8.454, -48.1], axis: [1, 0, 0], deg: -90 } }],
   },
   taillightOff: {
     name: 'Take the taillight out',
@@ -371,7 +371,7 @@ export default {
   resetBlindSpot: {
     name: 'Reset the blind spot warning',
     steps: [
-      { part: 'tailgate', do: 'Close the tailgate.', tools: [], view: tailgateView, pose: { parts: ['tailgate', 'tailgateHandle'], pivot: [0, 8.454, -48.1], axis: [1, 0, 0], deg: 0 } },
+      { part: 'tailgate', do: 'Close the tailgate.', tools: [], view: tailgateView, pose: { parts: ['tailgate', 'tailgateHandle', 'tailgateCables'], pivot: [0, 8.454, -48.1], axis: [1, 0, 0], deg: 0 } },
       { part: 'taillight', do: 'If the truck has blind spot warning, drive straight for more than a minute. Its sensors sit in the taillights and set themselves again.', specs: [['Speed', 'Over 13 mph (20 km/h)']], stuck: ['Until then the lights in the mirrors can stay on.'], view: tailView },
     ],
   },
