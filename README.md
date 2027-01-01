@@ -23,6 +23,7 @@ Pick your car and a job, and the app walks you through every step on a 3D model 
 | 2023 Ram 1500 Big Horn Crew Cab 4x4, 5.7L HEMI eTorque | The whole truck inside and out, built from published sizes, 35 jobs, and a Drive button that moves the parts | [@vibe-coder-jesse](https://github.com/vibe-coder-jesse) |
 | 2014 Jeep Wrangler Unlimited, 3.6L | Body, wheels and 15 wiring circuits, built from published sizes, no jobs yet | [@TheBoatsy](https://github.com/TheBoatsy) |
 | 2006 Mazda MX-5 (Miata, NC) 1.8, European | The whole car from scans, inside and out, 96 jobs and 35 wiring circuits | [@andreffborges](https://github.com/andreffborges) |
+| 2021 Keystone Hideout 175BH travel trailer | The whole trailer inside and out, built from published sizes, no jobs yet | [@vibe-coder-jesse](https://github.com/vibe-coder-jesse) |
 
 Have one of these, or any other car? [Add the job it needs next](#add-the-job-your-own-car-needs-next).
 
