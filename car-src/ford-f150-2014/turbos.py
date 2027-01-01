@@ -58,35 +58,93 @@ for s, side in ((1, '_left'), (-1, '_right')):
     put('turbo_gasket' + side, flange(F, out, up, [(-x * s, y) for x, y in TRI], .15, .04, gasket, bore=.26), twin=False)
     C = F + out * .98 + V(0, -.1, 0)                         # the middle of the turbine
     x, y = C[0], C[1]
+    side_ = V(s, 0, 0)
+    spin = lambda r, a, z: V(x + r * math.cos(a), y + r * math.sin(a), z)
+    # the turbine housing: the foot on the manifold, the volute that winds down and around away from it, and the outlet
     hot = [flange(F + out * .04, out, up, [(-a * s, b) for a, b in TRI], .15, .14, iron)]
-    hot.append(tube('tool', [F + out * .1, F + out * .45 + V(0, .05, 0), V(x, y + .33, FL_Z)], [.3, .31, .28], iron, sides=22))
-    way = -s                                                 # the housing winds down and around, away from the flange
-    ring = [V(x + .42 * (1 - .2 * k) * math.cos(a), y + .42 * (1 - .2 * k) * math.sin(a), FL_Z) for k, a in zip(np.linspace(0, 1, 26), math.pi / 2 + way * np.linspace(0, 1.9 * math.pi, 26))]
-    hot.append(tube('tool', ring, list(np.linspace(.27, .16, 26)), iron, sides=16, bend=False))
-    hot.append(disc((x, y, FL_Z), (0, 0, -1), [(-.34, .3), (-.3, .46), (.2, .44), (.35, .4), (.5, .42)], iron, 36))
+    hot.append(tube('tool', [F + out * .1, F + out * .3 + V(0, .03, 0), F + out * .55 + V(0, .05, 0), V(x, y + .3, FL_Z)], [.31, .28, .29, .27], iron, sides=32))
+    k = np.linspace(0, 1, 52)
+    hot.append(tube('tool', [spin(.42 * (1 - .2 * q), math.pi / 2 - s * 1.9 * math.pi * q, FL_Z) for q in k], list(.27 - .11 * k), iron, sides=24, bend=False))
+    hot.append(turned((x, y, FL_Z), (0, 0, -1), [(-.36, .3), (-.36, .44), (-.31, .45), (-.27, .4), (-.2, .43), (.1, .47), (.24, .45), (.36, .4), (.5, .4)], iron, 52))
     ADAPT = V(x, y - .1, FL_Z - .62)
     ad = V(0, -.5, -1) / np.linalg.norm(V(0, -.5, -1))       # the outlet points back and down
-    hot.append(rod(V(x, y, FL_Z - .3), ADAPT, .38, iron, 28))
-    mid = [disc((x, y, FL_Z + .3), (0, 0, 1), [(0, .48), (.08, .48), (.08, .3), (.55, .3), (.55, .52), (.62, .52)], alu, 32), soft_box((x - .25, y - .42, FL_Z + .42), (x + .25, y - .12, FL_Z + .84), .05, alu), rod((x, y, FL_Z + .63), (x, y + .36, FL_Z + .63), .19, alu, 24), soft_box((min(x, x - s * .42), y - .12, FL_Z + .44), (max(x, x - s * .42), y + .14, FL_Z + .8), .05, alu)]
-    zc = FL_Z + 1.22                                         # the compressor
-    ring = [V(x + .46 * (.72 + .28 * k) * math.cos(a), y + .46 * (.72 + .28 * k) * math.sin(a), zc) for k, a in zip(np.linspace(0, 1, 28), (0 if s > 0 else math.pi) + s * np.linspace(-1.75 * math.pi, 0, 28))]
-    cold = [tube('tool', ring, list(np.linspace(.12, .25, 28)), alu, sides=16, bend=False), disc((x, y, zc), (0, 0, 1), [(-.3, .5), (-.1, .48), (.15, .42), (.25, .33), (.8, .31), (.86, .34), (.92, .34)], alu, 36)]
-    cut(cold[1], rod((x, y, zc + .3), (x, y, zc + 2), .25, dark, 28), first='MANIFOLD')
-    OUTLET = [V(x + s * .46, y, zc), V(x + s * .47, y + .4, zc + .03), V(x + s * .45, y + .78, zc + .3)]
-    cold.append(tube('tool', OUTLET, [.25, .24, .24], alu, sides=22))
-    cold.append(tube('tool', [OUTLET[-1] - V(0, .06, .05), OUTLET[-1] - V(0, .0, .0)], .28, alu, sides=22))
-    # the wastegate: its can on a bracket above the compressor, the rod to the arm at the turbine
-    CAN = V(x - s * .18, y + 1.02, zc - .05)
-    gate = [disc(CAN, V(0, .32, -1), [(-.3, .05), (-.2, .24), (-.12, .3), (.06, .3), (.2, .26), (.24, .1)], steel, 28), rod(CAN + V(0, .07, -.22), V(x - s * .2, y + .62, FL_Z - .05), .035, zinc, 10), box((CAN[0] - .03, y + .45, zc - .28), (CAN[0] + .03, CAN[1] + .05, zc - .2), steel), rod(V(x - s * .22, y + .62, FL_Z - .05), V(x - s * .22, y + .4, FL_Z - .3), .05, steel, 10), rod(CAN - V(0, .09, -.28), CAN - V(0, .13, -.42), .05, steel, 12)]
-    put('turbo' + side, *hot, *mid, *cold, *gate, twin=False)
-    put('turbo_bolts' + side, *[bolt(spot(F + out * .18, out, up, -a * s, b), out, .1, .45) for a, b in TRI], twin=False)
     u2 = V(0, 1, -.5)
-    put('exhaust_adapter_gasket' + side, flange(ADAPT, ad, u2, [(-.52, 0), (.52, 0), (0, .3), (0, -.3)], .14, .03, gasket, bore=.3), twin=False)
-    put('exhaust_adapter' + side, flange(ADAPT + ad * .03, ad, u2, [(-.52, 0), (.52, 0), (0, .3), (0, -.3)], .14, .1, iron, bore=.3), disc(ADAPT + ad * .12, ad, [(0, .4), (.16, .33)], iron, 30), twin=False)
+    OVAL = [(-.52, 0), (.52, 0), (0, .3), (0, -.3)]
+    hot += [tube('tool', [V(x, y, FL_Z - .24), V(x, y - .02, FL_Z - .44), ADAPT - ad * .05], [.43, .41, .38], iron, sides=40), flange(ADAPT - ad * .13, ad, u2, OVAL, .14, .13, iron)]
+    for q in hot[3:]:                                        # open inside: the turbine wheel, and above it the bore that the wastegate shuts
+        cut(q, rod(V(x, y - .01, FL_Z - .22), ADAPT + ad * .2, .29, iron, 40), first='MANIFOLD')
+    WH = V(x, y, FL_Z - .2)
+    hot += [turned(WH, (0, 0, -1), [(-.03, .25), (.03, .24), (.05, .1), (.14, .065), (.2, .05), (.21, .01)], steel, 28), *[loft('tool', [[tuple(WH + V(r * math.cos(t + q), r * math.sin(t + q), -z)) for q, z in ((-w, .02), (w, .02), (w + .22, .15), (-w + .22, .15))] for r, w in ((.05, .12), (.24, .03))], steel) for t in np.linspace(0, 2 * math.pi, 11, endpoint=False)]]
+    FLAP = ADAPT - ad * .2 + V(-s * .05, .16, 0)
+    hot += [turned(FLAP, ad, [(0, .12), (.03, .12), (.035, .05), (.07, .045), (.075, .01)], steel, 26), brick(FLAP + ad * .05, (0, 1, 0), ad, .09, .035, .15, steel)]
+    PIV, PIN = V(x - s * .06, y + .56, FL_Z - .34), V(x - s * .24, y + .6, FL_Z - .1)       # the shaft of the wastegate, and the pin that turns it
+    hot += [rod(PIV - V(0, .36, 0), PIV - V(0, .06, 0), .085, iron, 24), rod(PIV - V(0, .1, 0), PIV - V(0, .05, 0), .1, iron, 24)]
+    # the bearing housing: coolant goes in at the side and out at the top, oil in and out at the pad below
+    core_ = m.material('turbo_core', (.4, .4, .41), .6, .55)
+    zb = FL_Z + .63
+    mid = [turned((x, y, FL_Z + .3), (0, 0, 1), [(0, .3), (0, .44), (.1, .45), (.14, .4), (.17, .3), (.26, .27), (.46, .27), (.52, .33), (.55, .46), (.6, .47), (.62, .47)], core_, 48),
+           soft_box((x - .25, y - .42, zb - .21), (x + .25, y - .12, zb + .21), .05, core_), rod((x, y, zb), (x, y + .36, zb), .19, core_, 32), rod((x, y + .2, zb), (x, y + .33, zb), .215, core_, 32),
+           soft_box((min(x, x - s * .42), y - .14, zb - .17), (max(x, x - s * .42), y + .16, zb + .17), .05, core_), soft_box((min(x, x + s * .36), y - .17, zb - .17), (max(x, x + s * .36), y + .2, zb + .17), .05, core_)]
+    PL = V(x + s * .36, y + .03, zb)                         # the socket plug on the outer side
+    cap_ = turned(PL, side_, [(-.02, .13), (.05, .13), (.07, .11), (.071, .01)], zinc, 28)
+    mid += [cut(cap_, tube('tool', [PL + side_ * .02, PL + side_ * .12], .06, zinc, sides=6), first='MANIFOLD'), rod(V(x + s * .2, y - .3, zb - .24), V(x + s * .2, y - .3, zb + .24), .03, zinc, 12)]
+    # the compressor housing: the volute and its outlet in one sweep, the cover bolted on from behind
+    zc = FL_Z + 1.22
+    OUTLET = [V(x + s * .46, y, zc), V(x + s * .47, y + .4, zc + .03), V(x + s * .45, y + .78, zc + .3)]
+    k = np.linspace(0, 1, 50)
+    ring = [spin(.46 * (.72 + .28 * q), (0 if s > 0 else math.pi) + s * 1.75 * math.pi * (q - 1), zc) for q in k]
+    bow = [OUTLET[0] + V(s * .008, .14, .0), OUTLET[0] + V(s * .01, .28, .01), OUTLET[1], V(x + s * .465, y + .55, zc + .1), V(x + s * .458, y + .67, zc + .2), OUTLET[2]]
+    horn = tube('tool', ring + bow, list(.12 + .13 * k) + [.25, .247, .244, .24, .24, .24], alu, sides=28, bend=False)
+    od = (OUTLET[2] - bow[3]) / np.linalg.norm(OUTLET[2] - bow[3])
+    cut(horn, rod(OUTLET[2] - od * .22, OUTLET[2] + od * .2, .19, alu, 32), first='MANIFOLD')
+    cold = [horn, hoop(OUTLET[2] - od * .07, od, [(0, .2), (0, .25), (.02, .275), (.05, .275), (.07, .25), (.07, .2)], alu, 36), hoop(OUTLET[2] - od * .3, od, [(0, .22), (0, .262), (.05, .262), (.05, .22)], alu, 36)]
+    body = turned((x, y, zc), (0, 0, 1), [(-.22, .3), (-.22, .52), (-.1, .52), (-.06, .49), (.1, .46), (.2, .4), (.26, .34), (.32, .315), (.78, .31), (.8, .345), (.86, .345), (.88, .32), (.94, .315)], alu, 52)
+    cut(body, turned((x, y, zc), (0, 0, 1), [(.2, .19), (.45, .2), (.6, .25), (1.2, .262)], dark, 40), first='MANIFOLD')
+    cold += [body, turned((x, y, zc), (0, 0, 1), [(-.32, .3), (-.32, .5), (-.3, .52), (-.23, .52), (-.23, .3)], core_, 52)]
+    NOSE_ = V(x, y, zc + .22)                                # the compressor wheel, its nut, long and short blades in turn
+    cold += [turned(NOSE_, (0, 0, 1), [(-.02, .18), (.02, .15), (.1, .08), (.2, .055), (.25, .05)], alu, 24), tube('tool', [NOSE_ + V(0, 0, .25), NOSE_ + V(0, 0, .3)], .05, zinc, sides=6)]
+    for i in range(12):
+        t, h = 2 * math.pi * i / 12, .2 if i % 2 else .13
+        cold.append(loft('tool', [[tuple(NOSE_ + V(r * math.cos(t + q), r * math.sin(t + q), z)) for q, z in ((-w, .0), (w, .0), (w - .5, h), (-w - .5, h))] for r, w in ((.045, .1), (.182, .022))], alu))
+    LUGS = np.radians([62, 118, 172, 228, 285, 340])
+    for a in LUGS if s > 0 else math.pi - LUGS:              # six bolts hold the cover
+        cold += [rod(spin(.56, a, zc - .2), spin(.56, a, zc + .04), .085, alu, 20), brick(spin(.4, a, zc - .08), spin(1, a, 0) - V(x, y, 0), (0, 0, 1), .17, .24, .16, alu), rod(spin(.56, a, zc - .32), spin(.56, a, zc - .2), .085, core_, 20), *bolt(spin(.56, a, zc - .32), (0, 0, -1), .062, .2)]
+    for a in np.linspace(0, 2 * math.pi, 18, endpoint=False):        # the ribs behind it
+        cold.append(brick(spin(.3, a, zc - .35), spin(1, a, 0) - V(x, y, 0), (0, 0, 1), .025, .07, .17, core_))
+    cold += [rod(V(x - s * .3, y - .3, zc + .1), V(x - s * .3, y - .3, zc + .36), .07, alu, 20), rod(V(x - s * .3, y - .3, zc + .36), V(x - s * .3, y - .3, zc + .38), .045, zinc, 6)]
+    if s > 0:                                                # the left one also carries a round valve under a cover with three screws
+        VC = V(x + .6, y + .36, zc + .1)
+        cold += [turned(VC, side_, [(-.25, .2), (.02, .2), (.05, .235), (.1, .235)], alu, 40), turned(VC, side_, [(.105, .225), (.15, .225), (.17, .2), (.18, .13), (.2, .12), (.215, .1), (.22, .01)], zinc, 40), tube('tool', [VC + V(.2, 0, 0), VC + V(.24, .01, 0), VC + V(.26, .05, 0), VC + V(.26, .16, .01)], .03, zinc, sides=14), rod(VC + V(.26, .12, .01), VC + V(.26, .14, .01), .042, zinc, 16)]
+        for a in np.radians([50, 170, 290]):
+            e = V(0, math.sin(a), math.cos(a))
+            cold += [rod(VC + e * .25 + V(.01, 0, 0), VC + e * .25 + V(.15, 0, 0), .055, alu, 18), *bolt(VC + e * .25 + V(.15, 0, 0), side_, .04, .15)]
+    put('turbo' + side, *hot, *mid, *cold, twin=False)
+    # the clamp between turbine and bearing housing, closed by a bolt on the outer side
+    zv, TB = FL_Z + .36, V(x + s * .52, y - .04, FL_Z + .36)
+    put('turbo_clamp' + side, hoop((x, y, zv), (0, 0, 1), [(-.09, .445), (-.06, .5), (.06, .5), (.09, .445), (.075, .435), (.05, .475), (-.05, .475), (-.075, .435)], steel, 64),
+        *[q for e in (1, -1) for q in (brick(TB + V(-s * .04, e * .1, 0), (0, e, 0), side_, .15, .03, .12, steel), rod(TB + V(s * .03, e * .13, -.075), TB + V(s * .03, e * .13, .075), .05, steel, 18))],
+        rod(TB + V(s * .03, -.26, 0), TB + V(s * .03, .22, 0), .027, zinc, 14), tube('tool', [TB + V(s * .03, .18, 0), TB + V(s * .03, .23, 0)], .05, zinc, sides=6), tube('tool', [TB + V(s * .03, -.24, 0), TB + V(s * .03, -.17, 0)], .052, zinc, sides=6), twin=False)
+    # the wastegate: its can on a bracket above the compressor, the rod to the lever at the turbine
+    CAN = V(x - s * .18, y + 1.02, zc - .05)
+    wa = (PIN - CAN) / np.linalg.norm(PIN - CAN)
+    wu = V(0, 1, 0) - wa * wa[1]
+    wu = wu / np.linalg.norm(wu)
+    wx = np.cross(wa, wu)
+    lv = (PIN - PIV) * V(1, 0, 1)
+    FOOT = V(x - s * .1, y + .56, zc - .345)
+    gate = [turned(CAN, wa, [(-.3, .05), (-.3, .1), (-.27, .19), (-.2, .26), (-.1, .285), (-.03, .29), (-.03, .32), (.0, .33), (.03, .33), (.05, .32), (.05, .285), (.14, .28), (.19, .25), (.2, .06)], steel, 44), rod(CAN - wa * .44, CAN - wa * .28, .04, steel, 16), rod(CAN - wa * .42, CAN - wa * .4, .052, steel, 16),
+            flange(CAN + wa * .2, wa, wu, [(-.12, .08), (.12, .08), (-.12, -.16), (.12, -.16)], .09, .04, zinc), ribbon([CAN + wa * .22 - wu * .05, CAN + wa * .22 - wu * .16, FOOT + V(0, .14, .03), FOOT, FOOT - V(0, .06, 0)], .32, .045, zinc, (1, 0, 0)), flange((x, y, zc - .365), (0, 0, 1), (0, 1, 0), [(.263, .494), (-.263, .494), (.1, .6), (-.1, .6)], .1, .045, zinc),
+            *[q for e in (-.13, .13) for q in nut(CAN + wa * .24 + wx * e - wu * .03, wa, .05, .07, .05)],
+            rod(CAN + wa * .2, CAN + wa * .29, .06, zinc, 20), rod(CAN + wa * .2, PIN - wa * .1, .027, zinc, 14), rod(PIN - wa * .42, PIN - wa * .15, .034, steel, 14), tube('tool', [PIN - wa * .32, PIN - wa * .27], .06, zinc, sides=6), brick(PIN - wa * .2, wa, (0, 1, 0), .11, .15, .11, steel), *[brick(PIN - wa * .1 + V(0, e, 0), wa, (0, 1, 0), .11, .03, .17, steel) for e in (-.055, .055)],
+            rod(PIN - V(0, .1, 0), PIN + V(0, .1, 0), .03, zinc, 16), rod(PIN + V(0, .08, 0), PIN + V(0, .1, 0), .045, zinc, 16), flange(V(PIV[0], PIN[1] - .03, PIV[2]), (0, 1, 0), lv, [(0, 0), (0, float(np.linalg.norm(lv)))], .065, .055, steel), rod(PIV - V(0, .06, 0), PIV + V(0, .09, 0), .045, steel, 18)]
+    put('wastegate_actuator' + side, *gate, twin=False)
+    put('turbo_bolts' + side, *[bolt(spot(F + out * .18, out, up, -a * s, b), out, .1, .45) for a, b in TRI], twin=False)
+    put('exhaust_adapter_gasket' + side, flange(ADAPT, ad, u2, OVAL, .14, .03, gasket, bore=.3), twin=False)
+    put('exhaust_adapter' + side, flange(ADAPT + ad * .03, ad, u2, OVAL, .14, .1, iron, bore=.3), hoop(ADAPT + ad * .12, ad, [(0, .3), (0, .4), (.06, .385), (.16, .345), (.2, .345), (.2, .3)], iron, 44), twin=False)
     PINS = [spot(ADAPT + ad * .13, ad, u2, q, 0) for q in (-.54, .54)]
-    put('exhaust_adapter_studs' + side, *[[tube('tool', [p, p + ad * .12], .12, zinc, sides=6), rod(p - ad * .3, p + ad * .62, .06, zinc, 14)] for p in PINS], twin=False)
+    put('exhaust_adapter_studs' + side, *[[rod(p, p + ad * .03, .135, zinc, 28), tube('tool', [p + ad * .03, p + ad * .15], .115, zinc, sides=6), rod(p + ad * .15, p + ad * .2, .085, zinc, 20), rod(p - ad * .3, p + ad * .56, .06, zinc, 18), tube('tool', [p + ad * .56, p + ad * .64], .042, zinc, sides=4)] for p in PINS], twin=False)
     # ---- the wastegate hose, from the intake side over the cover
-    put('wastegate_hose' + side, tube('tool', [CAN - V(0, .11, -.34), CAN + V(s * .02, .1, .62), bank(s, 4.1, 1.25, -1.15), bank(s, 4.45, .95, -1.05), bank(s, 4.55, -.3, -1.05), bank(s, 4.4, -.85, -1.05), V(s * 1.3, 10.55, -1.05), V(s * .9, 10.5, -1.05)], .07, rubber, sides=12), twin=False)
+    put('wastegate_hose' + side, tube('tool', [CAN - wa * .32, CAN - wa * .5, CAN + V(s * .02, .28, .72), bank(s, 4.1, 1.25, -1.15), bank(s, 4.45, .95, -1.05), bank(s, 4.55, -.3, -1.05), bank(s, 4.4, -.85, -1.05), V(s * 1.3, 10.55, -1.05), V(s * .9, 10.5, -1.05)], .07, rubber, sides=12), twin=False)
     # ---- coolant out: from the top of the turbo back and up to the head
     TOP = V(x, y + .36, FL_Z + .63)
     fit = lambda p, d, r=.15: [tube('tool', [p, p + d * .16], r, alu, sides=6), rod(p + d * .16, p + d * .27, r * .86, alu, 20), tube('tool', [p + d * .225 + np.cross(d, V(1, .3, .2)) * 0, p + d * .245], r * .9, zinc, sides=20), rod(p - d * .18, p, r * .62, alu, 16)]
@@ -128,8 +186,6 @@ ST = V(-2.14, CRANK - .48, -3.25)
 motor = [disc(ST + V(0, 0, .25), (0, 0, 1), [(0, .3), (.05, .42), (.3, .42), (.35, .38), (1.45, .38), (1.55, .3)], alu, 32), disc(ST + V(-.1, .52, .35), (0, 0, 1), [(0, .2), (.85, .2), (.9, .17)], steel, 24), flange(ST, (0, 0, 1), (0, 1, 0), [(.25, .52), (-.2, -.5), (0, 0)], .17, .25, alu), box((ST[0] - .25, ST[1] + .2, ST[2] + .4), (ST[0] + .05, ST[1] + .45, ST[2] + 1.0), alu)]
 put('starter', *motor, twin=False)
 put('starter_bolts', *[bolt(ST + V(a, b, .25), (0, 0, 1), .1, .6) for a, b in ((-.25, .52), (.2, -.5))], twin=False)
-TERM = ST + V(-.1, .55, 1.25)
-put('starter_wires', soft_box(TERM + V(-.16, -.12, 0), TERM + V(.16, .14, .18), .04, black), tube('tool', [TERM + V(0, 0, .15), TERM + V(-.05, .1, .45), (-2.55, CRANK + .5, -1.35), (-2.9, CRANK + 1.4, -.1), (-3.3, CRANK + 2.5, .4), (-4.6, CRANK + 3.4, .2), (-5.35, CRANK + 3.6, .2)], .1, black, sides=12), twin=False)
 # ---- the brake vacuum pump on the back of the right head, driven by the camshaft. 3 bolts
 start('vacuum')
 VP = bank(-1, 3.55, -.42, -3.62)

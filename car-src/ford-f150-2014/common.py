@@ -195,3 +195,74 @@ def bank(s, h, n, z):
 
 def bank_dir(s, h, n, z=0):
     return V(s * (h * .5 + n * .8660254), h * .8660254 - n * .5, z)
+
+
+LEAN = math.radians(6)
+
+
+def lean(*p):
+    """A point of the cooling pack, drawn upright, where it is in the truck: the pack leans forward around its top rail."""
+    a, b = p[1] - 10.95, p[2] - 5.5
+    return V(p[0], 10.95 + a * math.cos(LEAN) - b * math.sin(LEAN), 5.5 + b * math.cos(LEAN) + a * math.sin(LEAN))
+
+
+CAB = [(12.4, -1.9, -28.95, 9.72), (13.2, -3.1, -28.9, 9.5), (14.4, -5.05, -28.75, 9.1), (16, -7.75, -28.4, 8.55), (17.3, -10.0, -28.0, 8.05), (18.1, -11.5, -27.65, 7.72), (18.7, -13.1, -27.1, 7.25), (19.1, -15, -26.1, 6.4), (19.35, -17.2, -24.4, 4.9), (19.44, -19.3, -22.3, 2.6)]      # height, z of the front and the rear, half the width
+
+
+def cab_ring(y, zf, zr, w, g=0, n=128):
+    """The outline of the cab at one height, starting at the front and going around by the left."""
+    zf, zr, w, r = zf + g, zr - g, w + g, []
+    mid, half = (zf + zr) / 2, (zf - zr) / 2
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        c, s = math.cos(a), math.sin(a)
+        k = 10 if c > 0 else 12
+        q = (abs(c) ** k + abs(s) ** k) ** (-1 / k)
+        x, zz = w * q * s, half * q * c
+        if c > 0:
+            zz -= (abs(x) / w) ** 2.4 * 1.0 * zz / half
+        r.append((x, y + g, mid + zz))
+    return r
+
+
+def cab(name='cab', g=0, mat=paint):
+    """Everything above the belt line, as level rings."""
+    return loft(name, [cab_ring(*row, g) for row in CAB], mat)
+
+
+# the sheet metal behind the door trim, as (z, y): the big opening and the middle of the speaker
+DOOR_OPEN = {'front': [(-9.9, 9.9), (-10.0, 10.9), (-11.3, 10.9), (-13.0, 10.6), (-15.5, 9.6), (-15.8, 7.6), (-15.1, 6.8), (-11.6, 6.6), (-9.9, 8.2)],
+             'rear': [(-21.3, 9.9), (-22.3, 10.7), (-25.0, 10.9), (-25.3, 9.6), (-26.1, 9.2), (-26.2, 7.6), (-25.5, 6.8), (-22.2, 6.6), (-21.3, 8.0)]}
+SPEAKER = {'front': (-8.0, 8.5), 'rear': (-19.4, 8.6)}
+DOOR_END = {'front': -16.94, 'rear': -27.54}
+
+
+def ribbon(path, w, t, mat, side=(0, 0, 1)):
+    """A flat strap along a path, its width along `side`."""
+    P, s = [V(*p) for p in path], V(*side) / np.linalg.norm(V(*side))
+    rings = []
+    for i, p in enumerate(P):
+        d = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
+        n = np.cross(d, s)
+        n /= np.linalg.norm(n)
+        rings.append([tuple(p + s * a * w / 2 + n * b * t / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    return loft('tool', rings, mat)
+
+
+def hoop(p, axis, profile, mat, sides=44):
+    """A ring open in the middle: its section as a closed outline of (along the line, radius)."""
+    p, d = V(*p), V(*axis) / np.linalg.norm(V(*axis))
+    u = np.cross(d, V(1, 0, 0) if abs(d[0]) < .8 else V(0, 1, 0))
+    u /= np.linalg.norm(u)
+    w, n = np.cross(d, u), len(profile)
+    vs = [at(*(p + d * a + (u * math.cos(q) + w * math.sin(q)) * r)) for q in np.linspace(0, 2 * math.pi, sides, endpoint=False) for a, r in profile]
+    return m.add('tool', vs, [(i * n + k, i * n + (k + 1) % n, (i + 1) % sides * n + (k + 1) % n, (i + 1) % sides * n + k) for i in range(sides) for k in range(n)], mat)
+
+
+def turned(p, axis, profile, mat, sides=40):
+    """As `disc`, but the profile may go back and straight in or out, as rings and bowls do."""
+    p, d = V(*p), V(*axis) / np.linalg.norm(V(*axis))
+    u = np.cross(d, V(1, 0, 0) if abs(d[0]) < .8 else V(0, 1, 0))
+    u /= np.linalg.norm(u)
+    w = np.cross(d, u)
+    return loft('tool', [[tuple(p + d * a + (u * math.cos(q) + w * math.sin(q)) * max(r, .004)) for q in np.linspace(0, 2 * math.pi, sides, endpoint=False)] for a, r in profile], mat)
