@@ -386,9 +386,16 @@ sb=[P_(x,'steel') for x in sb]
 ld=lambda h:LP+LD*h
 bez=P_(csg.rev([(1.18,-.85),(1.58,-.85),(1.66,-.75),(1.66,-.12),(1.55,0),(1.24,0),(1.18,-.06)],LP,LD,40),'clinner')
 rot_=csg.rev([(0,-1.4),(1.16,-1.4),(1.16,-.14),(1.08,-.06),(0,-.06)],LP,LD,36)
-LU=np.array((0,1,0.));slot=csg.prism([(-.44,-.07),(.44,-.07),(.44,.07),(-.44,.07)],2,LP-LD*.9,LD,LU);dish=csg.rev([(0,-.12),(.62,-.12),(.72,-.05),(.72,.1),(0,.1)],LP,LD,32)
-rot_=P_(cut(rot_,[slot,dish]),'steel');slf=P_(csg.prism([(-.5,-.12),(.5,-.12),(.5,.12),(-.5,.12)],.1,LP-LD*.88,LD,LU),'bore')
-rem=[P_(rod(LP+LU*0+LD*0+np.array(c_)-LD*.05,LP+np.array(c_)+LD*.035,.07,10),'markw') for c_ in [LU*1.4,(LU*.8+np.cross(LU,LD)*-1.15)]]
+LU=np.array((0,1,0.));slot=csg.prism([(-.07,-.44),(.07,-.44),(.07,.44),(-.07,.44)],2,LP-LD*.9,LD,LU);dish=csg.rev([(0,-.12),(.62,-.12),(.72,-.05),(.72,.1),(0,.1)],LP,LD,32)
+rot_=P_(cut(rot_,[slot,dish]),'steel');slf=P_(csg.prism([(-.12,-.5),(.12,-.5),(.12,.5),(-.12,.5)],.1,LP-LD*.88,LD,LU),'bore')
+# the key positions, read off the drawing in the owner's manual 5-2: degrees from the right, as the driver sees them
+KEY={'LOCK':180,'ACC':128,'ON':83,'START':34};rem=[]
+from cl_unit import word
+for w_,a_ in KEY.items():
+    n_=len(w_);st_=9.4
+    for i,ch in enumerate(w_):
+        q_=math.radians(a_+(n_-1-2*i)/2*st_);o_=np.array((math.cos(q_),math.sin(q_)));up_=np.cross(LU,LD)*o_[0]+LU*o_[1]
+        rem.append(P_(csg.place(word(ch,.19,'Inter-Bold.otf',1.4,0,1).translate((-1.4,0)).rotate(-90).translate((1.4,0)).extrude(.05),LP-LD*.03,LD,up_),'markw'))
 isw=P_(union([rod(LP-LD*6.0,LP-LD*4.9,1.25,24)]),'connector')
 # upper mounting bracket: plate with two wings, cheeks welded to the tube
 plate=csg.prism([(6.6,-3),(6.6,3),(-6.6,3),(-6.6,-3)],.3,(0,2.75,-40),(0,1,0),(1,0,0),.05)
@@ -412,14 +419,22 @@ gus=[bx((s*2.2,-.14,-54.6),(s*4.6,.14,-52.2)) for s in(-1,1)]
 rim_=csg.rev([(2.3,-54.8),(2.44,-54.8),(2.44,-52.4),(2.3,-52.4)],(0,0,0),(0,0,1),40)
 lb=P_(cut(union(lb+[rim_]+[csg.hull(bx((s*2.5,-.14,-54.6),(s*4.8,.14,-54.5)),bx((s*2.5,-.14,-54.6),(s*2.6,.14,-52.5))) for s in(-1,1)]),[cx(-56,-50,2.33)]),'metalblk')
 for s in(-1,1):bts+=[csg.bolt((s*4.2,-.6,-54.45),(0,0,1),.5,mat='zinc'),csg.thread((s*4.2,-.6,-54.5),(s*4.2,-.6,-56.6),.35,.2,'zinc',12)]
-cc=union([sh,tube_,bearing,low,cast_]+sb+[bez,rot_,slf]+rem+[isw,ub]+bts+[tb,lc,cb,lb])
+cc=union([sh,tube_,bearing,low,cast_]+sb+[bez]+rem+[isw,ub]+bts+[tb,lc,cb,lb])
 cc=cc-bx((-1.8,93,-4.8),(.8,95.1,-3)).transform(np.array(CO.inverted()@HM)[:3])      # clear of the lower bar of the hood
 cc=cc-bx((-.9,-3.6,-58.5),(.9,-2.15,-52.6))      # clear of the lower edge of the dashboard
 o=mk('cluster_column',cc.simplify(.008),'metalblk',CO);origin(o,xf(CO,(0,0,-31)))
 joint('column_mount_left',CO,(-5.3,3.05,-40),(0,1,0),.76,'cluster_column','dash');joint('column_mount_right',CO,(5.3,3.05,-40),(0,1,0),.76,'cluster_column','dash')
 joint('column_lower_left',CO,(-4.2,-.6,-54.8),(0,0,-1),.7,'cluster_column','body');joint('column_lower_right',CO,(4.2,-.6,-54.8),(0,0,-1),.7,'cluster_column','body')
 joint('wheel_on_shaft',CO,(0,0,-4.6),(0,0,1),1.56,'cluster_steering_wheel','cluster_column');joint('stalk_lights',CO,(-5.2,.7,-10.6),(-1,0,0),.86,'cluster_stalk_lights','cluster_switch');joint('stalk_wiper',CO,(5.2,.7,-10.6),(1,0,0),.86,'cluster_stalk_wiper','cluster_switch')
-joint('key_slot',CO,LP,LD,.88,'cluster_column','key');joint('switch_on_column',CO,(0,0,-13),(0,0,-1),3.3,'cluster_switch','cluster_column')
+# the lock cylinder turns with the key: both are drawn at LOCK, with the slot level
+def turned(n,g,mt,p):o=mk(n,g,mt,CO);origin(o,xf(CO,p))
+turned('cluster_lock_cylinder',union([rot_,slf]).simplify(.004),'steel',LP-LD*1.4)
+KEYIN=.76               # how far the blade is in. The size of the key is an estimate, no drawing has one
+def kp(o,t):return csg.place(o.extrude(t),LP-LU*t/2,LU,np.cross(LD,LU))          # outline: across the key, out of the lock
+key=[P_(kp(cs([(-.38,-KEYIN),(.38,-KEYIN),(.4,-.6),(.4,1.2),(-.4,1.2),(-.4,-.6)]),.11),'steel'),
+    P_(cut(csg.prism(rounded([(-.6,.5),(.6,.5),(1.5,1.55),(1.6,3.2),(1.0,4.1),(-1.0,4.1),(-1.6,3.2),(-1.5,1.55)],.45).to_polygons()[0],.76,LP-LU*.38,LU,np.cross(LD,LU),.2),[rod(LP+LD*3.4-LU,LP+LD*3.4+LU,.3,24)]),'clknob')]
+turned('cluster_key',union(key).simplify(.004),'clknob',LP-LD*KEYIN)
+joint('lock_cylinder',CO,LP-LD*1.4,LD,2.32,'cluster_column','cluster_lock_cylinder');joint('key',CO,LP-LD*KEYIN,LD,.88,'cluster_lock_cylinder','cluster_key');joint('switch_on_column',CO,(0,0,-13),(0,0,-1),3.3,'cluster_switch','cluster_column')
 # ================================================================== WHEEL
 RR=16.95;wh=[]
 SE=[(-24,49)]                    # perforated grip, degrees above horizontal
@@ -491,7 +506,7 @@ for i,a in enumerate(ks):
         if v.volume()>1e-4:q_=v.bounding_box();print('CUTS',a,'/',b,round(v.volume(),4),'at',[round(x,1) for x in q_])
         elif Gs[a].min_gap(Gs[b],.06)<.05:print('close',a,'/',b,round(Gs[a].min_gap(Gs[b],.06),3))
 # ================================================================== save
-names=['cluster_hood','cluster_hood_clips','cluster_steering_wheel','cluster_switch','cluster_stalk_lights','cluster_stalk_wiper','cluster_cover_upper','cluster_cover_lower','cluster_cover_screw_1','cluster_cover_screw_2','cluster_cover_screw_3','cluster_column']
+names=['cluster_hood','cluster_hood_clips','cluster_steering_wheel','cluster_switch','cluster_stalk_lights','cluster_stalk_wiper','cluster_cover_upper','cluster_cover_lower','cluster_cover_screw_1','cluster_cover_screw_2','cluster_cover_screw_3','cluster_column','cluster_lock_cylinder','cluster_key']
 obs=[bpy.data.objects[n] for n in names];tot=0
 for n,o in zip(names,obs):
     bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.triangulate(bm,faces=bm.faces);bm.free()

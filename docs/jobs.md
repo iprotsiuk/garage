@@ -99,6 +99,10 @@ Model the left part. The right one is the same mesh, mirrored, with `_r` after t
 - **On the car today?** Then the mod is the `now` of its place and has `until: 'place/factory'`. The factory part is the option, with `spare: 'place/factory'`.
 - **A trim part that gets cut or drilled** is a new part that `replaces` the uncut one, with its own joints at the same points.
 
+## Starting the engine: `start.js`
+
+Optional, imported in `data/car.js`. It shows step by step what happens from the key to the running engine. The first lines of `cars/mx5-mazdaspeed-2005/data/start.js` explain the format.
+
 ## Look at it
 
 This lists the steps whose part is hidden, too small or out of the picture, and those where a part fills the picture or flies through the camera as it moves. It needs no pictures:

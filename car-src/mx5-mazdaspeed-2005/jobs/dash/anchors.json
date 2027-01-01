@@ -1804,8 +1804,19 @@
   "src": "manual 2484",
   "by": "rests"
  },
+ "shift.lever": {
+  "a": "dash_shift_lever_plate",
+  "b": "dash_shift_lever",
+  "type": "bore",
+  "on": "gearbox.shifter",
+  "at": [0, 0, 0],
+  "dir": [0, 0, 1],
+  "size": 2.9,
+  "src": "manual 2484, shape estimate",
+  "by": "itself"
+ },
  "shift.dust_boot": {
-  "a": "dash_shift_lever",
+  "a": "dash_shift_lever_plate",
   "b": "dash_shift_dust_boot",
   "type": "face",
   "on": "gearbox.shifter",

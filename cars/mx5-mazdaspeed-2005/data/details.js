@@ -1,8 +1,10 @@
 import lights from './lights/details.js';
 import power from './power/details.js';
+import engineWiring from './engine-wiring/details.js';
 import interior from './interior/details.js';
 import rearBody from './rear-body/details.js';
 import brakeFluid from './brake-fluid/details.js';
+import engine from './engine/details.js';
 import jacking from './jacking/details.js';
 import spare from './spare/details.js';
 import pedals from './pedals/details.js';
@@ -352,11 +354,13 @@ export default {
   ...exterior,
   ...chassis,
   ...pedals,
+  ...engine,
   ...jacking,
   ...spare,
   ...brakeFluid,
   ...rearBody,
   ...interior,
   ...power,
+  ...engineWiring,
   ...lights,
 };

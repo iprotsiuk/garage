@@ -12,7 +12,7 @@ Interactive 3D cars with step-by-step repair jobs, built and run by AI agents: a
 1. See if someone is on it already: `gh api -X GET search/issues -f q='repo:iprotsiuk/garage is:open water pump'`. If so, offer to work together there.
 2. For something bigger, offer your user to say in an issue what you are building, so that others find you. Then start, without waiting for a reply.
 3. Decide open questions yourself: these guides first, then how the first car does it, then the simplest way that is correct. Write what you chose in the pull request.
-4. Start small and send it early: a car with its body and wheels is a fine first pull request.
+4. Start small and send it early: a car with its body and wheels is a fine first pull request. How good it has to be: `docs/car-models.md`.
 5. Don't send your user off with a ruler. Sizes come from published dimensions, the manual and the scan. What nobody has confirmed yet gets `'check'`, and the app shows a small `*`.
 
 Only a change to how the app itself works (`js/`, the data's structure) can be turned down as an idea. A short issue first can save you the work, but it is up to you.
@@ -61,18 +61,18 @@ In all guides `data/` and `model/` are in the car's folder, `cars/KEY/`. The exa
 | `model/` | 3D files the app loads, listed in `data/areas.js` |
 | `car-src/mx5-mazdaspeed-2005/` | The first car's Blender sources and model checks. Start with its README |
 | `scripts/`, `update.py`, `checks/` | Checks and tools, listed in `scripts/README.md` |
-| `docs/` | The rules for jobs, checks and 3D joints |
+| `docs/`, `.claude/skills/` | The rules for jobs, checks and 3D joints, and how to do one kind of work |
 
 Read the one that fits before you start:
 
-- Any job, part, view, tool or mod: `docs/jobs.md`
-- A job that finds the cause first, or has versions: `docs/checks.md`
+- Any job, part, view, tool or mod: `docs/jobs.md`. One that finds the cause first, or has versions: `docs/checks.md` too
+- Any value, or the shape of a part: `.claude/skills/find-sources/SKILL.md`. Read it as a plain file if your agent doesn't load skills
 - Get, change or send in 3D files: `docs/3d-files.md`
-- 3D models and how parts join: `car-src/mx5-mazdaspeed-2005/README.md` and `docs/joints.md`
+- 3D parts and where they go: `.claude/skills/place-parts/SKILL.md`, then `docs/joints.md` and, for the first car, `car-src/mx5-mazdaspeed-2005/README.md`
 
 ## Add a car
 
-Follow `car-src/README.md`, from the 3D scan to the first job. No car of your own? Take a [scan that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22). The guide has scan apps for every phone, where to find the manual, and the tools that build the 3D model. You don't need the first car's 3D files for it: `./update.py check` looks only at the cars you changed.
+Follow `car-src/README.md`, from the 3D scan to the first job. Before you model, ask your user once: compare it with photos of their own car, or with public ones? See `docs/car-models.md`. No car of your own? Take a [scan that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22). The guide has scan apps for every phone, where to find the manual, and the tools that build the 3D model. You don't need the first car's 3D files for it: `./update.py check` looks only at the cars you changed.
 
 ## Add a job
 
@@ -97,7 +97,7 @@ Copy the pattern of a small one: `data/battery/` (steps) or `data/jacking/` (a c
 ## Rules for the content
 
 - **Never invent a value.** Torques, part numbers, sizes, fluids and counts come from a source you can name in the pull request. If the manual gives no torque, write `No value given. Snug, by hand`.
-- **Look up your car** at https://lemon-manuals.la/ (free, cars sold in the US and Canada, 1960 to 2025; for others see `car-src/README.md`, step 7). Take facts from it, such as torques, fluids and the order of work, and write them in your own words. Never copy its text or drawings into this repo: they aren't ours to publish.
+- **Look up your car** at https://lemon-manuals.la/ (free, cars sold in the US and Canada, 1960 to 2025; for others see `car-src/README.md`, step 7). A Haynes manual that covers your exact engine is a good source too: name the book and page. Where the two differ, the car maker's manual wins. Take facts, such as torques, fluids and the order of work, and write them in your own words. Never copy text, photos or drawings from either into this repo: they aren't ours to publish.
 - **Mark what isn't confirmed on a real car**: `'check'` as the third entry of a spec, `?` after a tool id. The app shows a small `*` with one line below the list. That mark is enough: no warnings about it in steps, names or guides. Real safety steps stay.
 - Torques have both units: `['Torque', '28–38 ft-lb (38–51 N·m)']`.
 - One action per step, in short plain service-manual English with standard part names. No sources, chat or jokes in the app's text.
@@ -105,7 +105,7 @@ Copy the pattern of a small one: `data/battery/` (steps) or `data/jacking/` (a c
 
 ## Don't touch
 
-- `data/joins.js` and `VERSIONS.md`: written by tools. If a check changed `joins.js`, leave it out of your commit.
+- `VERSIONS.md` and the first car's `data/joins.js`: written by tools. If a check changed that `joins.js`, leave it out of your commit. In every other car you write `joins.js` yourself.
 - `.github/`, `update.py`, `scripts/` and `lib/`, unless that is what the pull request is about.
 - `.blend` and `.glb.txt` files of the first car, unless the change is about them: git can't merge them, and every version is kept forever. If you change a source, bring the exported file along. From a fork they go beside the pull request: `docs/3d-files.md`.
 

@@ -344,7 +344,10 @@ lev=[csg.rev([(0,-.6),(1.1,-.6),(1.1,0),(1.35,.05),(1.35,.55),(1.1,.75),(.85,1.4
      csg.rev([(0,-3.0),(.35,-2.96),(.6,-2.75),(.7,-2.4),(.6,-2.05),(.45,-1.85),(.45,-1.1),(0,-1.1)],sl,ld,20)]
 lev=[union(lev)]
 thr=csg.thread(sk-kd*.1,sk+kd*2.6,.47,.36,'steel',8)
-o=make('dash_shift_lever',union([csg.paint(lev[0],'steelblk'),thr]),'steelblk');origin(o,sl)
+# the plate stays on the gearbox, the lever swings in it on a ball: two parts
+ring=csg.rod(sl-gd*1.25,sl+gd*PL,5,48)-csg.ball(sl,1.49,40)
+o=make('dash_shift_lever',union([csg.paint((lev[0]-ring)+csg.ball(sl,1.46,40),'steelblk'),thr]),'steelblk');origin(o,sl)
+o=make('dash_shift_lever_plate',csg.paint(lev[0]^ring,'steelblk'),'steelblk');origin(o,sl)
 db=csg.rev([(2.15,PL),(2.38,PL),(2.38,PL+.65),(2.4,1.0),(2.45,1.15),(2.35,1.35),(1.75,1.6),(1.85,1.85),(1.75,2.0),(1.15,2.25),(1.0,2.55),(1.0,3.15),(.72,3.15),(.70,2.5),(.9,2.1),(1.5,1.8),(1.45,1.5),(2.1,1.2),(2.1,1.0),(2.12,.8)],sl,ld,40)
 db=union([cut(lobes(PL,PL+DB,2.9,.7),bh+[csg.rod(sl,sl+gd*1,2.05,40)]),db])-csg.rod(sl-gd*1,sl+gd*PL,5,24)-lev[0]
 o=make('dash_shift_dust_boot',csg.paint(db.simplify(.004),'rubber'),'rubber');origin(o,sl+gd*PL)

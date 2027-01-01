@@ -94,7 +94,12 @@ export function rig(D, has) {
     const middle = V(D.axis), axle = up((rear[1] + rear[-1]) / 2).multiply(about(middle, Z, Math.atan((rear[1] - rear[-1]) / D.track / 10))), along = (what, side) => what === 'hub' ? turned[side] : what === 'axle' ? axle : what === 'bar' ? up(by.bar * D.bar) : up(front[side] * (what || 0));
     const turn = (o, side) => (s.shown[o.by]?.[side] ?? by[o.by]) * (o.times || 1);
     for (const o of D.moves) for (const [list, side] of both(o)) {
-      const p = o.at && V(o.at), k = o.axis && V(o.axis).normalize(), m = o.by ? about(side < 0 ? mirror(p) : p, side < 0 ? new THREE.Vector3(k.x, -k.y, -k.z) : k, turn(o, side)) : new THREE.Matrix4(); put(list, along(o.on, side).clone().multiply(m));
+      const p = o.at && V(o.at), k = o.axis && V(o.axis).normalize(), m = o.by ? about(side < 0 ? mirror(p) : p, side < 0 ? new THREE.Vector3(k.x, -k.y, -k.z) : k, turn(o, side)) : new THREE.Matrix4(), g = s.shown.set?.[o.goes?.with] || 0;
+      if (o.and) m.multiply(about(p, V(o.and.axis), turn(o.and, side)));
+      // `goes` with a part that `set` of a step moves: so far, and flatter or longer from a plane across the crankshaft
+      if (o.goes?.far) m.premultiply(move(V(o.goes.far).multiplyScalar(g)));
+      if (o.goes?.to) { m.multiply(move(new THREE.Vector3(0, 0, o.goes.z))).scale(new THREE.Vector3(1, 1, 1 + (o.goes.to - 1) * g)).multiply(move(new THREE.Vector3(0, 0, -o.goes.z))); m.bent = true; }
+      const all = along(o.on, side).clone().multiply(m); all.bent = m.bent; put(list, all);
     }
     for (const o of D.links || []) for (const [list, side] of both(o)) {
       const f = side < 0 ? mirror : v => v, p = f(V(o.from)), q = f(V(o.to)), end = q.clone().applyMatrix4(along(o.end ?? 'hub', side)), start = p.clone().applyMatrix4(along(o.start, side));
@@ -142,13 +147,40 @@ void main() { at = position.xz; float d = abs(mod(pos.y + (at.y + base) * cos(he
   m.matrixAutoUpdate = false; m.renderOrder = -4; m.frustumCulled = false; return m;
 }
 // a white mark every so often on a belt, so that it can be seen running. `pulleys`: x, y, radius and 1 for counterclockwise or -1, in order around the belt
-function marks(D, b) {
-  const P = b.pulleys, line = [], turn = 2 * Math.PI, legs = P.map(([x, y, r, s], i) => { const [u, v, q, t] = P[(i + 1) % P.length]; return Math.atan2(v - y, u - x) + Math.asin((s * r - t * q) / Math.hypot(u - x, v - y)); });
-  P.forEach(([x, y, r, s], i) => { const from = legs.at(i - 1), sweep = ((legs[i] - from) * s % turn + turn) % turn, n = Math.max(2, Math.ceil(sweep / .12)); for (let k = 0; k <= n; k++) { const a = from + s * sweep * k / n; line.push([x + r * Math.sin(a) * s + .06 * Math.sin(a), y - r * Math.cos(a) * s - .06 * Math.cos(a)]); } });
-  const at = [0]; line.push(line[0]); for (let i = 1; i < line.length; i++) at.push(at[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
-  const long = at.at(-1), n = Math.round(long / 1.6), m = new THREE.InstancedMesh(new THREE.BoxGeometry(.3, .012, b.wide), new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: .8 }), n), seat = move(V(D.engine.at)).multiply(spin(X, -D.engine.tilt * RAD)); m.frustumCulled = false;
-  m.run = crank => { for (let k = 0; k < n; k++) { const d = ((k / n * long - crank * b.turn) % long + long) % long; let i = 1; while (at[i] < d) i++; const [x, y] = line[i - 1], [u, v] = line[i], t = (d - at[i - 1]) / (at[i] - at[i - 1] || 1); m.setMatrixAt(k, seat.clone().multiply(move(new THREE.Vector3(x + (u - x) * t, y + (v - y) * t, b.z))).multiply(spin(Z, Math.atan2(v - y, u - x)))); } m.instanceMatrix.needsUpdate = true; };
-  return m;
+export function marks(D, b, view) {
+  const line = around(b.pulleys, .06, .12), at = line.at, seat = move(V(D.engine.at)).multiply(spin(X, -D.engine.tilt * RAD)), long = at.at(-1), n = Math.round(long / 1.6), m = new THREE.InstancedMesh(new THREE.BoxGeometry(b.long || .3, .012, b.wide), new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: .8 }), n); m.frustumCulled = false; let cogs = null;
+  m.run = crank => {
+    if (b.teeth) { const mesh = view.meshesOf(b.node)[0]; if (mesh && cogs?.mesh !== mesh) cogs = toothed(b, mesh, seat); cogs?.run(crank); }
+    const went = cogs?.all ? long / cogs.all * b.teeth / 2 / Math.PI : b.turn; for (let k = 0; k < n; k++) { const { p, a } = line.point(k / n * long - crank * went); m.setMatrixAt(k, seat.clone().multiply(move(new THREE.Vector3(...p, b.z))).multiply(spin(Z, a))); } m.instanceMatrix.needsUpdate = true;
+  };
+  m.rest = () => cogs?.run(0); return m;
+}
+// the way around the pulleys, `out` outside of them. point: the place and the direction at a length along it
+function around(P, out, step) {
+  const line = [], turn = 2 * Math.PI, legs = P.map(([x, y, r, s], i) => { const [u, v, q, t] = P[(i + 1) % P.length]; return Math.atan2(v - y, u - x) + Math.asin((s * r - t * q) / Math.hypot(u - x, v - y)); });
+  P.forEach(([x, y, r, s], i) => { const from = legs.at(i - 1), sweep = ((legs[i] - from) * s % turn + turn) % turn, n = Math.max(2, Math.ceil(sweep / step)); for (let k = 0; k <= n; k++) { const a = from + s * sweep * k / n; line.push([x + (r * s + out) * Math.sin(a), y - (r * s + out) * Math.cos(a)]); } });
+  const at = [0]; line.push(line[0]); for (let i = 1; i < line.length; i++) at.push(at[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1])); const long = at.at(-1);
+  return { line, at, point(d) { d = (d % long + long) % long; let i = 1, j = at.length - 1; while (i < j) { const k = i + j >> 1; if (at[k] < d) i = k + 1; else j = k; } const [x, y] = line[i - 1], [u, v] = line[i], t = (d - at[i - 1]) / (at[i] - at[i - 1] || 1); return { p: [x + (u - x) * t, y + (v - y) * t], a: Math.atan2(v - y, u - x) }; } };
+}
+// a toothed belt. Every tooth looks like the next one, so all points go on by less than one tooth and then start again. `teeth` of the belt: on the sprocket of the crankshaft
+function toothed(b, mesh, seat) {
+  const way = around(b.pulleys, 0, .02), { line, at } = way, long = at.at(-1), pitch = 2 * Math.PI * b.pulleys[0][2] / b.teeth, { position, normal } = mesh.geometry.attributes, n = position.count, v = new THREE.Vector3(), here = seat.clone().invert().multiply(mesh.matrixWorld), back = here.clone().invert(), turned = new THREE.Matrix3().getNormalMatrix(here), undo = turned.clone().invert();
+  const all = Array.from({ length: n }, (_, i) => { // how far along the belt, how far inside of the line, and which way it faces there
+    v.fromBufferAttribute(position, i).applyMatrix4(here); let best = Infinity, d = 0, o = 0, a = 0;
+    for (let k = 1; k < line.length; k++) { const [x, y] = line[k - 1], ex = line[k][0] - x, ey = line[k][1] - y, l = at[k] - at[k - 1]; if (!l) continue; const t = Math.min(1, Math.max(0, ((v.x - x) * ex + (v.y - y) * ey) / l / l)), q = (v.x - x - ex * t) ** 2 + (v.y - y - ey * t) ** 2; if (q < best) { best = q; d = at[k - 1] + t * l; o = (ex * (v.y - y) - ey * (v.x - x)) / l; a = Math.atan2(ey, ex); } }
+    const p = { d, o, a, z: v.z }; p.n = v.fromBufferAttribute(normal, i).applyMatrix3(turned).toArray(); return p;
+  });
+  // the teeth: the innermost points of one edge, a group for each
+  const edge = Math.max(...all.map(p => p.z)) - .1 * b.wide, side = all.filter(p => p.z > edge).sort((p, q) => p.d - q.d), far = (p, q) => { const d = Math.abs(p.d - q.d); return Math.min(d, long - d); }, tips = side.filter(p => { let top = -9; for (const q of side) if (q.o > top && far(p, q) < .9 * pitch) top = q.o; return p.o > top - .12 * pitch; }), cogs = [];
+  for (const p of tips) { const c = cogs.at(-1); if (c && p.d - c.to < .5 * pitch) { c.to = p.d; c.o = Math.max(c.o, p.o); } else cogs.push({ d: p.d, to: p.d, o: p.o }); }
+  for (const c of cogs) c.d = (c.d + c.to) / 2; const N = cogs.length, place = f => { const k = Math.floor(f), a = cogs[(k % N + N) % N], e = cogs[((k + 1) % N + N) % N], t = f - k, gap = ((e.d - a.d) % long + long) % long; return [a.d + gap * t, a.o + (e.o - a.o) * t]; };
+  for (const p of all) { let k = cogs.findIndex(c => c.d > p.d); k = (k < 0 ? N : k) - 1; const a = cogs[(k + N) % N], e = cogs[(k + 1) % N], gap = ((e.d - a.d) % long + long) % long; p.f = k + ((p.d - a.d) % long + long) % long / gap; p.o -= place(p.f)[1]; }
+  const put = new THREE.Float32BufferAttribute(n * 3, 3), face = new THREE.Float32BufferAttribute(n * 3, 3); let was = 0;
+  return { mesh, all: N, run(crank) {
+    const f = crank * b.teeth / 2 / Math.PI, go = Math.ceil(f) - f; if (go === was) return; was = go; if (mesh.geometry.attributes.position !== put) { mesh.geometry.setAttribute('position', put); mesh.geometry.setAttribute('normal', face); }
+    all.forEach((p, i) => { const [d, o] = place(p.f + go), w = way.point(d), c = Math.cos(w.a), s = Math.sin(w.a), h = p.o + o, e = Math.cos(w.a - p.a), g = Math.sin(w.a - p.a); v.set(w.p[0] - s * h, w.p[1] + c * h, p.z).applyMatrix4(back); put.setXYZ(i, v.x, v.y, v.z); v.set(p.n[0] * e - p.n[1] * g, p.n[0] * g + p.n[1] * e, p.n[2]).applyMatrix3(undo).normalize(); face.setXYZ(i, v.x, v.y, v.z); });
+    put.needsUpdate = face.needsUpdate = true;
+  } };
 }
 // the glare in front of a lamp
 let glare = null;
@@ -159,7 +191,7 @@ function halo(l, side) {
 
 const el = (tag, set, ...kids) => { const e = Object.assign(document.createElement(tag), set); e.append(...kids); return e; };
 export function drive(D, view, place, onClose) {
-  const { scene } = view, s = engine(D), pose = rig(D, view.hasNode), floor = ground(D), belts = (D.belts || []).map(b => ({ b, m: marks(D, b) })), want = { gas: 0, brake: 0, steer: 0, bumps: false }, held = new Set(), light = { beam: 0, fog: false, turn: '', night: false }, middle = new THREE.Vector3(0, D.axis[1], -D.base * 5), sun = scene.children.find(o => o.isDirectionalLight && o.castShadow), day = sun.intensity;
+  const { scene } = view, s = engine(D), pose = rig(D, view.hasNode), floor = ground(D), belts = (D.belts || []).map(b => ({ b, m: marks(D, b, view) })), want = { gas: 0, brake: 0, steer: 0, bumps: false }, held = new Set(), light = { beam: 0, fog: false, turn: '', night: false }, middle = new THREE.Vector3(0, D.axis[1], -D.base * 5), sun = scene.children.find(o => o.isDirectionalLight && o.castShadow), day = sun.intensity;
   const halos = D.lamps.flatMap(l => (l.at ? l.one ? [0] : [1, -1] : []).map(side => ({ l, side, s: halo(l, side) }))); scene.add(floor, ...belts.map(b => b.m), ...halos.map(h => h.s));
   // ---- the panel
   const press = (name, text, key) => {

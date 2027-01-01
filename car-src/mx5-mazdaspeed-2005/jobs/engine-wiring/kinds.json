@@ -1,0 +1,22 @@
+{
+ "solid": [
+  "ecu_pump_relay_bracket"
+ ],
+ "fastener": [
+  "ecu_ground_5_bolt", "ecu_ground_9_bolt", "ecu_pump_relay_bracket_screw"
+ ],
+ "soft": [
+  "ecu_air_signal", "ecu_cam_signal", "ecu_coil_1", "ecu_coil_2", "ecu_coil_ground", "ecu_coil_ground_inj", "ecu_coil_power",
+  "ecu_crank_signal", "ecu_fuel_power_e", "ecu_fuel_power_f", "ecu_ground", "ecu_ground_5", "ecu_ground_9", "ecu_ground_link",
+  "ecu_ignition_em", "ecu_ignition_f", "ecu_injector_1", "ecu_injector_1_em", "ecu_injector_2", "ecu_injector_2_em", "ecu_injector_3",
+  "ecu_injector_3_em", "ecu_injector_4", "ecu_injector_4_em", "ecu_injector_plug_1", "ecu_injector_plug_2", "ecu_injector_plug_3",
+  "ecu_injector_plug_4", "ecu_injector_power", "ecu_injector_power_em", "ecu_loom_em", "ecu_loom_engine", "ecu_loom_front",
+  "ecu_loom_injectors", "ecu_loom_rear", "ecu_memory_em", "ecu_memory_f", "ecu_pump_control_em", "ecu_pump_control_f", "ecu_pump_ground",
+  "ecu_pump_power_f", "ecu_pump_power_r", "ecu_relay_coil_e", "ecu_relay_coil_em", "ecu_relay_coil_f", "ecu_relay_out_e",
+  "ecu_relay_out_em", "ecu_relay_out_f", "ecu_sensor_ground", "ecu_sensor_power", "ecu_x14_em", "ecu_x14_inj", "ecu_x15_em", "ecu_x15_inj",
+  "ecu_x16"
+ ],
+ "clamp": [
+  "ecu_loom_em_clips", "ecu_loom_front_clips", "ecu_loom_rear_clips"
+ ]
+}

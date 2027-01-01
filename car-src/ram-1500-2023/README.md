@@ -60,7 +60,7 @@ Seven more guides ask what you see and lead to the likely cause: no start, overh
 
 ## Driving
 
-The Drive button moves the parts by `cars/ram-1500-2023/data/drive.js`. The road, the wheels, the driveshafts, the axle shafts, the engine and its belts move at the speed that belongs to the mph shown. Something that turns more than 15 degrees between two pictures would seem to stand still or run backwards, so it is drawn at a changing moment of that turn. Slow motion runs everything ten times slower.
+The Drive button moves the parts by `cars/ram-1500-2023/data/drive.js`. It is off until its gears are fixed (issue 88): `cars/ram-1500-2023/data/car.js` says how to bring it back. The road, the wheels, the driveshafts, the axle shafts, the engine and its belts move at the speed that belongs to the mph shown. Something that turns more than 15 degrees between two pictures would seem to stand still or run backwards, so it is drawn at a changing moment of that turn. Slow motion runs everything ten times slower.
 
 How it drives is worked out 600 times a second, the way driving simulators do it:
 

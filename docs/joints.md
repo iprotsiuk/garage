@@ -1,6 +1,6 @@
 # How 3D parts join
 
-For the first car's sources in `car-src/mx5-mazdaspeed-2005/`. Parts are the nodes of a graph, joints are the links, and the checks find what floats, pokes through or hangs on nothing. Other cars don't have these checks yet, but the rules in "What counts as attached" hold for them too.
+For the first car's sources in `car-src/mx5-mazdaspeed-2005/`. How to go about it, with an example: `.claude/skills/place-parts/SKILL.md`. Parts are the nodes of a graph, joints are the links, and the checks find what floats, pokes through or hangs on nothing. The rules in "What counts as attached" hold for every car. For the others see "The other cars" below.
 
 Run the commands in `car-src/mx5-mazdaspeed-2005/`. Units there are cm: x to the driver's side, y to the rear, z up.
 
@@ -50,6 +50,16 @@ In `car-src/mx5-mazdaspeed-2005/spec/anchors.json` for the engine bay, in `car-s
 | Check everything | `./check_all.sh` |
 
 A better model of the same part keeps its object name, its origin and its joints. Another version that fits the same place, such as a second undertray, uses the same points with its own names. It has to end without NEW lines about your parts. Known faults are in `car-src/mx5-mazdaspeed-2005/spec/known_failures.json` and may not get worse.
+
+## The other cars
+
+They write what hangs on what in `data/joins.js`, and `node scripts/joins.mjs cars/KEY` compares that with the 3D files. `./update.py check` runs it and calls what it finds `join: ...`:
+
+- `NO JOIN`: nothing says what the part hangs on. Add it to `joins.js`.
+- `APART`: two parts are joined but stay more than 5 mm away from each other. One of them is in the wrong place, or the join names the wrong part.
+- `FLOATS`: an object with a join that doesn't lead to the rest of the car. Often the right side of a pair, one bolt of a group, or everything on a part that is itself apart.
+
+It only sees whether parts meet. A bolt beside its hole, a part that touches the wrong place or loose pieces inside one object need a look at a picture. Older cars have many known lines. Nobody has to redo them, but fix those of a part when you change it.
 
 ## Parts that move
 
