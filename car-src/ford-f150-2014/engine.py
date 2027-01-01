@@ -35,6 +35,7 @@ def head_bolt(s, h, n, z, size=.07, length=.3, mat=None):
 
 
 cast = m.material('cast_alu', (.47, .48, .49), .5, .6)        # sand-cast and matt, darker than machined aluminum
+milled = m.material('milled_alu', (.72, .73, .75), .8, .3)    # a machined face of a casting
 
 
 def boss(p, d, r, length, mat=cast, hole=.0):
@@ -100,9 +101,38 @@ put('core_plugs', *[disc((s * 1.72, CRANK + .75, z), (s, 0, 0), [(-.1, .2), (.08
 # ---- the oil pan, open on top: 18 in long, 14.19 wide across the ears at the rear, 6.875 deep at the front of the sump and 6.25 at its rear.
 # A bolt stands in a groove of the wall, which bulges into the pan. 13 bolts along the sides, one behind the left rear corner and 2 at the rear
 WALL = .06
-down = lambda P: [(z, RAIL - d) for z, d in P]
-SIDE = [(0, 0), (0, .8), (-.1, .87), (-1.1, .88), (-1.5, 1.0), (-2.0, 1.2), (-2.3, 1.36), (-2.34, 1.69), (-2.42, 1.746), (-3.1, 1.746), (-4.0, 1.61), (-4.27, 1.5875), (-4.27, 0)]
-ROOM = [(-.14, -.3), (-.14, .76), (-.2, .81), (-1.1, .82), (-1.48, .94), (-1.98, 1.14), (-2.36, 1.3), (-2.4, 1.63), (-2.47, 1.686), (-3.1, 1.686), (-4.0, 1.55), (-4.21, 1.52), (-4.21, -.3)]
+ease = lambda a, b, v: (lambda u: u * u * (3 - 2 * u))(float(np.clip((v - a) / (b - a), 0, 1)))
+
+
+def floor_line(x, t=0):
+    """The pan cut along the engine at x, as (z, depth): `t` is how far inside its skin. In front it is shallow, and shallower still on the
+    driver's side. The step down to the sump bows forward in the middle, and the edges along the sides are round."""
+    bow = -.42 * max(0, (abs(x) - .35) / .95) ** 2           # the step lies further back towards the sides
+    high = .14 * ease(.16, .4, x)
+    P = [(0, .7, 0, .1), (-.14, .74, 0, .2), (-.34, .87 - high, 0, .36), (-1.1, .88 - high, 0, .36), (-1.5, .98 - high * .7, .4, .3), (-1.97, 1.2, 1, .2), (-2.3, 1.38, 1, .14), (-2.35, 1.66, 1, .14), (-2.45, 1.73, 1, .14), (-3.15, 1.73, 0, .14), (-4.0, 1.61, 0, .14), (-4.27, 1.5875, 0, .14)]
+    out = []
+    for z, d, k, r in P:
+        r -= t
+        out.append((z + k * bow, d - t - (r - math.sqrt(max(0, r * r - min(r, max(0, abs(x) - (1.335 - t - r))) ** 2)))))
+    if t:                                                    # the walls in front, at the step and at the rear are as thick as the floor
+        out[0], out[1] = (-.14, out[0][1] - .02), (-.24, out[1][1])
+        for i in (6, 7, 8):
+            out[i] = (out[i][0] - t, out[i][1])
+        out[-1] = (-4.27 + t, out[-1][1])
+    return out
+
+
+def body(t=0, top=0.):
+    """The solid above that floor, from side to side."""
+    X = sorted({*np.linspace(-1.5, 1.5, 31).round(3), *np.linspace(-1.34, -1.1, 7).round(3), *np.linspace(1.1, 1.34, 7).round(3), *np.linspace(.16, .4, 7).round(3)})
+    rings = []
+    for x in X:
+        L = floor_line(x, t)
+        rings.append([(x, RAIL - d, z) for z, d in round_off([(L[0][0], top), *L, (L[-1][0], top)], .05, 4)])
+    return loft('tool', rings, cast)
+
+
+depth = lambda x, z, t=0: float(np.interp(-z, *zip(*[(-a, d) for a, d in floor_line(x, t)])))      # how deep the floor is at a place
 PAN_BOLTS = [(-1.27, -.26), (-1.22, -.72), (-1.22, -1.45), (-1.22, -2.2), (-1.21, -2.92), (-1.24, -3.48), (-1.2, -4.06), (1.27, -.25), (1.18, -.71), (1.18, -1.42), (1.18, -2.13), (1.18, -2.88), (1.19, -3.68), (1.3, -4.42), (-.49, -4.42), (.47, -4.42)]
 
 
@@ -116,8 +146,31 @@ def grooves(r, z0):
     return [rod((x * 1.03, z0, z), (x * 1.0, RAIL - 2.2, z), r, cast, 20) for x, z in PAN_BOLTS]
 
 
-pan = cut(trough(1.4, -4.27, 0, RAIL, RAIL - 1.9), prism(down(SIDE), 'x', -3, 3, cast), 'INTERSECT')
-room = cut(trough(1.4 - WALL, -4.21, -.14, RAIL + .3, RAIL - 1.9), prism(down(ROOM), 'x', -3, 3, cast), 'INTERSECT')
+pan = cut(trough(1.4, -4.27, 0, RAIL, RAIL - 1.9), body(), 'INTERSECT')
+room = cut(trough(1.4 - WALL, -4.21, -.14, RAIL + .3, RAIL - 1.9), body(WALL, -.3), 'INTERSECT')
+# hollows in the outside that bulge into the room: two pockets and a scoop on the driver's side, a slot at the rear, and a notch in the rail.
+# The shallow bowl under the pickup is the other way around
+pocket = lambda z0, z1, g: round_off([(.48 - g, z0 - g), (.64, z0 - g), (.88 + g, z0 + .1 - g), (.88 + g, z1 - .1 + g), (.64, z1 + g), (.48 - g, z1 + g)], .05)
+SCOOP = V(1.34, 0, -.95)
+
+
+def hollows(g):
+    low = RAIL - 2.2
+    return [*[prism(pocket(a, b, g), 'y', low, RAIL - .62 + g, cast) for a, b in ((-.9, -.34), (-1.58, -1.28))],
+            loft('tool', [[(SCOOP[0] + (r_ + g) * math.cos(a), y, SCOOP[2] + (r_ + g) * 1.05 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)] for y, r_ in ((low, .56), (RAIL - .72, .52), (RAIL - .4, .42), (RAIL - .24 + g, .26))], cast),
+            prism(round_off([(-.09 - g, -4.6), (.09 + g, -4.6), (.09 + g, -4.04 + g), (-.09 - g, -4.04 + g)], .09), 'y', low, RAIL - 1.25 + g, cast),
+            box((1.2 - g, low, -1.24 - g), (2, RAIL + g, -.86 + g), cast)]
+
+
+drop = [BELL[[0, 2]] + np.array([math.cos(a), math.sin(a)]) * .35 for a in np.radians(np.linspace(-90, 180, 24))] + [BELL[[0, 2]] + np.array(q) for q in ((-.4, -.36), (-.36, -.45))]
+fuse(pan, prism(drop, 'y', RAIL - 1.746, RAIL - 1.7, cast))
+fuse(room, prism([tuple(BELL[[0, 2]] + (np.array(q) - BELL[[0, 2]]) * .93) for q in drop], 'y', RAIL - 1.686, RAIL - 1.5, cast))
+for o in hollows(WALL):
+    cut(room, o, first='MANIFOLD')
+for o in hollows(0):
+    cut(pan, o, first='MANIFOLD')
+for s in (1, -1):                                            # the face under the block is wider than the wall
+    cut(room, box((min(s * 1.25, s * 2), RAIL - .12, -4.3), (max(s * 1.25, s * 2), RAIL + 1, 0), cast), first='MANIFOLD')
 for o in grooves(.155 + WALL, RAIL + .4):
     cut(room, o, first='MANIFOLD')
 for o in grooves(.155, RAIL - .14):
@@ -129,7 +182,10 @@ for x, z in PAN_BOLTS:
 flat = [prism(round_off(rect(-1.4, 1.4, .012 - PAN, -4.1), .03), 'y', RAIL - .14, RAIL, cast), *[rod((x, RAIL - .14, z), (x, RAIL, z), .15, cast, 24) for x, z in PAN_BOLTS]]
 pan = fuse(pan, *flat)
 cut(pan, room, first='MANIFOLD')
-COVER_ENDS = ((-1.02, -.88), (-.4, -.9), (.4, -.9), (1.02, -.88))      # four bolts of the front cover go into the front of the pan
+COVER_ENDS = ((-1.14, -.65), (-.41, -.9), (.41, -.9), (1.14, -.65))     # four bolts of the front cover go into the front of the pan
+# the front is open above a flange in the shape of a U, and the front cover closes it
+half_ = [(1.27, .2), (1.27, -.15), (1.04, -.2), (.98, -.38), (.57, -.49), (.49, -.43), (.33, -.43), (.25, -.53)]
+cut(pan, prism([(x, RAIL + y) for x, y in half_ + [(-x, y) for x, y in half_[::-1]]], 'z', -.145, .2, cast), first='MANIFOLD')
 for x, y in COVER_ENDS:
     cut(pan, rod((x, CRANK + y, -.12), (x, CRANK + y, 1), .068, dark, 16), first='MANIFOLD')
 # the lower half of the ring that the transmission bolts to, with an ear on each side and ribs to the sump. One bolt on the right, two on the left
@@ -144,16 +200,33 @@ for o in flank:
         cut(o, rod((*c, -9), (*c, 0), .055, dark, 14), first='MANIFOLD')
 spokes = [box((x - .035, CRANK + .12 - math.sqrt((R - .05) ** 2 - x * x), .018 - PAN), (x + .035, RAIL - .05, -4.24), cast) for x in (-1.2, -.85, -.2, .16, .8, 1.2)]
 # inside: gussets, and the edge of the shallow bowl under the pickup. Outside: pads with a threaded hole on the passenger's side, and the ends of the front cover's bolts
-gusset = lambda x0, z0, d0, x1, z1, d1: loft('tool', [[(x + u, RAIL - y, z + w) for u, w, y in ((-.025, -.025, d - h), (.025, .025, d - h), (.025, .025, d), (-.025, -.025, d))] for x, z, d, h in ((x0, z0, d0, .4), (x1, z1, d1, .05))], cast)
-drop = [BELL[[0, 2]] + np.array([math.cos(a), math.sin(a)]) * .35 for a in np.radians(np.linspace(-90, 180, 24))] + [BELL[[0, 2]] + np.array(q) for q in ((-.4, -.36), (-.36, -.45))]
-bowl = tube('tool', [(x, RAIL - 1.686, z) for x, z in drop + drop[:1]], .02, cast, sides=8, bend=False)
-inner_ribs = [gusset(*q) for q in ((.45, -.4, .84, .1, -1.0, .84), (-1.05, -.68, .84, -.66, -1.13, .85), (-1.07, -1.5, .97, -.76, -1.9, 1.12), (.45, -1.83, 1.09, .2, -2.2, 1.28), (1.05, -2.85, 1.71, .53, -3.1, 1.71), (1.1, -3.35, 1.67, .4, -3.55, 1.64))]
+def gusset(x0, z0, x1, z1):
+    """A rib on the floor of the room, 4 cm high at its first end and running out at the other."""
+    return loft('tool', [[(x + u, RAIL - y, z + w) for u, w, y in ((-.025, -.025, d - h), (.025, .025, d - h), (.025, .025, d), (-.025, -.025, d))] for x, z, h in ((x0, z0, .4), (x1, z1, .05)) for d in [depth(x, z, WALL) + .03]], cast)
+
+
+inner_ribs = [gusset(*q) for q in ((.45, -.4, .1, -1.0), (-1.02, -.68, -.66, -1.13), (-1.04, -1.5, -.76, -1.9), (.45, -1.83, .2, -2.2), (1.02, -2.85, .53, -3.1), (1.05, -3.35, .4, -3.55))]
 pads = [box((-1.45, RAIL - 1.28, -2.68), (-1.3, RAIL - .05, -2.5), cast), box((-1.45, RAIL - .62, -1.95), (-1.3, RAIL - .05, -1.72), cast), box((-1.5, RAIL - .42, -1.11), (-1.3, RAIL - .08, -.95), cast)]
 for o, (d, z) in zip(pads, ((1.0, -2.59), (.5, -1.84), (.27, -1.03))):
     cut(o, rod((-2, RAIL - d, z), (-1.35, RAIL - d, z), .035, dark, 12), first='MANIFOLD')
 cover_ends = [rod((x, CRANK + y, -.24), (x, CRANK + y, -.1), .13, cast, 20) for x, y in COVER_ENDS]
 DRAIN = V(-.89, RAIL - 1.43, -4.46)                          # low at the rear on the passenger's side, pointing back
-put('oil_pan', pan, *flank, *spokes, *inner_ribs, bowl, *pads, *cover_ends, boss(DRAIN, (0, 0, -1), .14, .22), twin=False)
+
+
+def mill(o, *faces):
+    """The flat faces that the machine shop cut: each is an axis (0 x, 1 y, 2 z), which way it looks, and where it lies."""
+    o.data.materials.append(milled)
+    for p in o.data.polygons:
+        n, c = [(v[0], v[2], -v[1]) for v in (p.normal, p.center)]
+        if any(n[a] * s > .99 and abs(c[a] - at_) < .0075 for a, s, at_ in faces):
+            p.material_index = len(o.data.materials) - 1
+    return o
+
+
+mill(pan, (1, 1, RAIL), (2, 1, 0), (1, -1, RAIL - .14))      # under the block, behind the front cover, and where the bolts sit
+for o in flank:
+    mill(o, (2, -1, -PAN))                                   # against the transmission
+put('oil_pan', pan, *flank, *spokes, *inner_ribs, *pads, *cover_ends, mill(boss(DRAIN, (0, 0, -1), .14, .22), (2, -1, DRAIN[2])), twin=False)
 put('oil_pan_bolts', *[bolt((x, RAIL - .14, z), (0, -1, 0), .05, .34) for x, z in PAN_BOLTS], twin=False)
 put('oil_drain_plug', disc(DRAIN, (0, 0, -1), [(-.18, .06), (.0, .06), (.0, .13), (.035, .13)], zinc, 24), tube('tool', [DRAIN - V(0, 0, .03), DRAIN - V(0, 0, .11)], .087, zinc, sides=6), twin=False)
 
@@ -231,18 +304,18 @@ for s, side in SIDES:
 
 # ---- the front cover: a ribbed plate with a boss at each of its 22 bolts, flat on top for the covers of the camshafts
 TOPS = lambda h, n: tuple(bank(1, h, n, 0)[:2] - np.array([0, CRANK]))
-EDGE = [(0, -1.02), (1.0, -1.0), (1.24, -.72), (1.6, -.02), (1.84, .62), (1.74, 1.36), (2.02, 1.8), TOPS(3.38, 1.06), TOPS(SEAT, 1.05), TOPS(SEAT, -.97), TOPS(3.36, -.99), (.5, 2.72), (.26, 2.52), (0, 2.5)]
+EDGE = [(0, -1.04), (.56, -1.03), (1.04, -.86), (1.3, -.68), (1.6, -.02), (1.84, .62), (1.74, 1.36), (2.02, 1.8), TOPS(3.38, 1.06), TOPS(SEAT, 1.05), TOPS(SEAT, -.97), TOPS(3.36, -.99), (.5, 2.72), (.26, 2.52), (0, 2.5)]
 FACE_Z = .85                                                 # where pump, tensioner and thermostat housing bolt on
 both_ways = lambda P: P + [(-x, y) for x, y in P[::-1]][1:-1]
 inner = [(x * .93, .9 + (y - .9) * .95) for x, y in EDGE]
 plate = [rail(round_off(both_ways(EDGE), .1), .0, .34), rail(round_off(both_ways(inner), .1), .2, .62)]
 plate += [slab(s, 3.34, SEAT, -.97, 1.05, .0, .86, cast, .03) for s, _ in SIDES]
-HOLES = [TOPS(3.27, -.86), (.3, 2.66), TOPS(3.24, .96), (1.92, 1.86), (1.64, 1.36), (1.72, .62), (1.5, .06), (1.16, -.6), (1.02, -.88), (.4, -.9)]
+HOLES = [TOPS(3.27, -.86), (.3, 2.66), TOPS(3.24, .96), (1.92, 1.86), (1.64, 1.36), (1.72, .62), (1.5, .06), (1.24, -.1), (1.14, -.65), (.41, -.9)]
 HOLES = [(s * x, y) for s in (1, -1) for x, y in HOLES] + [(.42, .78), (-.98, 2.6)]
 plate += [boss((x, CRANK + y, .74), (0, 0, 1), .125, .7) for x, y in HOLES]
 web = lambda a, b, z=.66, w=.07: bar((a[0], CRANK + a[1]), (b[0], CRANK + b[1]), w, z - .1, z + .07, cast)
-plate += [web(*q) for q in (((-.5, .55), (-1.55, 1.3)), ((-.42, .7), (-1.75, 2.2)), ((-.3, .78), (-.98, 2.6)), ((-1.64, 1.36), (-.98, 2.6)), ((-.98, 2.6), (-.86, 3.2)), ((-.6, .2), (-1.5, .06)), ((.6, .1), (1.5, .06)), ((.5, .5), (1.64, 1.36)), ((1.64, 1.36), (1.2, 2.7)), ((1.92, 1.86), (1.5, 2.85)), ((-.5, -.3), (-1.02, -.88)), ((.5, -.3), (1.02, -.88)))]
-plate += [web((-1.1, -.62), (1.1, -.62), .69, .13)]           # the bar below the crankshaft
+plate += [web(*q) for q in (((-.5, .55), (-1.55, 1.3)), ((-.42, .7), (-1.75, 2.2)), ((-.3, .78), (-.98, 2.6)), ((-1.64, 1.36), (-.98, 2.6)), ((-.98, 2.6), (-.86, 3.2)), ((-.6, .2), (-1.5, .06)), ((.6, .1), (1.5, .06)), ((.5, .5), (1.64, 1.36)), ((1.64, 1.36), (1.2, 2.7)), ((1.92, 1.86), (1.5, 2.85)), ((-.5, -.3), (-1.14, -.65)), ((.5, -.3), (1.14, -.65)))]
+plate += [web((-.98, -.62), (.98, -.62), .69, .13)]           # the bar below the crankshaft
 plate += [rod((0, CRANK, .3), (0, CRANK, .74), .78, cast, 48), rod((0, CRANK, .5), (0, CRANK, FACE_Z), .56, cast, 40), disc((0, CRANK, FACE_Z), (0, 0, 1), [(-.02, .46), (.01, .46), (.01, .37), (-.04, .36)], black, 36)]
 plate += [rail(round_off([(-.72, 1.05), (.72, 1.05), (.86, 1.9), (.7, 2.55), (.98, 2.62), (.98, 3.32), (-.52, 3.32), (-.52, 2.62), (-.7, 2.5), (-.86, 1.8)], .18), .3, FACE_Z - .1), rod((0, CRANK + 1.85, .4), (0, CRANK + 1.85, FACE_Z), .78, cast, 44)]
 plate += [rod((1.6, CRANK + .7, .3), (1.6, CRANK + .7, .83), .36, cast, 30), disc((1.02, CRANK + .34, .62), (0, 0, 1), [(0, .3), (.06, .28), (.06, .01)], cast, 30)]
