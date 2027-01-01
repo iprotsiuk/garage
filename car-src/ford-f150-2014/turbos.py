@@ -182,7 +182,7 @@ for s, side in ((1, '_left'), (-1, '_right')):
 
 TO('turbos')
 # ---- the starter, right rear, under the turbo
-ST = V(-2.14, CRANK - .48, -3.25)
+ST = STARTER
 motor = [disc(ST + V(0, 0, .25), (0, 0, 1), [(0, .3), (.05, .42), (.3, .42), (.35, .38), (1.45, .38), (1.55, .3)], alu, 32), disc(ST + V(-.1, .52, .35), (0, 0, 1), [(0, .2), (.85, .2), (.9, .17)], steel, 24), flange(ST, (0, 0, 1), (0, 1, 0), [(.25, .52), (-.2, -.5), (0, 0)], .17, .25, alu), box((ST[0] - .25, ST[1] + .2, ST[2] + .4), (ST[0] + .05, ST[1] + .45, ST[2] + 1.0), alu)]
 put('starter', *motor, twin=False)
 put('starter_bolts', *[bolt(ST + V(a, b, .25), (0, 0, 1), .1, .6) for a, b in ((-.25, .52), (.2, -.5))], twin=False)

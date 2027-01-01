@@ -28,6 +28,8 @@ From the repo's folder, with `pip install bpy` (5.3). Each script writes its fil
 | Wheelbase 144.5 in, length 231.9 in, height 76.7 in, width 79.2 in (97.0 with mirrors), track 67.0 in, box 67.0 in long, 50 in between the wheelhouses and 22.4 in deep, curb weight 5,615 lb | Ford, *2014 F-150 Technical Specifications*, SuperCrew 5.5 ft box 4x4 EcoBoost |
 | Front overhang 38.3 in, rear 49.0 in | Ford of Canada, 2014 F-150 specifications |
 | Brake discs 13.8 x 1.34 in front, 13.7 x 0.98 in rear | Ford, *2014 F-150 Technical Specifications* |
+| Oil pan 18 in long, 14.19 in wide, 6.875 in deep, 6.25 in at the shallower end of its sump | The makers' data for a replacement pan, Dorman 264-323, on its dealers' pages |
+| Oil pickup BR3Z-6622-B, tube 0.75 in inside | The part number: a Ford parts catalog, which names the 3.5L GTDI of the 2011 to 2017 F-150. The tube: a dealer's data for the Melling 397S, which replaces it |
 | Tires P275/65R18, 35 psi | Manual, Tire Fitment: 4WD SuperCrew and SuperCab with this wheelbase |
 
 ## Values
@@ -83,6 +85,8 @@ Where the manual gives more than one value, the parts show:
 
 - All curves of the body, the lamps, the grille, the seats and the dash.
 - The engine's castings, covers and pulleys are modeled by eye after the drawings in the manual's chapter Engine Mechanical, 3.5L GTDI. Counts and layout follow them: 22 bolts on the front cover, 11 and 12 on the valve covers, 16 on the oil pan, the coil plugs pointing outward, and the fuel pump between cylinders 5 and 6. Ribs, bosses and wall shapes are simplified. The plastic cover, the intake manifold, the alternator and the oil filter on its cooler follow public photos of this engine.
+- The oil pan and its pickup: the outer sizes of the pan are the published ones. The layout follows the manual's chapter Engine Mechanical, 3.5L GTDI: the 16 bolts (13 along the sides, 1 behind the left rear corner, 2 at the rear), the 3 bolts of the transmission, the drain plug low on the passenger's side and facing back, and the pickup with its 3 bolts, its strap and the slot in its mouth. The places are read off its pictures, to about 5 mm. Ribs, pads and the bowl in the floor follow photos of parts on sale, looked at only: Dorman 264-323 and Mishimoto MMOPN-F35T-11 for the pan, BR3Z-6622-B for the pickup and its 69 mm mouth. Estimates: the walls are 6 mm thick, the mouth is 7.5 mm above the floor, and the strap ends on a post of the block. Of the oil pump only the foot that carries the pickup is there.
+- The block ends 45.7 cm behind the front cover, because the pan reaches from the cover to the transmission. The heads and the cylinders stay where they were. The bell housing of the transmission is shorter for it, and its rear end hasn't moved.
 - The battery's corner, its angle and its posts follow two drawings in the manual's battery chapter: behind the radiator on the passenger side, the rear end closer to the engine, both posts on the engine side and the positive one in front, grounds on the inner fender and the frame. The angle of 20 degrees is read off the drawings, which give 12 to 26. The size is that of a Group 65 battery.
 - The wiring: which connector sits where, and how the harnesses and battery cables run, follow the manual's Component Location Views and battery cable drawings, redrawn by eye. The junction box sits over the radiator, the high-current one on the positive post, the engine computer on the firewall on the passenger side, and the fuse panel on the side wall of the passenger's footwell. The fuses stand as in the manual's layout, in the usual colors for their amps. Distances and thicknesses are estimates.
 - The radiator, the condenser and the fans lean forward at the top, as in the manual's drawings of the radiator and of the whole cooling pack. The manual gives no angle. The 6 degrees are read off those drawings, which give about 5 to 7.
@@ -101,6 +105,7 @@ Where the manual gives more than one value, the parts show:
 
 These carry `'check'` in the app:
 
+- **Oil pickup tube, 0.75 in inside:** from one dealer's page, not from Ford.
 - **PW-569:** the manual names no part number for the pump. The kit brings its own pulley with three bolts, and the model shows it. The manual's pulley has four. The manual gives a torque only for those four. The same value stands for the new ones.
 - **Torques of the crossmember and the skid plate:** see above.
 - **RT-1255, WIX 57502XP, WR-6135, AA5Z-00815-C:** no maker's page found that names this truck.

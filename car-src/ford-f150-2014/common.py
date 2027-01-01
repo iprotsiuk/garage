@@ -185,6 +185,9 @@ def hose(path, r, mat=rubber, ends=True, sides=18):
 
 # ---- the engine: the crank at x = 0, y = CRANK. A bank leans 30 degrees to its side
 CRANK = 6.3
+PAN = 4.572                                                  # the oil pan is 18 in long: from the back of the front cover at z = 0 to the transmission
+RAIL = CRANK - .35                                           # where the pan sits on the block
+STARTER = V(-2.14, CRANK - .48, .27 - PAN)                   # on the front of the bell
 CYL = (-.55, -1.6, -2.65)                                    # the middle of each cylinder, front to rear
 
 
