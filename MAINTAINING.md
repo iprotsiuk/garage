@@ -83,7 +83,7 @@ Read the change. Look at the pictures of the steps it changes: `APP=$PWD node sc
 
 **A line in `CONTRIBUTORS.md`**: people add their own. A missing or odd line never holds a pull request up.
 
-**Someone's fifth real pull request is merged** (`CONTRIBUTING.md` says what is real): the thread that watches pull requests opens an issue "Collaborator: GITHUB-NAME" with links to the five, tells the owner, and sends the invitation after 24 hours if no maintainer said no. The owner allowed that on 2026-12-28. It invites collaborators only: the owner promotes maintainers in person.
+**Someone's fifth real pull request is merged** (`CONTRIBUTING.md` says what is real): the thread that watches pull requests says so on that pull request, with a link to how to ask, and tells the owner. It sends the invitation only when the person has asked in a new issue of their own, "Collaborator: GITHUB-NAME", 14 days have passed since the fifth was merged, and no maintainer said no. The owner set this on 2027-01-01. It invites collaborators only: the owner promotes maintainers in person.
 
 **Dependabot** looks once a week and has at most two pull requests open, with new versions of what GitHub's checks use (`.github/dependabot.yml`). The owner decides on them, because they are dependencies. If its checks fail, the new version breaks something here: a thread fixes that on Dependabot's branch first.
 
