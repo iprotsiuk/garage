@@ -42,7 +42,7 @@ export default {
     steps: [
       { part: 'coolerLines', do: 'Put the drain pan below. At the front, take the latches off both transmission cooler lines, free the lines with the tool and plug all four ends.', tools: ['drainPan', 'coolerTool', 'gloves'], view: V([-9, 2, 11], [-2.4, 6, 5]), was: { coolerLines: [-1.71, 5.59, -0.57] } },
       { part: 'selectorCable', do: 'Turn the lock on the end of the shift cable up. Take the cable off the lever of the transmission, then out of its bracket.', tools: ['flashlight'], stuck: ['If a small shield covers it, remove its nut first.', 'Don’t pull on the cable between the lever and the bracket.'], view: V([7, 0, -12], [1.2, 6.5, -8]), was: { selectorCable: [1.18, 7.47, -8.87] } },
-      { part: 'parkingBrakeJoint', do: 'Release the parking brake. Pull the front cable down at its joint until your helper can lock the pedal mechanism in the cab with the pin.', tools: ['helper', 'pin4'], stuck: ['The pin goes through the hole in the toothed part of the pedal.'], view: brakeJoint, was: { parkingBrakeJoint: [3.72, 4.72, -17.11] } },
+      { part: 'parkingBrakeJoint', do: 'Release the parking brake. Pull the front cable down at its joint until your helper can push the retainer pin into the pedal mechanism in the cab.', tools: ['helper', 'pin4'], stuck: ['The pin goes in when the toothed part of the pedal has turned to its stop. It holds the spring, so leave it in until the cable is back on.', 'A plain steel rod of that size works. Most 4 mm drill bits are too short.'], view: brakeJoint, was: { parkingBrakeJoint: [3.72, 4.72, -17.11] } },
       { part: 'parkingBrakeJoint', with: ['parkingBrakeCableFront'], do: 'Unhook the front cable at the joint and free it from the frame.', tools: ['pliers'], view: brakeJoint, was: { parkingBrakeJoint: [3.72, 4.72, -17.11] } },
       { part: 'steeringMotorCable', with: ['steeringGear'], do: 'Unplug both connectors of the steering gear. Free their wires from the four clips and hang them up at the body.', tools: ['trimTool', 'cableTie'], view: gearPlug, was: { steeringMotorCable: [-2.68, 6.68, 2.53] } },
       { part: 'frontSpeedSensors', side: 'both', do: 'Unplug the wire of both front wheel speed sensors and free it from the body.', tools: ['trimTool'], view: hubs, was: { frontSpeedSensors: [0, 7.54, -1.29] } },
@@ -201,12 +201,13 @@ export default {
       { part: 'coolerLines', do: 'Push both transmission cooler lines in until they click, pull on them, and fit their latches.', tools: ['gloves'], stuck: ['Look at the O-rings in the ends first. Replace a damaged one.'], view: V([-9, 2, 11], [-2.4, 6, 5]), was: { coolerLines: [-1.71, 5.59, -0.57] } },
       { part: 'selectorCable', do: 'Have your helper put the shifter in D. Turn the lever of the transmission counterclockwise to its end, then three clicks back.', tools: ['helper'], view: V([7, 0, -12], [1.2, 6.5, -8]), was: { selectorCable: [1.18, 7.47, -8.87] } },
       { part: 'selectorCable', do: 'Push the cable into its bracket and onto the lever, and turn the lock down until it clicks. Pull the cable back: it must hold.', tools: [], stuck: ['If a small shield covered it, tighten its nut to 106 in-lb (12 N·m).'], view: V([7, 0, -12], [1.2, 6.5, -8]), was: { selectorCable: [1.18, 7.47, -8.87] } },
-      { part: 'parkingBrakeJoint', with: ['parkingBrakeCableFront'], do: 'Hook the front cable in at the joint. Then pull it down until your helper can take the pin out, and let it go slowly.', tools: ['pliers', 'helper'], view: brakeJoint, was: { parkingBrakeJoint: [3.72, 4.72, -17.11] } },
+      { part: 'parkingBrakeJoint', with: ['parkingBrakeCableFront'], do: 'Hook the front cable in at the joint. Then pull it down until your helper can take the retainer pin out, and let it go slowly.', tools: ['pliers', 'helper'], view: brakeJoint, was: { parkingBrakeJoint: [3.72, 4.72, -17.11] } },
       { part: 'parkingBrakePedal', area: 'cabin', do: 'Set the parking brake and release it a few times. With it set, both rear wheels must not turn by hand.', tools: ['helper'], view: V([1.4, 12.4, -13.5], [6, 9, -7]), was: { parkingBrakePedal: [7.41, 9.67, -6.11] } },
       { part: 'steeringMotorCable', with: ['steeringGear'], do: 'Plug both connectors into the steering gear until they lock, and press the wires into their four clips.', tools: [], view: gearPlug, was: { steeringMotorCable: [-2.68, 6.68, 2.53] } },
       { part: 'frontSpeedSensors', side: 'both', do: 'Plug in the wires of both front wheel speed sensors and clip them in place.', tools: [], view: hubs, was: { frontSpeedSensors: [0, 7.54, -1.29] } },
       { part: 'iweVacuumLines', with: ['iweHub'], side: 'both', do: 'Push the vacuum lines of the four-wheel drive onto both front hubs at your marks.', tools: [], view: hubs, was: { iweVacuumLines: [0.44, 7.41, 1.43] } },
       { part: 'fogLight', side: 'both', do: 'Plug both fog lights in.', tools: [], view: V([11, 2, 3], [7.5, 5.4, 8]), was: { fogLight: [7.55, 5.5, 8.15] } },
+      { part: 'shiftLever', with: ['parkingBrakePedal'], area: 'cabin', do: 'Put the shifter back in P and set the parking brake, before the truck comes down on its wheels.', tools: ['helper'], stuck: ['Try to turn both rear wheels by hand. They must not turn.'], view: V([2, 15, -17], [.65, 9.6, -10.9]), was: { shiftLever: [0.65, 9.6, -10.9] } },
     ],
   },
   cabCheck: {
@@ -215,6 +216,11 @@ export default {
       { part: 'steeringWheel', area: 'cabin', do: 'Unlock the steering and turn the wheel to both ends. It must turn smoothly and stand straight when the wheels do.', view: V([3.2, 15, -18], [3.9, 11.9, -9.9]), was: { steeringWheel: [3.9, 11.9, -9.9] } },
       { part: 'dash', area: 'cabin', do: 'The engine must start only in P and N. Look for warning lights. Try the lights, the backup lights in R, the wipers, the A/C and four-wheel drive.', stuck: ['An ABS or airbag light means that a connector is still open.'], view: V([.8, 14.2, -16], [.4, 11.6, -8.3]), was: { dash: [0, 11.15, -7.06] } },
       { part: 'transmissionPan', do: 'Check the transmission fluid level as the manual says, and fill up what ran out.', tools: ['gloves'], stuck: ['This transmission has no dipstick in the engine bay. Without the tool and the steps for it, have a shop check the level.'], view: under, was: { transmissionPan: [0, 5.16, -6.95] } },
+    ],
+  },
+  cabLater: {
+    name: 'Check the cab bolts later',
+    steps: [
       { part: 'cabBolt1', with: ['cabBolt2', 'cabBolt3', 'frontMountBolt'], side: 'both', do: 'After about 100 miles, look at all eight cab bolts and at the gaps once more.', tools: ['flashlight'], view: V([14, .5, -10], [5.4, 5.6, -5]), was: { cabBolt1: [5.85, 5.88, -5.42] } },
     ],
   },

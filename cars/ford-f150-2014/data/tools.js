@@ -41,6 +41,6 @@ export default {
   straps: { name: '4 ratchet straps' },
   cabStands: { name: '2 tall lift support stands' },
   coolerTool: { name: 'Disconnect tool for transmission cooler lines' },
-  pin4: { name: '4 mm pin or drill bit' },
+  pin4: { name: 'Retainer pin for the parking brake, 4 mm (0.15 in) thick and 6 in (150 mm) long' },
   heater: { name: 'Induction heater' },
 };
