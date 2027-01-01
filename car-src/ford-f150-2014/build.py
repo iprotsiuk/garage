@@ -57,25 +57,6 @@ side_skin = functools.partial(lower, rear=-30.5, front=-3)
 box_skin = functools.partial(lower, front=-28)
 
 
-def cab(name='cab', g=0, mat=paint):
-    """Everything above the belt line, as level rings."""
-    rings = []
-    for y, zf, zr, w in [(12.4, -1.9, -28.95, 9.72), (13.2, -3.1, -28.9, 9.5), (14.4, -5.05, -28.75, 9.1), (16, -7.75, -28.4, 8.55), (17.3, -10.0, -28.0, 8.05), (18.1, -11.5, -27.65, 7.72), (18.7, -13.1, -27.1, 7.25), (19.1, -15, -26.1, 6.4), (19.35, -17.2, -24.4, 4.9), (19.44, -19.3, -22.3, 2.6)]:
-        zf, zr, w, r = zf + g, zr - g, w + g, []
-        mid, half = (zf + zr) / 2, (zf - zr) / 2
-        for i in range(128):
-            a = 2 * math.pi * i / 128
-            c, s = math.cos(a), math.sin(a)
-            n = 10 if c > 0 else 12
-            q = (abs(c) ** n + abs(s) ** n) ** (-1 / n)
-            x, zz = w * q * s, half * q * c
-            if c > 0:
-                zz -= (abs(x) / w) ** 2.4 * 1.0 * zz / half
-            r.append((x, y + g, mid + zz))
-        rings.append(r)
-    return loft(name, rings, mat)
-
-
 wall = lambda z0, z1, y0, y1, x0, x1, mat=paint: prism([(z0, y0), (z1, y0), (z1, y1), (z0, y1)], 'x', x0, x1, mat)
 
 
@@ -133,7 +114,8 @@ firewall = [box((-7.6, 6.6, -5.05), (7.6, 12.9, -4.9), paint)]
 cut(firewall[0], box((-2.05, 5, -6), (2.05, 8.2, -4), paint))
 rockers = [beam([(s * 7.9, 6.25, -5.6), (s * 7.9, 6.25, -28.3)], .9, .75, paint) for s in (1, -1)]
 pinch = [box((min(s * 9.3, s * 9.38), 4.72, -27.8), (max(s * 9.3, s * 9.38), 5.05, -6.3), paint) for s in (1, -1)]
-pillars = [rounded((min(s * 9.05, s * 9.45), 6.8, -17.3), (max(s * 9.05, s * 9.45), 13.4, -16.7), .1, paint) for s in (1, -1)]
+pillars = [box((min(s * 8.9, s * 8.98), 6.8, z0), (max(s * 8.9, s * 8.98), 13.4, z1), paint) for s in (1, -1) for z0, z1 in ((-17.75, -16.25), (-28.4, -26.9))]
+pillars += [sheet(cab, [(-17.75, 12.9), (-16.2, 12.9), (-16.2, 18.72), (-17.75, 18.72)], 'x', *sorted((s * 6, s * 12)), paint, -.37, .08) for s in (1, -1)]
 cross = [box((-8.3, 6.45, z - .5), (8.3, 6.7, z + .5), paint) for z in (-15.5, -26.5)]
 cross += [box((min(s * 4.9, s * 8.3), 6.45, -5.9), (max(s * 4.9, s * 8.3), 6.7, -4.95), paint) for s in (1, -1)]
 panel('body_shell', recolor(body, paint), recolor(greenhouse, paint), tunnel, *firewall, *rockers, *pinch, *pillars, *cross)
@@ -151,22 +133,27 @@ def side_door(name, outline, window, handle):
     low = recolor(cut(shell(side_skin, 0, .2, paint), prism(gap, 'x', 8.9, 12), 'INTERSECT'), paint)
     cut(low, wall(-40, 0, 13.0, 20, 5, 13))
     inner = cut(wall(-30, -4, 5.6, 13.1, 9.0, 9.1), prism(inset(outline, .25), 'x', 6, 12), 'INTERSECT')
+    k = name[5:]
+    cut(inner, prism(round_off(DOOR_OPEN[k], .3), 'x', 8, 10))
+    cut(inner, prism([(SPEAKER[k][0] + .78 * math.cos(a), SPEAKER[k][1] + 1.02 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)], 'x', 8, 10))
+    slot = lambda: wall(DOOR_END[k] - .2, DOOR_END[k] + .62, 10.25, 10.65, 8, 9.62)      # where the striker goes in
+    cut(inner, slot())
     rim_ = cut(cut(prism(inset(outline, .1), 'x', 9.05, 9.9, paint), prism(inset(outline, .28), 'x', 8, 12, paint)), triangles(side_skin('tool', -.1)), 'INTERSECT')
     cut(rim_, wall(-40, 0, 12.9, 20, 5, 13))
+    cut(rim_, slot())
     hole = lambda d=0: prism(inset(round_off(window, .3), d), 'x', 6, 12)
     top = cut(cut(shell(cab, 0, .34, paint), prism(gap, 'x', 6, 12), 'INTERSECT'), wall(-60, 10, 0, 12.85, 0, 12))
     cut(top, hole())
     trim = cut(cut(sheet(cab, TRIM, 'x', 6, 12, black, .035, .1), prism(gap, 'x', 5, 13), 'INTERSECT'), hole(.05))
     panel(name, low, recolor(inner, paint), recolor(rim_, paint), recolor(top, paint), twin=True)
     panel(name + '_trim', recolor(trim, black), twin=True)
-    panel(name.replace('door', 'glass_door'), sheet(cab, inset(round_off(window, .3), -.1), 'x', 6, 12, glass if 'front' in name else privacy, -.05, .1), twin=True)
+    foot = round_off([(-9.3, 12.85), (-15.95, 13.5), (-15.95, 12.1), (-14.9, 11.6), (-13.9, 11.6), (-12, 12.0), (-10, 11.6), (-9.0, 11.6)] if k == 'front' else [(-17.95, 13.55), (-26.2, 13.55), (-26.0, 12.1), (-25.5, 11.6), (-24.4, 11.6), (-22.7, 12.0), (-21.2, 11.6), (-20.2, 11.6), (-18.0, 12.2)], .15)      # the edge below the belt line, which the window regulator holds
+    panel(name.replace('door', 'glass_door'), sheet(cab, inset(round_off(window, .3), -.1), 'x', 6, 12, glass if 'front' in name else privacy, -.05, .1), prism(foot, 'x', 9.42, 9.5, glass if 'front' in name else privacy), twin=True)
     z, y = handle
     cup = sheet(side_skin, round_off([(z - .8, y - .42), (z + .8, y - .42), (z + .8, y + .42), (z - .8, y + .42)], .2), 'x', 9, 12, black, .03, .12)
     bar_ = sheet(side_skin, round_off([(z - .85, y - .14), (z + .85, y - .14), (z + .85, y + .2), (z - .85, y + .2)], .14), 'x', 9, 12, paint, .22, .12)
     posts = [box((9.7, y - .1, z + k - .08), (10.1, y + .14, z + k + .08), paint) for k in (-.7, .7)]
     panel(name.replace('door', 'handle'), cup, bar_, *posts, twin=True)
-    card = prism(inset(outline[:1] + [q for q in outline if q[1] < 13.1][1:] + [(outline[-1][0] if 'rear' in name else -17.0, 13.0)], .45), 'x', 8.72, 9.02, plastic)
-    panel(name + '_card', card, soft_box((8.35, 10.6, z + .2 if 'front' in name else z), (8.8, 11.1, z + 5.5), .1, plastic), twin=True)
 
 
 side_door('door_front', DOOR_F, GLASS_F, (-15.6, 11.9))
@@ -188,6 +175,7 @@ for s in (1, -1):
 # the raised middle of the hood
 power = cut(shell(functools.partial(lower, rear=-5), .07, .14, paint), prism(whole([(0, 7.95), (2.9, 7.8), (3.9, 4), (4.5, -3.1), (0, -3.1)]), 'y', 10.4, 18), 'INTERSECT')
 panel('hood', recolor(hood, paint), recolor(under, paint), recolor(power, paint))
+panel('hood_striker', tube('tool', [(-.24, 11.95, 6.45), (-.24, 11.72, 6.62), (-.24, 11.62, 6.8), (.24, 11.62, 6.8), (.24, 11.72, 6.62), (.24, 11.95, 6.45)], .05, zinc, sides=10), *[q for s in (1, -1) for q in (box((s * .34 - .14, 11.84, 6.3), (s * .34 + .14, 11.9, 6.56), zinc), *bolt((s * .38, 11.84, 6.43), (0, -1, 0), .06, .1, zinc))])
 GRILLE = round_off([(-5.15, 8.05), (5.15, 8.05), (5.45, 11.35), (-5.45, 11.35)], .35)
 GRILLE_IN = round_off([(-4.6, 8.5), (4.6, 8.5), (4.85, 10.95), (-4.85, 10.95)], .25)
 LAMP = [(5.62, 11.25), (9.2, 11.1), (9.32, 10.6), (9.3, 9.75), (8.6, 9.5), (8.3, 9.0), (7.9, 8.25), (5.45, 8.2)]
@@ -279,12 +267,14 @@ rface = [(-.5, 7.5), (-.1, 7.55), (0, 7.4), (0, 5.95), (-.12, 5.75), (-.4, 5.7),
 rb = bumper('tool', rface, paint, z0=REAR, half=9.75, sign=-1, ends=1.4)
 cut(rb, prism(round_off(rect(-1.6, 1.6, 6.05, 7.1), .15), 'z', REAR - 1, REAR + .25))
 panel('bumper_rear', recolor(rb, paint), bumper('tool', [(-.03, 7.48), (-.06, 7.62), (-1.25, 7.62), (-1.25, 7.48)], plastic, z0=REAR, half=9.3, sign=-1, ends=.4), *[box((min(s * 4.1, s * 4.5), 6.1, REAR + .4), (max(s * 4.1, s * 4.5), 7.2, REAR + 2.2), steel) for s in (1, -1)], group='bumpers')
+panel('license_lamps', *[q for s in (1, -1) for q in (box((s * 1.1 - .2, 7.0, REAR + .02), (s * 1.1 + .2, 7.12, REAR + .24), black), box((s * 1.1 - .15, 6.97, REAR + .05), (s * 1.1 + .15, 7.0, REAR + .2), lens))], group='bumpers')
 panel('hitch_receiver', cut(rounded((-.5, 5.0, REAR + .5), (.5, 6.0, REAR + 2.6), .08, frame_black, 'z'), box((-.27, 5.25, REAR), (.27, 5.79, REAR + 2), frame_black)), beam([(-4.45, 5.7, REAR + 2.2), (4.45, 5.7, REAR + 2.2)], .55, .55, frame_black, 'x'), group='bumpers')
 
 # ---- the box and the tailgate
 bx = cut(triangles(box_skin()), wall(BOX_START, 10, 0, 20, -12, 12))
 cut(bx, prism(round_off([(-8.35, BOX_END - 2), (8.35, BOX_END - 2), (8.35, BOX_START - .35), (-8.35, BOX_START - .35)], .3), 'y', 8.35, 20))
 cut(bx, wall(-60, BOX_START - .25, 0, 8.1, -9.6, 9.6))
+cut(bx, wall(BOX_START - .5, 10, 0, 7.75, -9.3, 9.3))          # the front wall ends at the floor: the filler pipe and the wires pass below
 cut(bx, wall(-60, BOX_START - .4, 7.9, 12.9, 8.5, 9.55))
 cut(bx, wall(-60, BOX_START - .4, 7.9, 12.9, -9.55, -8.5))
 houses = []
@@ -303,6 +293,7 @@ panel('box', recolor(bx, paint), lip(box_skin, -BASE), recolor(cut(lip(box_skin,
 panel('box_rail_cap', prism(round_off([(BOX_END + .35, 13.68), (BOX_START - .1, 13.62), (BOX_START - .1, 13.9), (BOX_END + .35, 13.98)], .08), 'x', 8.3, 9.6, black), twin=True)
 gate = cut(shell(box_skin, 0, .2, paint), prism(rect(-8.38, 8.38, 7.95, 13.9), 'z', BOX_END - 1, BOX_END + .3), 'INTERSECT')
 inside_ = box((-8.35, 8.05, BOX_END + .38), (8.35, 13.6, BOX_END + .5), paint)
+cut(inside_, box((-6.9, 11.55, BOX_END), (6.9, 12.95, BOX_END + 1), paint))      # behind the access panel
 edge_ = [box((min(s * 8.25, s * 8.36), 8.05, BOX_END + .05), (max(s * 8.25, s * 8.36), 13.6, BOX_END + .5), paint) for s in (1, -1)] + [box((-8.35, 13.5, BOX_END + .02), (8.35, 13.72, BOX_END + .5), black), box((-8.35, 8.0, BOX_END + .02), (8.35, 8.12, BOX_END + .5), paint)]
 panel('tailgate', recolor(gate, paint), inside_, *edge_)
 panel('tailgate_handle', rounded((-1.3, 12.0, BOX_END - .06), (1.3, 12.95, BOX_END + .08), .15, black, 'z'), rounded((-1.0, 12.5, BOX_END - .16), (1.0, 12.85, BOX_END), .1, black, 'z'))
