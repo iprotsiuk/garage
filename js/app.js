@@ -221,7 +221,7 @@ const circuitRow = id => row(circuits[id].name, '', () => openCircuit(id));
 let framed = false;
 function wholeCar(again, wiring = false) {
   if (!browsing()) view?.showAll(); // what was hidden for a job comes back after it
-  return () => { if (!view) return; $('load').hidden = true; turn++; waiting = false; if (!framed || again) { framed = true; view.enter('car'); view.overview(areas.car.view); bodyButtons(); rest(); } view.wiring(wiring); };
+  return () => { if (!view) return; $('load').hidden = true; turn++; waiting = false; if (!framed || again) { framed = true; view.enter('car'); view.overview(areas.car.view); bodyButtons(); rest(); } view.wiring(wiring); bodyButtons(); };
 }
 function home() {
   leave();
@@ -610,14 +610,19 @@ $('driving').onclick = async () => { const { drive } = await import('./drive.js'
 let doors = null; const doorsShut = () => doors?.stop();
 $('doors').onclick = async () => { if (doors) return doorsShut(); const { doorPanel } = await import('./opens.js'); if (doors || !view?.hasOpenings() || !browsing() || wheel) return; doors = doorPanel(view, $('view'), { onChange: swung, onClose: back => { doors = null; delete document.body.dataset.doors; bodyButtons(); if (back && $('doors').offsetParent) $('doors').focus(); } }); document.body.dataset.doors = ''; bodyButtons(); };
 const park = () => { wheel?.stop(); doorsShut(); };
-const bodyButtons = () => { $('driving').hidden = !view || !car.drive || !browsing() || !!wheel; $('starting').hidden = !view || !car.start || !browsing() || !!wheel; $('hood').hidden = !view?.hasHood(); $('doors').hidden = !view?.hasOpenings() || !browsing() || !!wheel; $('doors').setAttribute('aria-expanded', String(!!doors)); if (doors && $('doors').hidden) doorsShut(); $('body').hidden = !view?.hasBody(); if (!view) return; $('hood').textContent = view.raised() ? 'Close hood' : 'Open hood'; $('body').textContent = view.stripped() ? 'Show body' : 'Hide body'; };
+const bodyButtons = () => { $('driving').hidden = !view || !car.drive || !browsing() || !!wheel; $('starting').hidden = !view || !car.start || !browsing() || !!wheel; const split = !!view?.isApart(); $('apart').hidden = !view || !mayPart(); $('apart').textContent = split ? 'Put together' : 'Take apart'; $('gap').hidden = !split || $('apart').hidden; if (split) $('driving').hidden = $('starting').hidden = true; $('hood').hidden = !view?.hasHood() || split; $('doors').hidden = split || !view?.hasOpenings() || !browsing() || !!wheel; $('doors').setAttribute('aria-expanded', String(!!doors)); if (doors && $('doors').hidden) doorsShut(); $('body').hidden = !view?.hasBody(); if (!view) return; $('hood').textContent = view.raised() ? 'Close hood' : 'Open hood'; $('body').textContent = view.stripped() ? 'Show body' : 'Hide body'; };
+// the whole car taken apart, and how far. Not in a job, in Wiring or while driving
+const mayPart = () => browsing() && screen !== openWiring && !wheel;
+$('apart').onclick = () => { if (!mayPart()) return bodyButtons(); closePart(); doorsShut(); view.apart(view.isApart() ? 0 : $('gap').control.value / 100); bodyButtons(); };
+$('gap').oninput = e => { if (view.isApart()) view.apart(e.target.value / 100); };
+$('gap').onchange = () => view.refit();
 $('hood').onclick = () => { view.raiseHood(!view.raised()); bodyButtons(); };
 $('undo').onclick = () => view.undo(); $('showAll').onclick = () => view.showAll();
 $('body').onclick = () => { view.stripBody(!view.stripped()); bodyButtons(); const id = document.body.dataset.part; if (id && view.stripped() && view.inBody(id)) closePart(); };
 $('unname').onclick = () => closePart(); $('hideNamed').onclick = hidePart;
 $('reset').onclick = () => { view.recentre(); $('reset').hidden = true; };
 // ---- mouse and keyboard, or fingers
-const list = finger.matches ? [['Turn', 'Drag'], ['Move', 'Drag with two fingers'], ['Zoom', 'Pinch'], ['Name of a part', 'Tap'], ['Zoom to a part', 'Double tap']] : [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ...opens?.length ? [['Doors and windows', 'D']] : [], ...car.start ? [['Start the engine', 'E']] : [], ...car.drive ? [['Drive', 'G'], ['Gas, brake and steering', '↑ ↓ ← →']] : [], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
+const list = finger.matches ? [['Turn', 'Drag'], ['Move', 'Drag with two fingers'], ['Zoom', 'Pinch'], ['Name of a part', 'Tap'], ['Zoom to a part', 'Double tap']] : [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ['Take the car apart', 'X'], ...opens?.length ? [['Doors and windows', 'D']] : [], ...car.start ? [['Start the engine', 'E']] : [], ...car.drive ? [['Drive', 'G'], ['Gas, brake and steering', '↑ ↓ ← →']] : [], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
 $('keyList').append(...list.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
 const showKeys = on => { $('keyList').hidden = !on; $('keys').setAttribute('aria-expanded', String(on)); };
 $('keys').onclick = () => showKeys($('keyList').hidden);
@@ -625,11 +630,11 @@ $('search').oninput = e => find(e.target.value); $('search').onkeydown = e => { 
 $('brand').textContent = car.name; $('sections').querySelector('[data-section=wiring]').hidden = !Object.keys(circuits).length; $('brand').onclick = home;
 const sections = { jobs: openJobs, car: openFitted, wiring: openWiring, cars: openCars }; if (shown !== cars[0]) document.title = shown.name; for (const b of $('sections').children) b.onclick = sections[b.dataset.section];
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.matches?.('input:not([type=checkbox]):not([type=radio]),textarea');
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea');
   if (e.key === 'Escape') { if (!$('keyList').hidden) showKeys(false); else if (typing) { e.target.value = ''; find(''); e.target.blur(); } else if (shownTool) hideNeeds(); else if (doors && !document.body.dataset.part) doorsShut(); else closePart(); return; }
   if (typing) return;
   if (e.key === 'ArrowRight') return live.next?.(); if (e.key === 'ArrowLeft') return live.back?.(); if (e.repeat) return;
-  const k = e.key.toLowerCase(), press = id => { if ($(id) && !$(id).closest('[hidden]') && !$(id).disabled) $(id).click(); }, button = { b: 'body', r: 'reset', u: 'undo', o: 'hood', d: 'doors', g: 'driving', e: 'starting', a: 'showAll', h: 'hide', i: 'isolate', f: 'zoom' }[k];
+  const k = e.key.toLowerCase(), press = id => { if ($(id) && !$(id).closest('[hidden]') && !$(id).disabled) $(id).click(); }, button = { b: 'body', r: 'reset', u: 'undo', o: 'hood', d: 'doors', x: 'apart', g: 'driving', e: 'starting', a: 'showAll', h: 'hide', i: 'isolate', f: 'zoom' }[k];
   if (button) press(button); else if (k === '/') { e.preventDefault(); $('search').select(); } else if (/^[1-9]$/.test(k)) $('answers')?.querySelectorAll('button')[k - 1]?.click();
 });
 // the name of the part under the pointer

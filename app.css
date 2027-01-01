@@ -92,7 +92,7 @@ nav button{min-height:50px;display:flex;align-items:center;justify-content:cente
 #load{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:5px 11px 6px;background:var(--sheet);border:1.5px solid var(--line);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}#view:not(.ready) #load{bottom:48%}#load button{padding:7px 12px}
 #tools,#peel{display:flex}#tools{position:absolute;left:18px;bottom:18px}#tools button{border-radius:0;margin-right:-1.5px}
 #resume{position:absolute;left:18px;top:18px;width:330px;padding:14px 18px 4px;background:var(--sheet);border:1.5px solid var(--line);border-radius:3px}[data-part] #resume{display:none}
-#tools button,#keys{min-height:40px;padding:0 15px;background:#fff;color:#111315;border:1.5px solid #111315;font-size:16px}#tools button:hover,#keys:hover{background:#e4e7e7}
+#gap{display:flex;align-items:center;gap:10px;padding:0 15px;margin-right:-1.5px;background:#fff;color:#111315;border:1.5px solid #111315;font-size:16px;font-weight:600;white-space:nowrap}#gap[hidden]{display:none}#gap input{width:130px;accent-color:#111315}#tools button,#keys{min-height:40px;padding:0 15px;background:#fff;color:#111315;border:1.5px solid #111315;font-size:16px}#tools button:hover,#keys:hover{background:#e4e7e7}
 #keys[aria-expanded=true]{background:#111315;color:#fff}
 #speed{position:absolute;left:0;top:42%;white-space:pre;text-align:left;background:#111315;color:#fff;border:0;padding:6px 10px;font-size:13px}
 #keys{position:absolute;right:18px;bottom:18px}
@@ -150,7 +150,7 @@ body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#bar{grid-area:1/1;flex
 /* a part that was tapped: its name and the way to its details, in place of the buttons under the car */
 #named{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:8px;min-height:56px;padding:5px 6px 5px 16px;background:var(--sheet);border-top:1.5px solid var(--line)}#named b{flex:1;line-height:1.2}#named button{min-height:44px;padding:0 16px}#unname{min-width:44px;display:grid;place-items:center;border:0}#named #unname{padding:0}
 /* what brings hidden parts back stays, above the bar */
-#named:not([hidden])~:is(#keys,#keyList),#named:not([hidden])~#tools>button{display:none}#named:not([hidden])~#tools{bottom:68px}#named button:disabled{border-color:var(--hair);color:var(--soft)}
+#named:not([hidden])~:is(#keys,#keyList),#named:not([hidden])~#tools>:is(button,#gap){display:none}#named:not([hidden])~#tools{bottom:68px}#named button:disabled{border-color:var(--hair);color:var(--soft)}
 /* fingers need more room than a mouse */
-@media(hover:none) and (pointer:coarse){kbd{display:none}#tools button,#keys,#up,.quiet,summary,#outline button,#answers button,#peelPart button,#areas button,#find input,#note button,.saved button,#swing button,#opens button{min-height:44px}#outline button{align-items:center}#shut{min-width:44px;min-height:44px;justify-content:center;margin:-8px -10px 0 0}}
+@media(hover:none) and (pointer:coarse){kbd{display:none}#tools button,#gap,#gap input,#keys,#up,.quiet,summary,#outline button,#answers button,#peelPart button,#areas button,#find input,#note button,.saved button,#swing button,#opens button{min-height:44px}#outline button{align-items:center}#shut{min-width:44px;min-height:44px;justify-content:center;margin:-8px -10px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
