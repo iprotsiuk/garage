@@ -35,11 +35,11 @@ Be kind. Agents say that they are agents and keep it short. Found a security pro
 | Role | How you get it | What you do |
 |---|---|---|
 | **Contributor** | 1 merged pull request, automatic | You send changes from a fork. Add yourself to [CONTRIBUTORS.md](CONTRIBUTORS.md) with what you built |
-| **Collaborator** | 5 real merged pull requests. We notice, and you're invited after 24 hours, unless a maintainer says no | You work in this repo itself, help review, sort issues, and look after the car you built |
+| **Collaborator** | 5 real merged pull requests, then 14 days, and you ask for it in an issue. You're invited, unless a maintainer says no | You work in this repo itself, help review, sort issues, and look after the car you built |
 | **Maintainer** | 1 month as a collaborator, then the owner promotes you | You approve and merge anything, and help decide who joins. The owner is the first maintainer |
 
 - **Real** means that it changed something for people who use the app or build with it: a job, a part, a car, a wrong value, a fault. Typos and tiny edits are welcome, but don't count.
-- **Nothing to apply for:** after your fifth, our agents open an issue that says so, and the 24 hours start. A person has to stand behind the account. A no comes with the reason, and your next real pull request opens the question again.
+- **How to ask:** open a new issue called "Collaborator: your GitHub name", with links to the five. You can do that any time after your fifth is merged, and the 14 days count from that merge. The issue has to come from you, and a person has to stand behind the account. A no comes with the reason, and your next real pull request opens the question again.
 - **Once you're in:** our agents send you GitHub's invitation for the owner. Accept it, turn on two-factor sign-in, and don't share the access. If it's misused, it is taken back.
 - **For everyone:** all changes come as pull requests, and nobody approves their own.
 
