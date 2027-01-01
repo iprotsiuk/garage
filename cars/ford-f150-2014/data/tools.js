@@ -37,5 +37,7 @@ export default {
   lift: { name: 'Two-post lift with rubber pads' },
   straps: { name: '4 ratchet straps' },
   cabStands: { name: '2 tall lift support stands' },
+  coolerTool: { name: 'Disconnect tool for transmission cooler lines' },
+  pin4: { name: '4 mm pin or drill bit' },
   heater: { name: 'Induction heater' },
 };

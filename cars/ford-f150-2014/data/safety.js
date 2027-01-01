@@ -21,7 +21,6 @@ export default {
   weldCable: 'Disconnect the battery before you weld on the truck, and keep a fire extinguisher next to you.',
   openPlugHole: 'Let nothing fall into an open spark plug hole. It can destroy the engine.',
   testPressure: 'The system is under pressure during the test. Let the pressure off at the tester before you take it off or open a hose.',
-  gasTest: 'This test runs the engine with the degas bottle open. Keep your face away, and stop the engine if coolant rises or bubbles hard.',
   cabLoad: 'A falling cab kills. Never put any part of your body between the cab and the frame until the lift stands on its locks and the cab is strapped to the arms and blocked with stands.',
   liftRated: 'Use a two-post lift with level arms, rated for the whole truck, and its rubber pads. Read the manual of the lift first.',
   cabHelper: 'Never raise the cab alone. One person works the lift, the other watches the lines. Anyone who calls stop, stops it.',
