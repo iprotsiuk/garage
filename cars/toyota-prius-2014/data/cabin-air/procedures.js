@@ -7,7 +7,8 @@ const intake = { from: [-9.5, 15.5, 7.5], at: [-4.0, 9.6, .3] }, power = { from:
 const boxAt = deg => ({ parts: ['gloveBox'], pivot: [0, 6.36, -6.2], axis: [1, 0, 0], deg: -deg }), damperAt = (...move) => ({ parts: ['gloveBoxDamper'], move });
 const HALF = 28, OPEN = 55, followed = [0, -.32, -.22], off = [-.16, -.1, 0];
 const boxOut = [[0, 0, -.4], [0, -.4, -3.4]], coverOut = [[0, 0, -.3], [-.5, -.3, -2.6]], filterOut = [[0, 0, -.5], [0, 0, -3]], underOut = [[0, -.3, -.1], [0, -.7, -2.6]], sideOut = [[-.3, 0, 0], [-1.2, .2, -1.6]], rugOut = [[0, .3, -.3], [-.6, 1.2, -2.6]];
-const fan = (where, done) => ({ part: 'sprayCan', do: `Set the air flow to ${where}, get out, and close the door. Then spray into the intake in one even go.`, tools: ['gloves', 'glasses'], specs: [['Spray', done, 'check']], view: intake, area: 'bay', was: { sprayCan: [-4.21, 10.66, 1.22] } });
+const spray = done => ({ part: 'sprayCan', do: 'Spray into the intake in one even go.', tools: ['gloves', 'glasses'], specs: [['Spray', done, 'check']], view: intake, area: 'bay', was: { sprayCan: [-4.21, 10.66, 1.22] } });
+const flow = where => ({ part: 'centerPanel', do: `Open a front door, set the air flow to ${where}, and close the door again.`, tools: [], specs: [['Air flow', where[0].toUpperCase() + where.slice(1), 'check']], stuck: ['Reach in only for a moment, and don’t breathe the spray.'], view: seat, was: { centerPanel: [0.39, 7.99, -8.4] } });
 
 export default {
   removeGloveBox: { name: 'Take the lower glove box out', safety: ['carOff'], steps: [
@@ -32,8 +33,8 @@ export default {
     { part: 'gloveBox', with: ['gloveBoxDamper'], do: 'Close the box, then open it once. It has to sink slowly and stop by itself.', tools: [], view: box, pose: [boxAt(0), damperAt(0, 0, 0)], was: { gloveBox: [-4.35, 7.07, -6.8] } },
   ] },
   openFootwell: { name: 'Get to the drain hose', safety: ['carOff'], steps: [
-    { part: 'dashUnderCover', do: 'Turn the car off and take the floor mat out. Pull the cover under the dash down, and unplug what is on it.', tools: ['trimTool', 'flashlight'], specs: [['Claws', '3']], view: foot, motion: pull(...underOut), removes: ['dashUnderCover'], was: { dashUnderCover: [-4.33, 5.88, -5.25] } },
-    { part: 'consoleSidePanel', do: 'Pull the front panel at the side of the console toward you. It is only clipped in.', tools: ['trimTool'], stuck: ['Start at the upright seam, and ease the clips out one by one.'], view: panel, motion: pull(...sideOut), removes: ['consoleSidePanel'], was: { consoleSidePanel: [0, 4.02, -5.65] } },
+    { part: 'dashUnderCover', do: 'Turn the car off and take the floor mat out. Pull the cover under the dash down, and unplug anything that is on it.', tools: ['trimTool', 'flashlight'], specs: [['Claws', '3']], view: foot, motion: pull(...underOut), removes: ['dashUnderCover'], was: { dashUnderCover: [-4.33, 5.88, -5.25] } },
+    { part: 'consoleSidePanel', do: 'Pull the front panel at the side of the console toward you. It is only clipped in.', tools: ['trimTool'], stuck: ['Start at the upright seam, and ease the clips out one by one.'], view: panel, motion: pull(...sideOut), removes: ['consoleSidePanel'], was: { consoleSidePanel: [-1.36, 4.01, -5.68] } },
     { part: 'carpetCorner', do: 'Pull the carpet back from the front. It is held by hook-and-loop strips.', tools: [], stuck: ['Pull it off the strips slowly, close to them.'], view: foot, motion: pull(...rugOut), removes: ['carpetCorner'], was: { carpetCorner: [-3.46, 3.85, -5.4] } },
   ] },
   foamEvaporator: { name: 'Clean the evaporator with foam', safety: ['sprayFire', 'sprayBreath', 'dryPlugs'], supplies: ['Toyota A/C refresher kit 00289-ACRKT, two cans and a cone'], steps: [
@@ -54,23 +55,26 @@ export default {
   closeFootwell: { name: 'Close the footwell', steps: [
     { part: 'floorFoam', do: 'Leave the carpet open until the floor is dry. Look for drops below the case.', tools: ['flashlight'], specs: [['Wait', '30 minutes', 'check']], view: hose, was: { floorFoam: [-3.78, 2.67, -5.55] } },
     { part: 'carpetCorner', do: 'Lay the carpet back over the hose and press it onto its strips.', tools: [], view: foot, motion: fit(...rugOut), fits: ['carpetCorner'], was: { carpetCorner: [-3.46, 3.85, -5.4] } },
-    { part: 'consoleSidePanel', do: 'Press the side panel of the console on until all its clips snap in.', tools: [], view: panel, motion: fit(...sideOut), fits: ['consoleSidePanel'], was: { consoleSidePanel: [0, 4.02, -5.65] } },
+    { part: 'consoleSidePanel', do: 'Press the side panel of the console on until all its clips snap in.', tools: [], view: panel, motion: fit(...sideOut), fits: ['consoleSidePanel'], was: { consoleSidePanel: [-1.36, 4.01, -5.68] } },
     { part: 'dashUnderCover', do: 'Plug in what you unplugged, then press the cover back up under the dash.', tools: [], specs: [['Claws', '3']], view: foot, motion: fit(...underOut), fits: ['dashUnderCover'], was: { dashUnderCover: [-4.33, 5.88, -5.25] } },
+    { part: 'carpetCorner', do: 'Put the floor mat back.', tools: [], view: foot, was: { carpetCorner: [-3.46, 3.85, -5.4] } },
   ] },
-  sprayIntake: { name: 'Spray the air intake', safety: ['sprayFire', 'sprayBreath', 'selfStart'], steps: [
+  sprayIntake: { name: 'Spray the air intake', safety: ['sprayFire', 'sprayBreath', 'selfStart', 'fumes'], steps: [
     { part: 'cabinFilterCover', do: 'Leave the filter out, but put its cover back on.', tools: [], stuck: ['Without the cover the spray blows straight into the car.'], view: slot, motion: fit(...coverOut), fits: ['cabinFilterCover'], was: { cabinFilterCover: [-3.94, 7.47, -6.26] } },
-    { part: 'startButton', do: 'Press the power button twice without touching the brake. The car is on, but READY stays dark.', specs: [['READY light', 'Off', 'check']], stuck: ['If the fan won’t run like this, press the brake and the button. Then the engine can start by itself.'], view: power, was: { startButton: [2.15, 8.02, -7.26] } },
-    { part: 'centerPanel', do: 'Set the fan to high and the air to outside. Turn A/C off and set the coldest temperature.', specs: [['Fan', 'High'], ['Air', 'Outside, not recirculated', 'check'], ['A/C', 'Off'], ['Temperature', 'Coldest']], view: seat, was: { centerPanel: [-0.04, 7.81, -9.05] } },
+    { part: 'startButton', do: 'Press the power button twice without touching the brake. The car is on, but READY stays dark.', specs: [['READY light', 'Off', 'check']], stuck: ['If the fan won’t run like this, press the brake and the button. Then the engine can start by itself.'], view: power, was: { startButton: [1.82, 8.08, -7.27] } },
+    { part: 'centerPanel', do: 'Set the fan to high, the air to outside, and the air flow to face. Turn A/C off and set the coldest temperature.', specs: [['Fan', 'High'], ['Air', 'Outside, not recirculated', 'check'], ['Air flow', 'Face', 'check'], ['A/C', 'Off'], ['Temperature', 'Coldest']], view: seat, was: { centerPanel: [0.39, 7.99, -8.4] } },
     { part: 'frontDoors', with: ['frontDoorGlass'], do: 'Get people and pets out of the car, and close all windows and doors.', specs: [['Windows', 'Closed']], view: side, area: 'car', was: { frontDoors: [0, 6.55, -9.97] } },
     { part: 'cowlTray', do: 'Find the air intake: the grille at the rear edge of the engine bay, on the passenger’s side.', tools: ['flashlight'], view: intake, area: 'bay', was: { cowlTray: [-0.03, 9.39, -1.11] } },
-    { ...fan('the face', 'A third of the can'), fits: ['sprayCan'], motion: fit([0, .15, .15], [0, 1, 1]) },
-    fan('the floor', 'A third of the can'),
-    { ...fan('defrost', 'Until it is empty'), removes: ['sprayCan'], motion: pull([0, .15, .15], [0, 1, 1]) },
+    { ...spray('A third of the can'), fits: ['sprayCan'], motion: fit([0, .15, .15], [0, 1, 1]) },
+    flow('floor'),
+    spray('A third of the can'),
+    flow('defrost'),
+    { ...spray('Until it is empty'), removes: ['sprayCan'], motion: pull([0, .15, .15], [0, 1, 1]) },
   ] },
-  airOut: { name: 'Air the car out', safety: ['sprayBreath'], steps: [
+  airOut: { name: 'Air the car out', safety: ['sprayBreath', 'fumes'], steps: [
     { part: 'frontDoorGlass', do: 'Open all windows. Let the fan run on high.', specs: [['Time', '6 minutes', 'check']], view: side, area: 'car', was: { frontDoorGlass: [0, 11.74, -10.98] } },
-    { part: 'centerPanel', do: 'While it runs, switch the air flow between face, floor, and defrost.', specs: [['Each', '2 minutes', 'check']], view: seat, was: { centerPanel: [-0.04, 7.81, -9.05] } },
-    { part: 'startButton', do: 'Turn the car off.', specs: [['Display', 'Dark']], stuck: ['If it still smells strongly, leave the windows open longer.'], view: power, was: { startButton: [2.15, 8.02, -7.26] } },
+    { part: 'centerPanel', do: 'While it runs, switch the air flow between face, floor, and defrost.', specs: [['Each', '2 minutes', 'check']], view: seat, was: { centerPanel: [0.39, 7.99, -8.4] } },
+    { part: 'startButton', do: 'Turn the car off.', specs: [['Display', 'Dark']], stuck: ['If it still smells strongly, leave the windows open longer.'], view: power, was: { startButton: [1.82, 8.08, -7.27] } },
     { part: 'cabinFilterCover', do: 'Take the cover of the filter slot off again.', tools: [], view: slot, motion: pull(...coverOut), removes: ['cabinFilterCover'], was: { cabinFilterCover: [-3.94, 7.47, -6.26] } },
   ] },
 };

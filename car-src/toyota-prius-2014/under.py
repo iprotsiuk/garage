@@ -294,7 +294,6 @@ join('high_voltage_line', [ribbed(line_, .085, orange, .05, .014, 18)] + [lathe(
 seams = []
 for s in (1, -1):
     low = COVER + .2
-    notch = lambda z: min(1, abs(z)) if abs(z) > .07 else 0
     zs = np.unique(np.concatenate([np.linspace(-4.4, -22.4, 91)] + [c + np.linspace(-.42, .42, 43) for c in (STAND[2], -21)]))
     foot = lambda z: STAND[1] + max(.12 * max(0, 1 - ((abs(abs(z - c) - .28)) / .07) ** 2) for c in (STAND[2], -21))      # two notches at each place for a stand
     seams.append(loft('s', [[(s * STAND[0] - .03, foot(z), z), (s * STAND[0] + .03, foot(z), z), (s * STAND[0] + .03, low + .02, z), (s * STAND[0] - .03, low + .02, z)] for z in zs], white, 20))

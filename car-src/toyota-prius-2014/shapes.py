@@ -1,4 +1,4 @@
-"""Simple solids that build.py and bay.py share. Points are x, y, z in app units: 1 = 10 cm, x to the car's left, y up, z forward."""
+"""Simple solids that the build scripts share. Points are x, y, z in app units: 1 = 10 cm, x to the car's left, y up, z forward."""
 import math
 import model as m  # first: it brings bpy
 import bpy

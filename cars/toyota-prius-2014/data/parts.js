@@ -12,7 +12,7 @@ const parts = {
   hood: { name: 'Hood', file: 'body', nodes: ['hood'] },
   cowl: { name: 'Cowl cover', file: 'body', nodes: ['cowl'] },
   windshield: { name: 'Windshield', file: 'body', nodes: ['windshield'] },
-  wipers: { name: 'Windshield wipers', file: 'body', nodes: ['wipers'], specs: [['Nuts', '14 mm'], ['Torque, arm nuts', '17 ft-lb (23 N·m)'], ['Torque, motor and link bolts', '49 in-lb (5.5 N·m)']] },
+  wipers: { name: 'Windshield wipers', file: 'body', nodes: ['wipers'], specs: [['Nuts', '14 mm'], ['Torque, arm nuts', '17 ft-lb (23 N·m)'], ['Torque, motor and link bolts', '49 in-lb (5.5 N·m)', 'check']] },
   frontDoors: { name: 'Front doors', file: 'body', nodes: ['front_door', 'front_door_r'] },
   rearDoors: { name: 'Rear doors', file: 'body', nodes: ['rear_door', 'rear_door_r'] },
   windowTrim: { name: 'Window frames', file: 'body', nodes: ['window_trim', 'window_trim_r'] },

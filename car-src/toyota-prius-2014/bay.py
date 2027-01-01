@@ -16,7 +16,7 @@ import model as m  # first: it brings bpy
 import bpy
 import numpy as np
 import fuses
-from shapes import ball, block, bolt, curve, join, loft, pipe, ribbed, slab, tilt
+from shapes import block, bolt, curve, join, loft, pipe, ribbed, slab, tilt
 
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
@@ -389,7 +389,6 @@ join('dipstick', [pipe(curve([E + (-.9, .2, .8), E + (-1.0, 1.0, 1.35), STICK + 
 x0, x1, z0, z1 = -.86, .86, -1.0, 1.0
 frame = lambda out, inn, y0, y1, mat, r=.03: [box(CASE, a, (y0, y1), b, mat, r) for a, b in (((x0 - out, x0 + inn), (z0 - out, z1 + out)), ((x1 - inn, x1 + out), (z0 - out, z1 + out)), ((x0 - out, x1 + out), (z0 - out, z0 + inn)), ((x0 - out, x1 + out), (z1 - inn, z1 + out)))]
 port = CASE + (-.45, -.7, 1.3)
-lay = lambda y, z: ((z - CASE[2]) * math.cos(math.radians(LEAN)) - (y - CASE[1]) * math.sin(math.radians(LEAN)), (y - CASE[1]) * math.cos(math.radians(LEAN)) + (z - CASE[2]) * math.sin(math.radians(LEAN)))     # a point of the sloped case where it is while the case is level: z, y
 DOME = [(3.0, 7.36), (3.55, 7.36), (3.72, 7.31), (3.87, 7.2), (3.99, 7.03), (4.09, 6.78), (4.18, 6.48), (4.27, 6.16), (4.38, 5.8), (4.6, 5.0), (6, 0)]     # z, y of the dome over the intake manifold
 
 

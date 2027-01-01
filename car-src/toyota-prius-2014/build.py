@@ -216,8 +216,7 @@ def take(name, cut, skin=None, flip=False, mat=None, gap=GAP):
     """The piece of the skin inside the outline, as a part of its own. The hole for it stays in the body."""
     global rest
     p = boolean(copy(skin or rest, name), cut.tool(gap, flip), 'INTERSECT')
-    if skin is None or cut not in done:
-        boolean(rest, cut.tool(0, flip), 'DIFFERENCE')
+    boolean(rest, cut.tool(0, flip), 'DIFFERENCE')
     if mat:
         p.data.materials.clear()
         p.data.materials.append(mat)
@@ -248,7 +247,7 @@ colors = {'headlight': [inlay(side([(2.84, 8.16), (4.18, 7.98), (4.82, 7.87), (5
                         on_tail([(5.84, 7.9), (7.3, 7.9), (7.3, 7.73), (7.2, 7.6), (5.84, 7.52)], red),
                         on_tail([(5.88, 9.55), (6.6, 9.55), (6.68, 9.1), (6.72, 8.8), (5.88, 8.8)], turn)],
           'front_marker': [inlay(slant([(7.95, 5.2, 6.2), (6.9, 5.1, 7.1), (7.13, 4.33, 7.1), (7.95, 4.33, 6.3)], (.6, 0, .8), 6, 13, 0), turn)]}
-done, parts = [], {}
+parts = {}
 parts['windshield'] = take('windshield', above(SHIELD, 9.4), pane_skin, gap=.01)
 parts['cowl'] = take('cowl', above(COWL, 9), mat=dark, gap=.01)
 lamp, wall, seals = {}, {}, {}
@@ -609,7 +608,6 @@ for s, e in ((1, ''), (-1, '_r')):
 r = on_skin(0, z=-23.5)
 fin = [(-22.75, .03, .05), (-22.95, .16, .12), (-23.3, .2, .2), (-23.7, .2, .3), (-23.95, .17, .33), (-24.05, .1, .3)]
 parts['antenna'] = join('antenna', [loft('n', [[(a * w, on_skin(0, z=z) + b * h - .05, z) for a, b in ((1, 0), (.85, .6), (.45, 1), (-.45, 1), (-.85, .6), (-1, 0))] for z, w, h in fin], trim, 60), pipe([(0, r + .2, -23.75), (0, r + .32, -23.95), (0, r + 1.62, -25.18)], [.09, .055, .05], trim)])
-wipe = lambda pts, r: pipe([(x, on_skin(abs(x), z=z) + h, z) for x, z, h in pts], r, dark, 8)
 sweep = []
 for (px, pz), tip, a, b in (((.2, .12), (-3.9, -1.28), (-6.75, -2.0), (-1.1, -.75)), ((5.6, -.6), (.6, -1.12), (-2.4, -.95), (3.4, -1.3))):     # pivot, tip of the arm, both ends of the blade
     mix = lambda p, q, k: (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)

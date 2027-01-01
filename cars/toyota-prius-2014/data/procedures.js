@@ -6,7 +6,8 @@ import oilChange from './oil-change/procedures.js';
 const hoodView = { from: [20, 19, 25], at: [0, 8.5, 2] }, box = { from: [1.6, 13.5, 10.5], at: [-.1, 7.5, 4.4] }, plug = { from: [-2.6, 11.4, 6.6], at: [-1.1, 7.9, 3.6] }, inside = { from: [.6, 14, 8.5], at: [.1, 7.3, 4.5] };
 const pull = (a, b) => ({ kind: 'pull', out: [a, b] }), fit = (a, b) => ({ kind: 'fit', out: [a, b] }), hoodAt = deg => ({ parts: ['hood'], pivot: [0, 10.1, -1.2], axis: [1, 0, 0], deg });
 const capParts = ['airFlowMeter'], capOut = [[.36, .1, .04], [.5, 2.8, 1.2]];
-const hoodUp = [{ part: 'hood', do: 'Pull the hood release lever inside the car, lift the hood, and set its support rod.', tools: [], view: hoodView, pose: hoodAt(-52), was: { hood: [0, 8.71, 3.13] } }];
+const hoodUp = [{ part: 'hood', do: 'Pull the hood release lever inside the car, lift the hood, and set its support rod.', tools: [], view: hoodView, pose: hoodAt(-52), was: { hood: [0, 8.87, 3.29] } }];
+const hoodDown = [{ part: 'hood', do: 'Check that no tool or rag is left in the engine bay. Put the support rod back and close the hood.', tools: [], view: hoodView, pose: hoodAt(0), was: { hood: [0, 8.87, 3.29] } }];
 
 export default {
   ...oilChange,
@@ -14,9 +15,8 @@ export default {
   ...jumpStart,
   openHood: { name: 'Open the hood', safety: ['carOff', 'cold'], steps: hoodUp },
   openHoodWarm: { name: 'Open the hood', safety: ['carOff', 'warmEngine'], steps: hoodUp },
-  closeHood: { name: 'Close the hood', steps: [
-    { part: 'hood', do: 'Check that no tool or rag is left in the engine bay. Put the support rod back and close the hood.', tools: [], view: hoodView, pose: hoodAt(0), was: { hood: [0, 8.71, 3.13] } },
-  ] },
+  closeHood: { name: 'Close the hood', steps: hoodDown },
+  closeHoodOn: { name: 'Close the hood', safety: ['selfStart', 'running'], steps: hoodDown },
   removeAirFilter: { name: 'Take the old filter out', safety: ['highVoltage', 'openEngine'], steps: [
     { part: 'airFlowPlug', do: 'Press the tab and pull the connector off the air flow meter.', tools: [], stuck: ['Pull on the plug, not on the wires.'], view: plug, motion: pull([0, .1, -.06], [-.1, .9, .3]), removes: ['airFlowPlug'], was: { airFlowPlug: [-0.92, 8.55, 3.71] } },
     { part: 'airHoseClampScrew', do: 'Loosen the clamp of the air hose at the cap. It stays on the hose.', tools: ['phillips'], view: plug, motion: { kind: 'turn', deg: 360 }, was: { airHoseClampScrew: [-1.18, 7.94, 4.33] } },
