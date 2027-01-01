@@ -1,6 +1,6 @@
-// The turbocharger jobs. Their steps are in procedures.js next to this file, and in ../access/ and ../service/. The jobs with versions are in checks.js.
-export const turbosOff = ['parkTruck', 'disconnectBattery', 'engineCoverOff', 'drainCoolant', 'raiseFront', 'shieldsOff', 'wheelWellOpenLeft', 'wheelWellOpenRight', 'outletPipeOff', 'airPipesOffLeft', 'airPipesOffRight', 'yPipeOff', 'compressorAside', 'starterOff', 'turboOffLeft', 'turboOffRight'];
-export const turbosOn = ['turboOnLeft', 'turboOnRight', 'starterOn', 'compressorBack', 'yPipeOn', 'drainEngineOil', 'swapOilFilter', 'airPipesOnLeft', 'airPipesOnRight', 'outletPipeOn', 'wheelWellCloseLeft', 'wheelWellCloseRight', 'shieldsOn', 'lowerFront', 'fillEngineOil', 'engineCoverOn', 'connectBattery', 'oilFirst', 'fillCoolant', 'leakCheck'];
+// The turbocharger jobs. Their steps are in procedures.js next to this file, and in ../access/, ../service/ and ../cooling/. The jobs with versions are in checks.js.
+export const turbosOff = ['parkTruck', 'disconnectBattery', 'engineCoverOff', 'drainCoolant', 'raiseFront', 'shieldsOff', 'wheelWellOpenLeft', 'wheelWellOpenRight', 'outletPipeOff', 'airPipesOffLeft', 'airPipesOffRight', 'yPipeOff', 'driveBeltOff', 'compressorAside', 'starterOff', 'turboOffLeft', 'turboOffRight'];
+export const turbosOn = ['turboOnLeft', 'turboOnRight', 'starterOn', 'yPipeOn', 'compressorBack', 'driveBeltOn', 'drainEngineOil', 'swapOilFilter', 'airPipesOnLeft', 'airPipesOnRight', 'outletPipeOn', 'wheelWellCloseLeft', 'wheelWellCloseRight', 'shieldsOn', 'lowerFront', 'fillEngineOil', 'engineCoverOn', 'connectBattery', 'oilFirst', 'fillCoolant', 'leakCheck'];
 const files = ['turbos', 'manifolds', 'exhaust'];
 export default {
   turboCoolantLines: {

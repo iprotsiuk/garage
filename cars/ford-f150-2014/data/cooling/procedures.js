@@ -6,6 +6,13 @@ const out = [[0, 0, .1], [0, .8, 2.4]], catchIt = 'Hold rags below. Some coolant
 // both seen from the front of the truck
 const pumpOrder = ['Order', 'Left, right, neck, bottom right, top right, bottom left, top left'], housingOrder = ['Order', 'Top, bottom left, middle, right end'];
 
+// the accessory belt, for the jobs below
+const photo = { part: 'accessoryBelt', do: 'Take a photo of the way the belt runs.', tools: ['phone'], view: beltView, was: { accessoryBelt: [1.15, 7.16, 1.72] } },
+  slipOff = { part: 'beltTensioner', do: 'Turn the tensioner against its spring, slip the belt off one pulley and let the tensioner back slowly.', tools: ['beltTool'], stuck: ['Keep your fingers away from the belt and the pulleys.'], view: beltView, motion: { kind: 'turn', deg: 30 }, was: { beltTensioner: [1.81, 6.72, 1.44] } },
+  beltOut = { part: 'accessoryBelt', do: 'Take the belt out.', tools: [], stuck: ['Look at the ribs. Replace the belt if it has cracks, or oil or coolant on it.'], view: beltView, motion: pull(ahead), removes: ['accessoryBelt'], was: { accessoryBelt: [1.15, 7.16, 1.72] } },
+  beltLaid = { part: 'accessoryBelt', do: 'Lay the belt around the pulleys as on your photo.', tools: ['phone'], view: beltView, motion: fit(ahead), fits: ['accessoryBelt'], was: { accessoryBelt: [1.15, 7.16, 1.72] } },
+  slipOn = { part: 'beltTensioner', do: 'Turn the tensioner, slip the belt over the last pulley and let the tensioner back slowly. Every rib must sit in its groove.', tools: ['beltTool', 'flashlight'], view: beltView, motion: { kind: 'turn', deg: 30 }, was: { beltTensioner: [1.81, 6.72, 1.44] } };
+
 export default {
   coverBelts: {
     name: 'Cover the belts',
@@ -15,22 +22,24 @@ export default {
     name: 'Uncover the belts',
     steps: [{ part: 'accessoryBelt', do: 'Take the plastic off both belts.', tools: ['flashlight'], stuck: ['Look for bits of tape and plastic between the pulleys.'], view: beltView, was: { accessoryBelt: [1.15, 7.16, 1.72] } }],
   },
+  driveBeltOff: { name: 'Take the accessory belt off', safety: ['cold'], steps: [photo, slipOff, beltOut] },
+  driveBeltOn: { name: 'Fit the accessory belt', steps: [beltLaid, slipOn] },
   beltOff: {
-    name: 'Take the accessory belt off', safety: ['cold'],
+    name: 'Loosen the pump pulley and take the accessory belt off', safety: ['cold'],
     steps: [
-      { part: 'accessoryBelt', do: 'Take a photo of the way the belt runs.', tools: ['phone'], view: beltView, was: { accessoryBelt: [1.15, 7.16, 1.72] } },
+      photo,
       { part: 'waterPumpPulleyBolts', do: 'Loosen the pulley bolts half a turn while the belt still holds the pulley.', tools: ['sockets', 'ratchet'], specs: [['Count', '4']], view: pump, motion: off, was: { waterPumpPulleyBolts: [0, 8.15, 1.59] } },
-      { part: 'beltTensioner', do: 'Turn the tensioner against its spring, slip the belt off one pulley and let the tensioner back slowly.', tools: ['beltTool'], stuck: ['Keep your fingers away from the belt and the pulleys.'], view: beltView, motion: { kind: 'turn', deg: 30 }, was: { beltTensioner: [1.81, 6.72, 1.44] } },
-      { part: 'accessoryBelt', do: 'Take the belt out.', tools: [], stuck: ['Look at the ribs. Replace the belt if it has cracks, or oil or coolant on it.'], view: beltView, motion: pull(ahead), removes: ['accessoryBelt'], was: { accessoryBelt: [1.15, 7.16, 1.72] } },
+      slipOff,
+      beltOut,
       { part: 'acBelt', do: 'Cover the A/C belt with a plastic bag, so that no coolant gets on it.', tools: ['tape'], view: V([-4, 7, 14], [-1.1, 6.2, 1.3]), was: { acBelt: [-1.14, 6.28, 1.3] } },
     ],
   },
   beltOn: {
-    name: 'Fit the accessory belt',
+    name: 'Fit the accessory belt and tighten the pump pulley',
     steps: [
       { part: 'acBelt', do: 'Take the plastic off the A/C belt.', tools: ['flashlight'], view: V([-4, 7, 14], [-1.1, 6.2, 1.3]), was: { acBelt: [-1.14, 6.28, 1.3] } },
-      { part: 'accessoryBelt', do: 'Lay the belt around the pulleys as on your photo.', tools: ['phone'], view: beltView, motion: fit(ahead), fits: ['accessoryBelt'], was: { accessoryBelt: [1.15, 7.16, 1.72] } },
-      { part: 'beltTensioner', do: 'Turn the tensioner, slip the belt over the last pulley and let the tensioner back slowly. Every rib must sit in its groove.', tools: ['beltTool', 'flashlight'], view: beltView, motion: { kind: 'turn', deg: 30 }, was: { beltTensioner: [1.81, 6.72, 1.44] } },
+      beltLaid,
+      slipOn,
       { part: 'newPumpPulleyBolts', do: 'Tighten the pulley bolts while the belt holds the pulley.', tools: ['sockets', 'torqueFt'], specs: [['Torque', '18 ft-lb (25 N·m)', 'check']], stuck: ['If the sheet in the pump kit gives another torque, use that one.'], view: pump, motion: on, was: { newPumpPulleyBolts: [0, 8.15, 1.59] } },
     ],
   },

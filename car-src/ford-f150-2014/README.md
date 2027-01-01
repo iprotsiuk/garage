@@ -43,7 +43,7 @@ From the repo's folder, with `pip install bpy` (5.3). Each script writes its fil
 | Oil 6.0 qt (5.6 L) 5W-30, drain plug 20 ft-lb, filter 44 in-lb and then 180° | Manual, Engine Mechanical, 3.5L GTDI |
 | Turbocharger, oil and coolant line, fitting, adapter, manifold stud and nut torques, their order, what to use once, A/C compressor bolts | Manual, Blowers, Superchargers & Turbochargers, and Engine Mechanical, 3.5L GTDI |
 | Charge air pipes, clamps, bracket | Manual, Intake Air Distribution System |
-| Y-pipe, exhaust clamp, crossmember, transmission mount | Manual, Exhaust System |
+| Y-pipe, exhaust clamp, transmission mount, crossmember 66 ft-lb | Manual, Exhaust System and Turbochargers. The engine and frame chapters give 75 and 76 ft-lb for the crossmember nuts |
 | Spark plugs 133 in-lb, coil bolts 62 in-lb, gap | Manual, Engine Ignition System, 3.5L GTDI, Engine Mechanical, and Common Specifications & Procedures |
 | Vacuum pump, its sealant and the 10 minutes, master cylinder nuts 18 ft-lb | Manual, Power Brake Actuation, and the hydraulic brake chapter |
 | Starter, battery cables and grounds, steering shaft bolt | Manual, Starting System, Battery (Battery Cables - 3.5L GTDI), and Steering Column |

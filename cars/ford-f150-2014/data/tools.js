@@ -1,7 +1,7 @@
 // The tools that the steps use. Common ones come from the list all cars share (cars/shared/tools.js): put their ids in `use`. Others go below.
 import known from '../../shared/tools.js';
 
-const use = ['ratchet', 'extension', 'breakerBar', 'sparkSocket', 'torqueFt', 'torqueIn', 'clampPliers', 'pliers', 'needlePliers', 'flatSmall', 'trimTool', 'scraper', 'filterWrench', 'chocks2', 'funnel', 'wireBrush', 'phone', 'flashlight', 'strongWire', 'tape', 'rags', 'lintCloth', 'gloves', 'workGloves', 'glasses', 'helper', 'paintMarker', 'extinguisher'];
+const use = ['ratchet', 'extension', 'breakerBar', 'sparkSocket', 'torqueFt', 'torqueIn', 'clampPliers', 'pliers', 'needlePliers', 'sideCutters', 'flatSmall', 'trimTool', 'scraper', 'filterWrench', 'chocks2', 'funnel', 'wireBrush', 'phone', 'flashlight', 'strongWire', 'tape', 'rags', 'lintCloth', 'gloves', 'workGloves', 'glasses', 'helper', 'paintMarker', 'extinguisher'];
 export default {
   ...Object.fromEntries(use.map(id => [id, known[id]])),
   sockets: { name: 'Metric socket set' },
@@ -18,6 +18,7 @@ export default {
   airBlower: { name: 'Compressed air' },
   truckJack: { name: 'Floor jack, 3 tons or more' },
   truckStands: { name: '2 jack stands, 3 tons or more' },
+  cableTie: { name: 'Strong cable tie' },
   transJack: { name: 'Transmission jack' },
   oilDrainPan: { name: 'Drain pan, 8 qt or more' },
   coolantPan: { name: 'Clean drain pan, 5 gal or more' },
