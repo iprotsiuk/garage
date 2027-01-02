@@ -9,7 +9,7 @@ export const JOINED = 2;
 const WIDE = 256, ROW = 6, SIZE = 3e5; // meshes per line of the table, texels per mesh, and vertices per buffer, so that filling one takes no longer than a picture
 // a material's values in the table: name, type, where it is, what has to be defined for it
 const VALUES = [['diffuse', 'vec3', 'A.rgb'], ['roughness', 'float', 'A.a'], ['metalness', 'float', 'B.r'], ['normalScale', 'vec2', 'B.gb', 'USE_NORMALMAP'], ['clearcoat', 'float', 'B.a', 'USE_CLEARCOAT'], ['clearcoatRoughness', 'float', 'C.r', 'USE_CLEARCOAT'], ['specularIntensity', 'float', 'C.g', 'USE_SPECULAR']];
-const values = b => [...b.color.toArray(), b.roughness, b.metalness, b.normalScale.x, b.normalScale.y, b.clearcoat || 0, b.clearcoatRoughness || 0, b.specularIntensity ?? 1, 0, 0];
+const values = b => [...b.color.toArray(), b.roughness, b.metalness, b.normalScale.x, b.normalScale.y, b.clearcoat || 0, b.clearcoatRoughness || 0, b.specularIntensity ?? 1, 0, 0]; // the first 0: is the inside drawn by slice.js instead?
 // everything else about two materials has to be the same
 const differs = new Set(['color', 'vertexColors', '_clearcoat', 'uuid', 'id', 'name', 'version', 'userData', ...VALUES.map(v => v[0])]);
 const kind = b => [b.clearcoat > 0, ...Object.keys(b).filter(k => !differs.has(k) && typeof b[k] !== 'function').map(k => b[k]?.isTexture ? b[k].uuid : b[k]?.isColor ? b[k].getHex() : JSON.stringify(b[k]))].join();
@@ -32,7 +32,7 @@ function look(base, table) {
     const vary = 'varying vec4 lookA, lookB, lookC;\n', when = (on, s) => on ? `#ifdef ${on}\n${s}\n#endif\n` : s + '\n'; ao(sh);
     place(sh, table, ['A', 'B', 'C'].map((c, i) => `\nlook${c} = texelFetch(table, row + ivec2(${3 + i}, 0), 0);`).join('')); sh.vertexShader = vary + sh.vertexShader;
     let f = sh.fragmentShader.replace('#include <normalmap_pars_fragment>', THREE.ShaderChunk.normalmap_pars_fragment); for (const [name, type] of VALUES) f = f.replace(`uniform ${type} ${name};`, `${type} ${name};`);
-    sh.fragmentShader = vary + f.replace('void main() {', 'void main() {\n' + VALUES.map(([name, , from, on]) => when(on, `${name} = look${from};`)).join(''));
+    sh.fragmentShader = vary + f.replace('void main() {', 'void main() {\n#if NUM_CLIPPING_PLANES > 0\nif (!gl_FrontFacing && lookC.b > .5) discard;\n#endif\n' + VALUES.map(([name, , from, on]) => when(on, `${name} = look${from};`)).join(''));
   };
   return m;
 }
@@ -52,7 +52,7 @@ export function joiner(renderer, scene, root, camera) {
   const known = new Set(), entries = [], stands = new Map(), batches = [], queue = []; const table = { value: null }; let timer = 0, making = 0, life = 0;
   const planes = new THREE.Frustum(), M = new THREE.Matrix4(), S = new THREE.Sphere();
   // a mesh's row in the table, and the ball around it
-  function write(e) { const { data } = table.value.image, m = e.m, w = m.matrixWorld.elements, i = e.row * ROW * 4; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) data[i + r * 4 + c] = w[c * 4 + r]; data.set(values(m.userData.base), i + 12); S.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld); e.x = S.center.x; e.y = S.center.y; e.z = S.center.z; e.r = S.radius; e.unit = Math.hypot(w[0], w[1], w[2]) / 32767; table.value.needsUpdate = true; }
+  function write(e) { const { data } = table.value.image, m = e.m, w = m.matrixWorld.elements, i = e.row * ROW * 4; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) data[i + r * 4 + c] = w[c * 4 + r]; data.set(values(m.userData.base), i + 12); data[i + 22] = +!!m.userData.filled; S.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld); e.x = S.center.x; e.y = S.center.y; e.z = S.center.z; e.r = S.radius; e.unit = Math.hypot(w[0], w[1], w[2]) / 32767; table.value.needsUpdate = true; }
   const stood = (o, s) => o.position.equals(s.p) && o.quaternion.equals(s.q) && o.scale.equals(s.s), stand = (o, s) => { s.p.copy(o.position); s.q.copy(o.quaternion); s.s.copy(o.scale); };
   // three.js works out the place of every object again for each picture. Here only what has moved gets a new one, once all objects are known
   const all = root.updateMatrixWorld; scene.matrixAutoUpdate = false; root.updateMatrixWorld = force => { if (force || stands.size !== root.children.length) all.call(root, force); };
@@ -99,6 +99,8 @@ export function joiner(renderer, scene, root, camera) {
       for (const list of kinds.values()) { let part = [], n = 0; for (const e of list) { const c = e.m.geometry.attributes.position.count; if (part.length && n + c > SIZE) { queue.push(part); part = []; n = 0; } part.push(e); n += c; } queue.push(part); }
       build();
     },
+    // a mesh is `filled` from now on
+    rewrite(m) { const e = entries.find(e => e.m === m); if (e) write(e); },
     // who is drawn from here in this picture. Meshes on layer 0 are up for it; `apart` says which draw themselves all the same
     update(shadows, apart) {
       for (const [o, s] of stands) if (!stood(o, s)) { stand(o, s); o.updateMatrixWorld(true); for (const e of s.list) write(e); }

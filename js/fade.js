@@ -1,5 +1,6 @@
 // What is in the way: every mesh gets a thin cloud of points on its surface, so a whole engine bay can be checked in about a millisecond.
 import { THREE } from './scene.js';
+import { gone } from './slice.js';
 
 // points spread evenly over a mesh, in world units; s is the gap between them
 export function cloud(m) {
@@ -28,7 +29,7 @@ export function aim(camera) { e = mat.multiplyMatrices(camera.projectionMatrix, 
 export function keep(clouds) {
   let total = 0, i = 0; for (const c of clouds) total += c.n; const gap = Math.max(1, total / MAX); nT = 0;
   for (const c of clouds) for (let k = 0; k < c.n; k++, i++) {
-    if (nT >= MAX || i % gap >= 1) continue; const p = c.p, j = k * 3, x = p[j], y = p[j + 1], z = p[j + 2], w = e[3] * x + e[7] * y + e[11] * z + e[15]; if (w < .02) continue;
+    if (nT >= MAX || i % gap >= 1) continue; const p = c.p, j = k * 3, x = p[j], y = p[j + 1], z = p[j + 2], w = e[3] * x + e[7] * y + e[11] * z + e[15]; if (w < .02 || gone(x, y, z)) continue;
     const X = (e[0] * x + e[4] * y + e[8] * z + e[12]) / w * wide, Y = (e[1] * x + e[5] * y + e[9] * z + e[13]) / w; if (Math.abs(X) > wide || Math.abs(Y) > 1) continue;
     tx[nT] = X; ty[nT] = Y; tz[nT++] = w;
   }
@@ -40,7 +41,7 @@ function frameIt() { lo[0] = lo[1] = 9; hi[0] = hi[1] = -9; for (let k = 0; k < 
 function scan(c, gap) {
   const p = c.p, s = c.s * .65 * f; let near = Infinity;
   for (let j = 0; j < c.n * 3; j += 3) {
-    const x = p[j], y = p[j + 1], z = p[j + 2], w = e[3] * x + e[7] * y + e[11] * z + e[15]; if (w < .01) continue;
+    const x = p[j], y = p[j + 1], z = p[j + 2], w = e[3] * x + e[7] * y + e[11] * z + e[15]; if (w < .01 || gone(x, y, z)) continue;
     const X = (e[0] * x + e[4] * y + e[8] * z + e[12]) / w * wide, Y = (e[1] * x + e[5] * y + e[9] * z + e[13]) / w, r = s / w;
     if (w < near && Math.abs(X) < wide + r && Math.abs(Y) < 1 + r) near = w;
     if (!nT || X < lo[0] - r || X > hi[0] + r || Y < lo[1] - r || Y > hi[1] + r) continue;
@@ -58,16 +59,16 @@ export const covered = () => nT ? seen / nT : 0;
 // depth of the nearest of these under a point on screen
 export function depth(clouds, x, y, best) {
   for (const c of clouds) { const p = c.p, s = c.s * .75 * f;
-    for (let j = 0; j < c.n * 3; j += 3) { const w = e[3] * p[j] + e[7] * p[j + 1] + e[11] * p[j + 2] + e[15]; if (w < .02 || w >= best) continue;
+    for (let j = 0; j < c.n * 3; j += 3) { const w = e[3] * p[j] + e[7] * p[j + 1] + e[11] * p[j + 2] + e[15]; if (w < .02 || w >= best || gone(p[j], p[j + 1], p[j + 2])) continue;
       const X = (e[0] * p[j] + e[4] * p[j + 1] + e[8] * p[j + 2] + e[12]) / w * wide - x * wide, Y = (e[1] * p[j] + e[5] * p[j + 1] + e[9] * p[j + 2] + e[13]) / w - y; if (X * X + Y * Y < (s / w) ** 2) best = w; } }
   return best;
 }
 
 // one material for everything faint, fainter still in front of the selected part (`mid` away): clear faces, thin edges, no textures. It is drawn front to back and writes depth, so only the nearest faint surface shows
 export function glass() {
-  const m = new THREE.ShaderMaterial({ uniforms: { k: { value: 1 }, ink: { value: new THREE.Color(1, 1, 1) }, face: { value: .05 }, edge: { value: .5 }, mid: { value: 0 } }, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
-    vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
-    fragmentShader: 'uniform float k,face,edge,mid;uniform vec3 ink;varying vec3 n,v;void main(){float r=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(ink,mix(.55,(face+edge*r*r*r)*(mid>0.?mix(.22,1.,smoothstep(.6,1.05,v.z/mid)):1.),k));}' });
+  const m = new THREE.ShaderMaterial({ uniforms: { k: { value: 1 }, ink: { value: new THREE.Color(1, 1, 1) }, face: { value: .05 }, edge: { value: .5 }, mid: { value: 0 } }, side: THREE.DoubleSide, clipping: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: '#include <clipping_planes_pars_vertex>\nvarying vec3 n,v;void main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-mvPosition.xyz;gl_Position=projectionMatrix*mvPosition;\n#include <clipping_planes_vertex>\n}',
+    fragmentShader: '#include <clipping_planes_pars_fragment>\nuniform float k,face,edge,mid;uniform vec3 ink;varying vec3 n,v;void main(){\n#include <clipping_planes_fragment>\nfloat r=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(ink,mix(.55,(face+edge*r*r*r)*(mid>0.?mix(.22,1.,smoothstep(.6,1.05,v.z/mid)):1.),k));}' });
   m.tell = function () { m.uniforms.k.value = this.userData.k; m.uniformsNeedUpdate = true; };
   return m;
 }
