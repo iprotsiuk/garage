@@ -7,6 +7,7 @@ import { unseen } from './unseen.js';
 import { joiner, JOINED } from './join.js';
 import { openings } from './opens.js';
 import { layout } from './apart.js';
+import { cutter, cutAway } from './slice.js';
 import { bodyPanels, hood, opens, together, isWiring } from './car.js';
 
 const V = a => new THREE.Vector3(...a);
@@ -158,8 +159,12 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   const onBody = () => { const id = step?.part || focus?.id; return !!id && list(id).some(n => shell.has(n)); }, stripped = () => bare && !onBody();
   const mine = n => !!sel && list(sel.id).includes(n) || !!pre && list(pre.id).includes(n);
   const shown = n => mine(n) || need.has(n) && !away?.has(n) || !away?.has(n) && !gone.has(n) && !(lid.has(n) && lidOff()) && !(stripped() && shell.has(n) && !stay.has(n)) && (away || trace && stay.has(n) || !spare(n)); // a spare part is not on the car until a step fits it
+  // ---- the car cut open, see slice.js. The shadow of what is cut away would lie on all that is inside, so there is none
+  const slicer = cutter(renderer, scene, function* () { for (const n in nodes) if (nodes[n].visible && !nodes[n].fade.k) for (const m of nodes[n].meshes) if (m.visible && !m.userData.thin && m.layers.mask !== 2) yield m; }, acceleratedRaycast, m => joined.rewrite(m));
+  // what a ray meets, without what is cut away
+  const meets = (ray, list) => { const hits = ray.intersectObjects(list, false); return slicer.now ? hits.filter(h => !cutAway(h.point)) : hits; };
   // bring every object in line with what is hidden and faint; `now` skips the fade
-  let dark = false; const sun = scene.children.find(o => o.isLight && o.castShadow), daylight = () => { const k = split.glow = split.lit + ((split.far ? 1 : 0) - split.lit) * ease(split.k); sun.shadow.intensity = 1 - k; scene.environmentIntensity = dark ? .17 : lone() ? 2.2 : 1.15 + .55 * k; };
+  let dark = false; const sun = scene.children.find(o => o.isLight && o.castShadow), daylight = () => { const k = split.glow = split.lit + ((split.far ? 1 : 0) - split.lit) * ease(split.k); sun.shadow.intensity = slicer.now ? 0 : 1 - k; scene.environmentIntensity = dark ? .17 : lone() ? 2.2 : 1.15 + .55 * k; };
   function settle(now) {
     fill(need, step ? [step.part, ...(step.with || []), ...(step.fits || []), ...(step.removes || [])] : focus ? [focus.id] : []); fill(gone, hidden.flatMap(kit), true); fill(stay, iso ? kit(iso) : []); if (trace && !iso) for (const n of trace) stay.add(n);
     // lines are dark on the light stage and light over dark metal
@@ -247,13 +252,13 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     later = setTimeout(() => { if (!pre || pre.free) return; const to = nudge(id); if (!to) return; pre.back ||= fly ? { p: fly.p1, a: fly.a1 } : { p: camera.position.clone(), a: controls.target.clone() }; flight(to.p, to.a, .7); pre.at = spot(id); ahead(); }, 240);
   }
   // a point on the part itself for its label, near its middle and on screen
-  function spot(id, m = parts[id].anchor && !split.far && !doors.place(list(id)[0]) ? W(parts[id].anchor, id) : middle[id]) { const cam = there(), v = new THREE.Vector3(), out = m.clone(); let best = Infinity; for (const c of of(id).flatMap(cloudsOf)) for (let i = 0; i < c.n; i++) { v.fromArray(c.p, i * 3); o1.copy(v).project(cam); const d = v.distanceToSquared(m) + (o1.z > 1 || o1.x < -.9 || o1.x > free() - .1 || Math.abs(o1.y) > .8 ? 1e4 : 0); if (d < best) { best = d; out.copy(v); } } return out; }
+  function spot(id, m = parts[id].anchor && !split.far && !doors.place(list(id)[0]) ? W(parts[id].anchor, id) : middle[id]) { const cam = there(), v = new THREE.Vector3(), out = m.clone(); let best = Infinity; for (const c of of(id).flatMap(cloudsOf)) for (let i = 0; i < c.n; i++) { v.fromArray(c.p, i * 3); if (cutAway(v)) continue; o1.copy(v).project(cam); const d = v.distanceToSquared(m) + (o1.z > 1 || o1.x < -.9 || o1.x > free() - .1 || Math.abs(o1.y) > .8 ? 1e4 : 0); if (d < best) { best = d; out.copy(v); } } return out; }
   // the same for the selected part, picked once: the nearest point that nothing solid covers. The view may turn after that, the point stays
   function seat(id, m) {
-    sel.lost = false; const near = spot(id, m), cam = there(), p = new THREE.Vector3(), own = new Set(of(id).flatMap(o => o.meshes)), list = solid(), all = of(id).flatMap(cloudsOf).flatMap(c => Array.from({ length: c.n }, (_, i) => new THREE.Vector3().fromArray(c.p, i * 3))).filter(v => { p.copy(v).project(cam); return p.z < 1 && p.x > -.9 && p.x < free() - .1 && Math.abs(p.y) < .8; }).sort((a, b) => a.distanceToSquared(near) - b.distanceToSquared(near));
-    for (let i = 0; i < all.length; i = Math.max(i + 1, Math.floor(i * 1.5))) { const hit = (sight.set(cam.position, p.copy(all[i]).sub(cam.position).normalize()), sight.intersectObjects(list, false)[0]); if (hit && own.has(hit.object)) return hit.point; }
+    sel.lost = false; const near = spot(id, m), cam = there(), p = new THREE.Vector3(), own = new Set(of(id).flatMap(o => o.meshes)), list = solid(), all = of(id).flatMap(cloudsOf).flatMap(c => Array.from({ length: c.n }, (_, i) => new THREE.Vector3().fromArray(c.p, i * 3))).filter(v => { if (cutAway(v)) return false; p.copy(v).project(cam); return p.z < 1 && p.x > -.9 && p.x < free() - .1 && Math.abs(p.y) < .8; }).sort((a, b) => a.distanceToSquared(near) - b.distanceToSquared(near));
+    for (let i = 0; i < all.length; i = Math.max(i + 1, Math.floor(i * 1.5))) { const hit = (sight.set(cam.position, p.copy(all[i]).sub(cam.position).normalize()), meets(sight, list)[0]); if (hit && own.has(hit.object)) return hit.point; }
     // big flat panels have their corners out of sight: look over the screen instead, from the middle out
-    for (const [x, y] of Array.from({ length: 80 }, (_, i) => [(i % 10 - 4.5) / 5.5, (Math.floor(i / 10) - 3.5) / 5]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))) { sight.setFromCamera(at.set(x, y), cam); const hit = sight.intersectObjects(list, false)[0]; if (hit && own.has(hit.object)) return hit.point; }
+    for (const [x, y] of Array.from({ length: 80 }, (_, i) => [(i % 10 - 4.5) / 5.5, (Math.floor(i / 10) - 3.5) / 5]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))) { sight.setFromCamera(at.set(x, y), cam); const hit = meets(sight, list)[0]; if (hit && own.has(hit.object)) return hit.point; }
     sel.lost = true; return near; // out of sight: no leader line
   }
   const peel = f => { past.push([hidden, iso]); f(); if (sel) sel.back = null; settle(); ahead(); onPeel?.(); };
@@ -337,7 +342,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   // what would be smaller than about 2 pixels is not drawn, nor what the car hides behind its own parts. For new shadows everything counts (`whole`), because light comes from elsewhere
   const ball = new THREE.Vector3(); let brisk = true;
   function tiny(whole) {
-    const hiding = brisk && !whole && inner.look(camera.position);
+    const hiding = brisk && !whole && !slicer.now && inner.look(camera.position);
     const k = canvas.clientHeight / Math.tan(camera.fov * Math.PI / 360) / 2;
     for (const n in nodes) if (nodes[n].visible) nodes[n].meshes.forEach((m, i) => m.layers.set(hiding && !driven[n] && inner.hides(n, i) || !m.userData.skin && m.userData.r * k < ball.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld).distanceTo(camera.position) ? 1 : 0));
   }
@@ -376,7 +381,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     under.intensity = Math.max(2.6 * low, 2.4 * flat); if (low || flat) { under.position.copy(camera.position); under.position.y -= 3 * low; under.target.position.copy(controls.target); }
     glass.uniforms.mid.value = sel && !lone() ? Math.max(camera.position.distanceTo(sel.pivot), pre ? camera.position.distanceTo(pre.at) : 0) : 0;
     wide.value = trace && !iso ? 1.5 * 2 * Math.tan(camera.fov * Math.PI / 360) / canvas.clientHeight : 0;
-    tiny(renderer.shadowMap.needsUpdate); joined.update(renderer.shadowMap.needsUpdate, alone);
+    tiny(renderer.shadowMap.needsUpdate); joined.update(renderer.shadowMap.needsUpdate, alone); if (slicer.update(force)) dirty = 2;
     if (sway) { const p = camera.position.clone(), q = camera.quaternion.clone(); camera.applyMatrix4(sway); renderer.render(scene, camera); camera.position.copy(p); camera.quaternion.copy(q); camera.updateMatrixWorld(); } else renderer.render(scene, camera); // while driving the body moves on its springs, so the eye moves against it
     const id = sel?.id || step?.part || focus?.id; let out = null;
     if (pre) { const a = o1.copy(pre.at).project(camera); out = { x: (a.x + 1) / 2, y: (1 - a.y) / 2, seen: a.z < 1 }; }
@@ -459,13 +464,13 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   const twice = (e, click) => { const again = tap && (click || e.target !== canvas) && e.timeStamp - tap.timeStamp < 350 && Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) < 30; tap = !again && click ? e : null; if (again && sel) frameUp(sel.id); return again; };
   addEventListener('pointerup', e => { const click = down && e.target === canvas && Math.hypot(e.clientX - down.x, e.clientY - down.y) <= slack(e); down = null; fingers.delete(e.pointerId); if (isTouch(e) && twice(e, click) || !click) return; const r = canvas.getBoundingClientRect(); pick(e.clientX - r.left, e.clientY - r.top, slack(e)); });
   addEventListener('pointercancel', e => { down = null; fingers.delete(e.pointerId); });
-  const named = o => { while (o && !nodes[o.name]) o = o.parent; return o; }; // meshes with several materials sit one level down
+  const named = o => { o = o.userData.of || o; while (o && !nodes[o.name]) o = o.parent; return o; }; // meshes with several materials sit one level down
   // nearest thing on the ray that is really there: not taken off, not see-through
   const solid = () => { const out = []; for (const n in nodes) if (nodes[n].visible && !faint(n)) for (const m of nodes[n].meshes) if (!m.userData.thin) out.push(m); return out; };
-  function strike(list) { const h = ray.intersectObjects(list, false)[0]; if (!h) return null; const n = named(h.object).name; return { id: owner[n] || null, point: h.point.clone(), node: n }; }
-  const hitNode = (x, y) => { at.set(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2); ray.setFromCamera(at, camera); const h = ray.intersectObjects(solid(), false)[0]; return h ? named(h.object).name : null; };
+  function strike(list) { const h = meets(ray, list)[0]; if (!h) return null; const n = named(h.object).name; return { id: owner[n] || null, point: h.point.clone(), node: n }; }
+  const hitNode = (x, y) => { at.set(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2); ray.setFromCamera(at, camera); const h = meets(ray, [...solid(), ...slicer.list])[0]; return h ? named(h.object).name : null; };
   function under0(x, y, near = 4) {
-    const list = solid(), cast = (dx, dy) => { at.set((x + dx) / canvas.clientWidth * 2 - 1, 1 - (y + dy) / canvas.clientHeight * 2); ray.setFromCamera(at, camera); return strike(list); };
+    const list = [...solid(), ...slicer.list], cast = (dx, dy) => { at.set((x + dx) / canvas.clientWidth * 2 - 1, 1 - (y + dy) / canvas.clientHeight * 2); ray.setFromCamera(at, camera); return strike(list); };
     let hit = cast(0, 0);
     // thin hoses are hard to hit: look a little around the pointer before settling for a panel or nothing
     if (!hit?.id || panels.has(hit.id)) for (const [dx, dy] of [[near, 0], [-near, 0], [0, near], [0, -near]]) { const h = cast(dx, dy); if (h?.id && !panels.has(h.id)) { hit = h; break; } }
@@ -495,7 +500,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
       const dir = d.clone().normalize(), p = a.clone().addScaledVector(dir, r), block = new Map(); let seen = 0;
       for (const q of pts) {
         const to = q.clone().sub(p), L = to.length(); sight.set(p, to.normalize()); sight.far = L - .06; let clear = true;
-        for (const h of sight.intersectObjects(list, false)) { const o = named(h.object), k = o && owner[o.name]; if (!o?.visible || k === id) continue; clear = false; if (k) block.set(k, (block.get(k) || 0) + 1); }
+        for (const h of meets(sight, list)) { const o = named(h.object), k = o && owner[o.name]; if (!o?.visible || k === id) continue; clear = false; if (k) block.set(k, (block.get(k) || 0) + 1); }
         seen += clear;
       }
       sight.far = Infinity; const score = seen / pts.length - block.size * .02 + (d === now ? .15 : 0);
@@ -509,7 +514,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     const cam = there(), list = solid(), p = new THREE.Vector3(), pts = samples(id), px = size[id] / (2 * middle[id].distanceTo(cam.position) * Math.tan(cam.fov * Math.PI / 360)) * canvas.clientHeight;
     const seen = pts.filter(q => {
       p.copy(q).project(cam); if (p.z > 1 || p.x < -.95 || p.x > free() || Math.abs(p.y) > .95) return false;
-      const to = q.clone().sub(cam.position), L = to.length(); sight.set(cam.position, to.normalize()); sight.far = L - .06; const hits = sight.intersectObjects(list, false); sight.far = Infinity;
+      const to = q.clone().sub(cam.position), L = to.length(); sight.set(cam.position, to.normalize()); sight.far = L - .06; const hits = meets(sight, list); sight.far = Infinity;
       return !hits.some(h => { const o = named(h.object); return o?.visible && owner[o.name] !== id; });
     });
     return px > 20 && seen.length >= pts.length * .3;
@@ -573,6 +578,12 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     },
     // the whole car, each part a way off from the next. 0 puts it together. The view stays on the same side and keeps all of it in the picture
     apart(far) { if (far && work) return; const was = split.far; if (was && far) spread(far, .2, true); else spread(far); if (!was !== !far) go({ look: (fly ? fly.p1.clone().sub(fly.a1) : camera.position.clone().sub(controls.target)).toArray(), clear: 90, room: .07, get fit() { return Object.keys(nodes).filter(n => nodes[n].visible); } }); }, isApart: () => split.far,
+    // cut along `axis` at `at`, with what lies on `side` of it on show: see slice.js. null: whole again. The view stays where it is. No coarser shapes meanwhile, the cut has to fit them
+    slice(s) { const was = !slicer.now; slicer.set(s); joined.coarse = !s; if (was !== !s) daylight(); dirty = 3; look = true; },
+    // is nothing left of this part?
+    isCutAway: id => !!slicer.now && of(id).flatMap(cloudsOf).every(c => { for (let i = 0; i < c.n; i++) if (!cutAway(o1.fromArray(c.p, i * 3))) return false; return true; }),
+    // how far the cut can go that way, where it starts (through the middle, the front axle or the seats) and where the eye is
+    sliceRange(axis) { const b = new THREE.Box3(); root.updateMatrixWorld(true); for (const n in nodes) if (nodes[n].visible) b.expandByObject(nodes[n]); const from = b.min[axis], to = b.max[axis]; return { from, to, at: axis === 'y' ? from + (to - from) * .45 : .02, eye: camera.position[axis] }; },
     hold() { moved = true; }, // no more fitting the car into the picture while the rest of it loads
     largest, inSight,
     recentre() { if (last) go(last); }, redraw() { dirty = Math.max(dirty, 1); },
