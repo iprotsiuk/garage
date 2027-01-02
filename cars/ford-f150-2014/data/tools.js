@@ -43,4 +43,5 @@ export default {
   coolerTool: { name: 'Disconnect tool for transmission cooler lines' },
   pin4: { name: 'Retainer pin for the parking brake, 4 mm (0.15 in) thick and 6 in (150 mm) long' },
   heater: { name: 'Induction heater' },
+  sealDrivers: { name: 'Seal drivers: Ford 205-153 handle with 205-142 for the solenoid seals, and 303-1247 for the spark plug tube seals, or equal' },
 };

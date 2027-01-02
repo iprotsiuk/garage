@@ -4,5 +4,6 @@ import turbos from './turbos/procedures.js';
 import cooling from './cooling/procedures.js';
 import service from './service/procedures.js';
 import cab from './cab/procedures.js';
+import timing from './timing/procedures.js';
 
-export default { ...access, ...turbos, ...cooling, ...service, ...cab };
+export default { ...access, ...turbos, ...cooling, ...service, ...cab, ...timing };
