@@ -253,7 +253,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     sel.lost = false; const near = spot(id, m), cam = there(), p = new THREE.Vector3(), own = new Set(of(id).flatMap(o => o.meshes)), list = solid(), all = of(id).flatMap(cloudsOf).flatMap(c => Array.from({ length: c.n }, (_, i) => new THREE.Vector3().fromArray(c.p, i * 3))).filter(v => { p.copy(v).project(cam); return p.z < 1 && p.x > -.9 && p.x < free() - .1 && Math.abs(p.y) < .8; }).sort((a, b) => a.distanceToSquared(near) - b.distanceToSquared(near));
     for (let i = 0; i < all.length; i = Math.max(i + 1, Math.floor(i * 1.5))) { const hit = (sight.set(cam.position, p.copy(all[i]).sub(cam.position).normalize()), sight.intersectObjects(list, false)[0]); if (hit && own.has(hit.object)) return hit.point; }
     // big flat panels have their corners out of sight: look over the screen instead, from the middle out
-    for (const [x, y] of Array.from({ length: 80 }, (_, i) => [(i % 10 - 4.5) / 5.5, (Math.floor(i / 10) - 3.5) / 5]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))) { sight.setFromCamera(at.set(x, y), cam); const hit = sight.intersectObjects(list, false)[0]; if (hit && own.has(hit.object)) return hit.point; }
+    for (const [x, y] of Array.from({ length: 80 }, (_, i) => [(i % 10 - 4.5) / 5.5, (Math.floor(i / 10) - 3.5) / 5]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))) { if (x > free()) continue; sight.setFromCamera(at.set(x, y), cam); const hit = sight.intersectObjects(list, false)[0]; if (hit && own.has(hit.object)) return hit.point; }
     sel.lost = true; return near; // out of sight: no leader line
   }
   const peel = f => { past.push([hidden, iso]); f(); if (sel) sel.back = null; settle(); ahead(); onPeel?.(); };
