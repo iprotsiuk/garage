@@ -258,6 +258,8 @@ RIM_IN, RIM_OUT = -1.0, 1.08
 COVER_BOLTS = {1: [(RIM_IN, z) for z in (.56, -.25, -1.45, -2.42, -3.42)] + [(.1, .87)] + [(RIM_OUT, z) for z in (.62, -.24, -1.29, -2.36, -3.42)],
                -1: [(RIM_IN, z) for z in (.58, -.14, -1.22, -2.3, -3.42)] + [(.1, .87), (.1, -3.56)] + [(RIM_OUT, z) for z in (.61, -.13, -1.24, -2.14, -3.42)]}
 PUMP_N, PUMP_Z = -.5, -2.12                                  # the fuel pump on the left cover, between cylinders 5 and 6
+VCT_N, VCT_Z, VCT_H = (-.22, .22), .36, 4.0                 # the camshaft timing solenoids, intake toward the valley: across the bank, forward, and the middle of their cans
+CMP_N, CMP_Z = (-.5, .45), -3.3                              # the camshaft sensors at the rear of the right cover
 for s, side in SIDES:
     up, out = bank_dir(s, 1, 0), bank_dir(s, 0, 1)
     main = slab(s, 2.25, SEAT, -.86, .86, -3.6, .0, cast, .05)
@@ -272,7 +274,11 @@ for s, side in SIDES:
     webs = [slab(s, 3.18, 3.42, .84, 1.0, z - .03, z + .03, cast, .02) for z in np.arange(-3.3, -.1, .35)] + [slab(s, 2.3, 3.45, -.96, -.84, z - .035, z + .035, cast, .02) for z in (-3.35, -2.12, -1.08, -.12)]
     webs += [boss(bank(s, 3.3, 1.03, z), out, .09, .2, hole=.045) for z in (-2.95, -1.55, -.2)]
     rear = [slab(s, 2.3, 3.45, -.5, .6, -3.64, -3.58, cast), slab(s, 2.4, 3.3, .1, .18, -3.68, -3.6, cast, .02), boss(bank(s, 2.55, .3, -3.68), (0, 0, -1), .13, .1)]
-    put('head' + side, main, pad, slab(s, 2.25, 2.37, -.92, 1.04, -3.6, .0, cast, .03), slab(s, 3.38, SEAT, -.95, 1.04, -3.6, .0, cast, .03), *ports, *webs, *rear, twin=False)
+    # the cap at the front of the camshafts carries the bores of the two timing solenoids
+    carrier = slab(s, SEAT - .02, VCT_H + .12, -.45, .45, VCT_Z - .64, VCT_Z - .17, cast, .04)
+    for n in VCT_N:
+        cut(carrier, rod(bank(s, VCT_H, n, VCT_Z - .1), bank(s, VCT_H, n, VCT_Z - .7), .088, cast, 20), first='MANIFOLD')
+    put('head' + side, main, pad, carrier, slab(s, 2.25, 2.37, -.92, 1.04, -3.6, .0, cast, .03), slab(s, 3.38, SEAT, -.95, 1.04, -3.6, .0, cast, .03), *ports, *webs, *rear, twin=False)
 
     # ---- the cover: a low dome over the camshafts and a tall box in front, over the timing chain
     def dome(z0, z1, top, n0, n1, r, lean=.0):
@@ -284,24 +290,47 @@ for s, side in SIDES:
     for z in CYL:                                            # a collar around each coil, and the channel its plug lies in
         shell_ += [rod(bank(s, 3.7, 0, z), bank(s, COIL, 0, z), .31, plastic, 32), slab(s, 3.7, COIL - .05, .0, .8, z - .21, z + .21, plastic, .08)]
     if s > 0:                                                # the seat of the fuel pump
-        shell_.append(flange(bank(s, TOP - .1, PUMP_N, PUMP_Z), up, (0, 0, 1), [(0, .4), (0, -.4), (.14, 0), (-.14, 0)], .2, .14, plastic))
+        shell_.append(flange(bank(s, TOP - .1, PUMP_N, PUMP_Z), up, (0, 0, 1), [(0, .4), (0, -.4), (.14, 0), (-.14, 0)], .2, .12, plastic))
+        for o in shell_:                                     # the bore of the pump's tappet
+            cut(o, rod(bank(s, TOP - .6, PUMP_N, PUMP_Z), bank(s, TOP + .3, PUMP_N, PUMP_Z), .12, plastic, 24), first='MANIFOLD')
     for z in CYL:
         for o in shell_:
             cut(o, rod(bank(s, 3.0, 0, z), bank(s, 5, 0, z), .19, plastic, 24), first='MANIFOLD')
+    for o in shell_:                                         # hollow over the solenoids and their cap, with a hole for each connector
+        cut(o, slab(s, SEAT - .1, 4.22, -.47, .47, VCT_Z - .7, VCT_Z + .32, plastic, .02), first='MANIFOLD')
+        for n in VCT_N:
+            cut(o, rod(bank(s, 4.1, n, VCT_Z), bank(s, 4.7, n, VCT_Z), .095, plastic, 24), first='MANIFOLD')
     fine = [slab(s, 3.58, 3.78, *q, z - .018, z + .018, plastic, .01) for q in ((-1.0, -.84), (.9, 1.07)) for z in np.arange(-3.3, .8, .19)]
     fine += [slab(s, 3.58, 3.78, n - .018, n + .018, *q, plastic, .005) for q in ((.8, .88), (-3.6, -3.52)) for n in np.arange(-.7, .9, .22)]
     ears = [boss(bank(s, 3.66, n, z), up, .1, .17, plastic) for n, z in COVER_BOLTS[s]]
     CYL_BOLT = -.28 * s                                      # a coil's bolt is behind it on the left, in front of it on the right
     ears += [boss(bank(s, COIL + .1, .2, z + CYL_BOLT), up, .085, .35, plastic) for z in CYL]
-    # the two solenoids of the camshaft timing, each in its ring
-    plugs_ = [flange(bank(s, 4.3, 0, .36), up, out, [(0, .22), (0, -.22)], .24, .1, plastic)]
-    for n in (-.22, .22):
-        plugs_ += [disc(bank(s, 4.4, n, .36), up, [(0, .2), (.05, .2), (.05, .16), (-.0, .15), (-.0, .01)], black, 28), brick(bank(s, 4.38, n, .36), up, (0, 0, 1), .13, .1, .15, plug_grey)]
-    if s < 0:                                                # the oil separator of the right cover, and its two camshaft sensors at the rear
+    # the two solenoids of the camshaft timing: each connector stands up through a seal in its ring
+    plugs_ = [flange(bank(s, 4.3, 0, VCT_Z), up, out, [(0, .22), (0, -.22)], .24, .1, plastic)]
+    plugs_ += [disc(bank(s, 4.4, n, VCT_Z), up, [(0, .2), (.05, .2), (.05, .16), (-.0, .15), (-.0, .01)], black, 28) for n in VCT_N]
+    for o in plugs_:
+        for n in VCT_N:
+            cut(o, rod(bank(s, 4.1, n, VCT_Z), bank(s, 4.7, n, VCT_Z), .095, plastic, 24), first='MANIFOLD')
+    if s < 0:                                                # the oil separator of the right cover, and the bosses of its two camshaft sensors at the rear
         plugs_.append(dome(-.3, .12, 4.46, -.6, .68, .1))
-        for n in (-.5, .45):
-            plugs_ += [boss(bank(s, TOP + .05, n, -3.3), up, .12, .2, plastic), brick(bank(s, TOP + .05, n, -3.3), up, out, .14, .14, .12, plug_black), brick(bank(s, TOP + .12, n, -3.3), out, up, .13, .11, .24, plug_black)]
-    put('cam_cover' + side, *shell_, *fine, *ears, *plugs_, *[head_bolt(s, 3.66, n, z, .055, .3) for n, z in COVER_BOLTS[s]], twin=False)
+        plugs_ += [boss(bank(s, TOP + .05, n, CMP_Z), up, .12, .2, plastic) for n in CMP_N]
+    put('cam_cover' + side, *shell_, *fine, *ears, *plugs_, twin=False)
+    put('cam_cover_bolts' + side, *[head_bolt(s, 3.66, n, z, .055, .3) for n, z in COVER_BOLTS[s]], twin=False)
+    # the gasket sits in a groove of the cover, on the rim of the head
+    put('cam_cover_gasket' + side, cut(slab(s, SEAT - .008, SEAT + .012, -.93, 1.01, -3.56, .85, rubber, .02), slab(s, SEAT - .1, SEAT + .1, -.85, .93, -3.48, .77, rubber, .02), first='MANIFOLD'), twin=False)
+    # ---- the solenoids below: a can across the bank, its spool going back into its bore, and an ear with one bolt below it
+    sol = []
+    for n in VCT_N:
+        sol += [rod(bank(s, VCT_H, n, VCT_Z + .16), bank(s, VCT_H, n, VCT_Z - .16), .15, steel, 28), rod(bank(s, VCT_H, n, VCT_Z - .16), bank(s, VCT_H, n, VCT_Z - .62), .085, zinc, 20),
+                *[rod(bank(s, VCT_H, n, z - .02), bank(s, VCT_H, n, z + .02), .09, dark, 20) for z in (VCT_Z - .3, VCT_Z - .45)],
+                rod(bank(s, VCT_H, n, VCT_Z), bank(s, 4.38, n, VCT_Z), .075, plug_black, 20), brick(bank(s, 4.38, n, VCT_Z), up, (0, 0, 1), .13, .1, .15, plug_grey),
+                flange(bank(s, VCT_H - .2, n, VCT_Z + .1), (0, 0, 1), up, [(0, 0), (0, .12)], .06, .05, steel, holes=[(0, 0)])]
+    put('vct_solenoids' + side, *sol, twin=False)
+    put('vct_solenoid_bolts' + side, *[bolt(bank(s, VCT_H - .2, n, VCT_Z + .15), (0, 0, 1), .045, .36) for n in VCT_N], twin=False)
+    if s < 0:                                                # the two camshaft sensors, each with one bolt in front of it
+        put('cam_sensors', *[q for n in CMP_N for q in (brick(bank(s, TOP + .05, n, CMP_Z), up, out, .14, .14, .12, plug_black), brick(bank(s, TOP + .12, n, CMP_Z), out, up, .13, .11, .24, plug_black),
+                                                        flange(bank(s, TOP + .1, n, CMP_Z + .07), up, (0, 0, 1), [(0, 0), (0, .09)], .05, .03, plug_black))], twin=False)
+        put('cam_sensor_bolts', *[bolt(bank(s, TOP + .13, n, CMP_Z + .16), up, .04, .2) for n in CMP_N], twin=False)
 
 # ---- the front cover: a ribbed plate with a boss at each of its 22 bolts, flat on top for the covers of the camshafts
 TOPS = lambda h, n: tuple(bank(1, h, n, 0)[:2] - np.array([0, CRANK]))
@@ -382,9 +411,18 @@ put('fuel_rails', *[tube('tool', [bank(s, 3.2, -1.18, -3.2), bank(s, 3.2, -1.18,
     tube('tool', [bank(1, 3.2, -1.18, -3.2), (1.1, CRANK + 3.0, -3.55), (.0, CRANK + 2.95, -3.66), (-1.1, CRANK + 3.0, -3.55), bank(-1, 3.2, -1.18, -3.2)], .07, steel, sides=10), twin=False)
 PUMP = bank(1, TOP + .04, PUMP_N, PUMP_Z)
 pu, pn = bank_dir(1, 1, 0), bank_dir(1, 0, 1)
-pump = [flange(PUMP, pu, (0, 0, 1), [(0, .38), (0, -.38), (.1, 0), (-.1, 0)], .15, .07, alu), disc(PUMP, pu, [(.05, .27), (.14, .27), (.15, .23), (.36, .23), (.37, .17), (.45, .16), (.46, .01)], alu, 32), *[bolt(PUMP + pu * .07 + V(0, 0, z), pu, .06, .3) for z in (-.38, .38)],
-        rod(PUMP + pu * .24, PUMP + pu * .24 - pn * .36, .09, alu, 18), tube('tool', [PUMP + pu * .24 - pn * .3, PUMP + pu * .24 - pn * .4], .1, zinc, sides=6), *plug(PUMP + pu * .26 + V(0, 0, -.2), (0, 0, -1), pu, .14, .11, .16)]
-put('fuel_pump', *pump, tube('tool', [PUMP + pu * .24 - pn * .36, PUMP + pu * .24 - pn * .5, bank(1, 3.7, -1.3, PUMP_Z + .05), bank(1, 3.22, -1.2, PUMP_Z + .1)], .05, steel, sides=10), twin=False)
+pump = [flange(PUMP, pu, (0, 0, 1), [(0, .38), (0, -.38), (.1, 0), (-.1, 0)], .15, .07, alu), disc(PUMP, pu, [(.05, .27), (.14, .27), (.15, .23), (.36, .23), (.37, .17), (.45, .16), (.46, .01)], alu, 32),
+        rod(PUMP + pu * .24, PUMP + pu * .24 - pn * .36, .09, alu, 18), *plug(PUMP + pu * .26 + V(0, 0, -.2), (0, 0, -1), pu, .14, .11, .16)]
+put('fuel_pump', *pump, twin=False)
+put('fuel_pump_bolts', *[bolt(PUMP + pu * .07 + V(0, 0, z), pu, .06, .3) for z in (-.38, .38)], twin=False)
+# the high-pressure tube from the pump down to the left rail, with its flare nut at the pump
+put('hp_fuel_tube', tube('tool', [PUMP + pu * .24 - pn * .3, PUMP + pu * .24 - pn * .4], .1, zinc, sides=6),
+    tube('tool', [PUMP + pu * .24 - pn * .36, PUMP + pu * .24 - pn * .5, bank(1, 3.7, -1.3, PUMP_Z + .05), bank(1, 3.22, -1.2, PUMP_Z + .1)], .05, steel, sides=10), twin=False)
+# below the pump: a thin mounting plate with a bolt of its own, toward the valley, and the roller tappet in its bore
+PLATE = PUMP - pu * .02
+put('fuel_pump_plate', flange(PLATE, pu, (0, 0, 1), [(0, .38), (0, -.38), (.3, 0)], .14, .02, steel, holes=[(0, .38), (0, -.38)], bore=.12), twin=False)
+put('fuel_pump_plate_bolt', bolt(spot(PLATE, pu, (0, 0, 1), .3, 0) + pu * .02, pu, .045, .25), twin=False)
+put('fuel_pump_tappet', rod(PUMP - pu * .5, PUMP - pu * .05, .1, steel, 24), rod(PUMP - pu * .5, PUMP - pu * .56, .06, steel, 16), twin=False)
 put('fuel_pump_shield', soft_box(PUMP + V(-.3, .1, -.3), PUMP + V(.42, .66, .3), .1, black), twin=False)
 # the crankcase vent from the left cover to the air pipe, with a quick connector at each end
 VENT = [bank(1, 4.2, .55, -.45), bank(1, 4.5, .6, -.35), (3.05, CRANK + 4.35, .8), (3.26, CRANK + 3.75, 2.15), (3.2, CRANK + 3.72, 2.35)]

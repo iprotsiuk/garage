@@ -19,6 +19,7 @@ export default {
   hotOil: 'Oil and the drain plug can be hot enough to burn. Wear gloves and glasses.',
   drilling: 'Drilling and grinding throw metal. Wear glasses. Plug the exhaust ports so that nothing falls in.',
   weldCable: 'Disconnect the battery before you weld on the truck, and keep a fire extinguisher next to you. Wear a welding helmet, welding gloves and long sleeves, and keep rags and oil away.',
+  fuelSpray: 'Fuel stays under high pressure in the lines, even with the engine off, and sprays out when a line is opened. Let the pressure off first. Keep flames, sparks and phones away, wear glasses, and wipe up every drop before you start the engine.',
   openPlugHole: 'Let nothing fall into an open spark plug hole. It can destroy the engine.',
   testPressure: 'The system is under pressure during the test. Let the pressure off at the tester before you take it off or open a hose.',
   cabLoad: 'A falling cab kills. Never put any part of your body between the cab and the frame until the lift stands on its locks and the cab is strapped to the arms and blocked with stands.',

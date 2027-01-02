@@ -7,7 +7,18 @@ const away = [[0, 0, -.2], [0, 2.4, -.9]], newOnes = 'One at a time, so that eac
 
 const plugs = banks.map(b => {
   const { p, v, m } = b, along = m([.15, .26, 0], [1.3, 2.3, 0]), view = v([8.5, 15, 3.5], [2, 9.7, -1.6]), close = v([7.5, 14, 2], [1.6, 9.2, -1.6]), cylinders = b.left ? '4, 5 and 6' : '1, 2 and 3';
+  // the coils come off the same way for the plugs and for the cam cover
+  const unplug = { part: p('coilConnectors'), do: `Slide the lock back and unplug the coils of cylinders ${cylinders}.`, tools: ['flatSmall'], view, motion: pull(m([.05, .22, 0], [.3, 1.2, 0])), removes: [p('coilConnectors')], was: { coilConnectorsLeft: [1.78, 10.28, -1.75], coilConnectorsRight: [-1.78, 10.28, -1.75] } };
+  const boltsOut = { part: p('coilBolts'), do: 'Blow the dirt away from the coils. Then remove the coil bolts.', tools: ['airBlower', 'glasses', 'sockets', 'extension', 'ratchet'], view, motion: pull(along), removes: [p('coilBolts')], was: { coilBoltsLeft: [2.46, 9.87, -1.6], coilBoltsRight: [-2.46, 9.87, -1.6] } };
+  const coilsOut = { part: p('coils'), with: [p('coilBoots')], do: 'Turn each coil a little to break it loose and pull it straight out.', tools: [], stuck: [newOnes, 'If a boot stays behind, pull it out with long pliers.'], view, motion: pull(along), removes: [p('coils'), p('coilBoots')], was: { coilsLeft: [2.24, 10.02, -1.6], coilsRight: [-2.24, 10.02, -1.6] } };
+  const boltsIn = { part: p('coilBolts'), do: 'Fit the coil bolts and tighten them.', tools: ['sockets', 'torqueIn'], specs: [['Torque', '62 in-lb (7 N·m)']], view, motion: fit(along), fits: [p('coilBolts')], was: { coilBoltsLeft: [2.46, 9.87, -1.6], coilBoltsRight: [-2.46, 9.87, -1.6] } };
+  const plugIn = { part: p('coilConnectors'), do: 'Plug the coils in until they click, and slide the locks shut.', tools: [], view, motion: fit(m([.05, .22, 0], [.3, 1.2, 0])), fits: [p('coilConnectors')], was: { coilConnectorsLeft: [1.78, 10.28, -1.75], coilConnectorsRight: [-1.78, 10.28, -1.75] } };
   return {
+    ['coilsOff' + b.S]: { name: `Take the ${b.word} coils off`, steps: [unplug, boltsOut, coilsOut] },
+    ['coilsOn' + b.S]: {
+      name: `Fit the ${b.word} coils`,
+      steps: [{ part: p('coils'), with: [p('coilBoots')], do: 'Push each coil straight down onto its own plug.', tools: [], stuck: ['Look at the seal at the top of each coil. Replace one that is torn.'], view, motion: fit(along), fits: [p('coils'), p('coilBoots')], was: { coilsLeft: [2.24, 10.02, -1.6], coilsRight: [-2.24, 10.02, -1.6] } }, boltsIn, plugIn],
+    },
     ['plugs' + b.S]: {
       name: `Replace the ${b.word} plugs and boots`, safety: ['openPlugHole'], supplies: ['6 spark plugs, Motorcraft SP-580-X, gapped by the maker', '6 coil boots, Motorcraft WR-6135', 'Silicone dielectric grease'],
       steps: [
@@ -17,16 +28,16 @@ const plugs = banks.map(b => {
         ] : [
           { part: 'wastegateHoseRight', do: 'Pull the two small turbocharger hoses off and lay them aside.', tools: [], view: v([8.5, 15, 3.5], [2.2, 9.8, -1.3]), motion: pull([[0, .3, 0], [-.6, 2, 0]]), removes: ['wastegateHoseRight'], was: { wastegateHoseRight: [-2.29, 9.49, -1.21] } },
         ]),
-        { part: p('coilConnectors'), do: `Slide the lock back and unplug the coils of cylinders ${cylinders}.`, tools: ['flatSmall'], view, motion: pull(m([.05, .22, 0], [.3, 1.2, 0])), removes: [p('coilConnectors')], was: { coilConnectorsLeft: [1.78, 10.28, -1.75], coilConnectorsRight: [-1.78, 10.28, -1.75] } },
-        { part: p('coilBolts'), do: 'Blow the dirt away from the coils. Then remove the coil bolts.', tools: ['airBlower', 'glasses', 'sockets', 'extension', 'ratchet'], view, motion: pull(along), removes: [p('coilBolts')], was: { coilBoltsLeft: [2.46, 9.87, -1.6], coilBoltsRight: [-2.46, 9.87, -1.6] } },
-        { part: p('coils'), with: [p('coilBoots')], do: 'Turn each coil a little to break it loose and pull it straight out.', tools: [], stuck: [newOnes, 'If a boot stays behind, pull it out with long pliers.'], view, motion: pull(along), removes: [p('coils'), p('coilBoots')], was: { coilsLeft: [2.24, 10.02, -1.6], coilsRight: [-2.24, 10.02, -1.6] } },
+        unplug,
+        boltsOut,
+        coilsOut,
         { part: p('sparkPlugs'), seeThrough: [p('camCover'), p('head')], do: 'Blow the plug wells clean. Then screw the spark plugs out.', tools: ['airBlower', 'glasses', 'sparkSocket', 'extension', 'ratchet'], stuck: ['If one is tight, stop, put penetrating oil on it and wait. Never force it.', 'Look at the tips. One that looks washed clean can mean a coolant leak into that cylinder.'], view: close, motion: pull(along), removes: [p('sparkPlugs')], was: { sparkPlugsLeft: [1.55, 8.96, -1.6], sparkPlugsRight: [-1.55, 8.96, -1.6] } },
         { part: p('sparkPlugs'), fits: [p('sparkPlugs')], seeThrough: [p('camCover'), p('head')], do: 'Look at the gap of each new plug. Return a plug that is outside the range or was dropped.', tools: ['flashlight'], specs: [['Gap', '0.028–0.037 in (0.70–0.95 mm)'], ['Adjust it', 'No. Bending the iridium tip breaks it']], view: close, was: { sparkPlugsLeft: [1.55, 8.96, -1.6], sparkPlugsRight: [-1.55, 8.96, -1.6] } },
         { part: p('sparkPlugs'), seeThrough: [p('camCover'), p('head')], do: 'Turn the new plugs in by hand with only the socket and the extension. Then tighten them.', tools: ['sparkSocket', 'extension', 'torqueIn'], specs: [['Torque', '133 in-lb (15 N·m)']], stuck: ['The threads stay dry and clean.'], view: close, motion: fit(along), fits: [p('sparkPlugs')], was: { sparkPlugsLeft: [1.55, 8.96, -1.6], sparkPlugsRight: [-1.55, 8.96, -1.6] } },
         { part: p('coilBoots'), with: [p('coils')], do: 'Pull the old boots off the coils and push the new ones on. Put a thin film of dielectric grease inside the end of each.', tools: ['gloves'], stuck: ['Look at the seal at the top of each coil. Replace one that is torn.'], view, motion: fit(along), fits: [p('coilBoots')], was: { coilBootsLeft: [1.83, 9.48, -1.6], coilBootsRight: [-1.83, 9.48, -1.6] } },
         { part: p('coils'), do: 'Push each coil straight down onto its plug.', tools: [], view, motion: fit(along), fits: [p('coils')], was: { coilsLeft: [2.24, 10.02, -1.6], coilsRight: [-2.24, 10.02, -1.6] } },
-        { part: p('coilBolts'), do: 'Fit the coil bolts and tighten them.', tools: ['sockets', 'torqueIn'], specs: [['Torque', '62 in-lb (7 N·m)']], view, motion: fit(along), fits: [p('coilBolts')], was: { coilBoltsLeft: [2.46, 9.87, -1.6], coilBoltsRight: [-2.46, 9.87, -1.6] } },
-        { part: p('coilConnectors'), do: 'Plug the coils in until they click, and slide the locks shut.', tools: [], view, motion: fit(m([.05, .22, 0], [.3, 1.2, 0])), fits: [p('coilConnectors')], was: { coilConnectorsLeft: [1.78, 10.28, -1.75], coilConnectorsRight: [-1.78, 10.28, -1.75] } },
+        boltsIn,
+        plugIn,
         ...(b.left ? [
           { part: 'fuelPumpShield', do: 'Fit the noise shield and plug the fuel pump in.', tools: [], view: V([8, 15.5, -4], [1.9, 10.3, -3.1]), motion: fit(up), fits: ['fuelPumpShield'], was: { fuelPumpShield: [2.09, 10.4, -3.19] } },
           { part: 'ventTube', do: 'Push the crankcase vent tube on until both connectors click.', tools: [], view: V([8.5, 15.5, 8], [3, 10.1, 1]), motion: fit([[.1, .3, 0], [1, 2, 0]]), fits: ['ventTube'], was: { ventTube: [2.93, 10.16, 0.92] } },

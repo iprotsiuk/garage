@@ -45,6 +45,10 @@ From the repo's folder, with `pip install bpy` (5.3). Each script writes its fil
 | Charge air pipes, clamps, bracket | Manual, Intake Air Distribution System |
 | Y-pipe, exhaust clamp, transmission mount, crossmember 66 ft-lb | Manual, Exhaust System and Turbochargers. The engine and frame chapters give 75 and 76 ft-lb for the crossmember nuts |
 | Spark plugs 133 in-lb, coil bolts 62 in-lb, gap | Manual, Engine Ignition System, 3.5L GTDI, Engine Mechanical, and Common Specifications & Procedures |
+| Cam covers: what comes off first, 11 and 12 bolts with sleeves at 89 in-lb and their order, the RTV TA-357 with its 8 mm bead and 4 minutes, the solenoid and spark plug tube seals and their tools | Manual, Engine Mechanical, 3.5L GTDI: Valve Cover LH and RH |
+| Camshaft timing solenoids: only with the cover off, 1 bolt each, 71 in-lb and then 20° | Manual, Electronic Engine Controls: Engine Control Components, 3.5L GTDI |
+| Camshaft sensors 89 in-lb | Manual, Electronic Engine Controls: Camshaft Position (CMP) Sensor, 3.5L GTDI. The valve cover chapter says 62 in-lb |
+| Letting the fuel pressure off, the high-pressure pump, its bolts, plate, tappet and tube, and their torques | Manual, Fuel System, General Information: Fuel System Pressure Release, and Fuel Charging and Controls, 3.5L GTDI: Fuel Injection Pump |
 | Vacuum pump, its sealant and the 10 minutes, master cylinder nuts 18 ft-lb | Manual, Power Brake Actuation, and the hydraulic brake chapter |
 | Starter, battery cables and grounds, steering shaft bolt | Manual, Starting System, Battery (Battery Cables - 3.5L GTDI), and Steering Column |
 | Fuses and relays: which slot holds what, and amps | Manual, OEM Fuse And Relay Location: Battery Junction Box and Body Control Module |
@@ -83,6 +87,7 @@ Where the manual gives more than one value, the jobs use:
 - **Spark plug gap:** 0.028 to 0.037 in, which holds both other values, 0.031 and 0.035. The plugs are not to be bent.
 - **Engine for the spark plugs:** warm to the touch, as in the ignition chapter: neither hot nor cold.
 - **Spark plugs:** SP-580-X, from ford.com. The manual names CYFS-12-YT3.
+- **Camshaft sensor bolts:** 89 in-lb, as in the sensor's own chapter, and marked. The chapter of the right cover says 62 in-lb.
 
 ## Estimates
 
@@ -91,6 +96,8 @@ Where the manual gives more than one value, the jobs use:
 - The oil pan and its pickup: the outer sizes of the pan are the published ones. The layout follows the manual's chapter Engine Mechanical, 3.5L GTDI: the 16 bolts (13 along the sides, 1 behind the left rear corner, 2 at the rear), the 3 bolts of the transmission, the drain plug low on the passenger's side and facing back, the open front with a flange in the shape of a U for 4 bolts of the front cover, the step to the sump that bows forward, the pockets, the scoop and the notch on the driver's side, the slot at the rear, and the pickup with its 3 bolts, its strap and the slot in its mouth. The places are read off its pictures, to about 5 mm. Ribs, pads and the round edges follow photos of parts on sale, looked at only: Dorman 264-323 and Mishimoto MMOPN-F35T-11 for the pan, BR3Z-6622-B for the pickup and its 69 mm mouth. Estimates: the walls are 6 mm thick, the floor in front is 14 mm higher on the driver's side and its pockets go 1 to 3 cm in, the machined faces are brighter than the cast ones by eye, the mouth is 7.5 mm above the floor, and the strap ends on a post of the block. Of the oil pump only the foot that carries the pickup is there.
 - The pan's rail is 7.5 cm below the middle of the crankshaft. It is measured in the manual's drawings of the front cover and of the pan, which share four bolts: two of them give 7.57 cm and the other two 7.53 cm. Their scale comes from the pan's width. The crankshaft stays where it was in the truck, so the pan hangs lower. Its height above the ground is an estimate, and so are the paths of the brake line, the alternator cable and the fuel line around it.
 - The block ends 45.7 cm behind the front cover, because the pan reaches from the cover to the transmission. The heads and the cylinders stay where they were. The bell housing of the transmission is shorter for it, and its rear end hasn't moved.
+- The camshaft timing solenoids: two on each bank, the intake one toward the valley, in a cap at the front of the camshafts. Their connectors stand up through seals in the cover, as in the manual's drawings and photos. Can, spool and ear are drawn after the exploded view. Their sizes, and the shape of the cap, are estimates. The camshafts, phasers and chains below them are not modeled yet.
+- The cam covers are hollow only over the solenoids. Their gaskets, the two sensors at the rear of the right cover and the plate and tappet under the fuel pump are estimates of size. The model of the intake manifold reaches 1 to 2 cm over the inner rim of the covers, so the covers touch it as they come off. The real ones come off with the manifold in place.
 - The battery's corner, its angle and its posts follow two drawings in the manual's battery chapter: behind the radiator on the passenger side, the rear end closer to the engine, both posts on the engine side and the positive one in front, grounds on the inner fender and the frame. The angle of 20 degrees is read off the drawings, which give 12 to 26. The size is that of a Group 65 battery.
 - The wiring: which connector sits where, and how the harnesses and battery cables run, follow the manual's Component Location Views and battery cable drawings, redrawn by eye. The junction box sits over the radiator, the high-current one on the positive post, the engine computer on the firewall on the passenger side, and the fuse panel on the side wall of the passenger's footwell. The fuses stand as in the manual's layout, in the usual colors for their amps. Distances and thicknesses are estimates.
 - The radiator, the condenser and the fans lean forward at the top, as in the manual's drawings of the radiator and of the whole cooling pack. The manual gives no angle. The 6 degrees are read off those drawings, which give about 5 to 7.
@@ -116,6 +123,7 @@ These carry `'check'` in the app:
 - **PW-569:** the manual names no part number for the pump. The kit brings its own pulley with three bolts, and the model shows it. The manual's pulley has four. The manual gives a torque only for those four. The same value stands for the new ones.
 - **Torques of the crossmember and the skid plate:** see above.
 - **RT-1255, WIX 57502XP, WR-6135, AA5Z-00815-C:** no maker's page found that names this truck.
+- **Camshaft sensor bolts, 89 in-lb:** see above.
 - **MAHLE MS19921:** the engine isn't named on the pages found. BD's kit brings gaskets of its own.
 
 No job was tried on a truck.
