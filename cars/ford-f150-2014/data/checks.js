@@ -2,5 +2,6 @@
 import turbos from './turbos/checks.js';
 import cooling from './cooling/checks.js';
 import timing from './timing/checks.js';
+import axle from './axle/checks.js';
 
-export default { ...turbos, ...cooling, ...timing };
+export default { ...turbos, ...cooling, ...timing, ...axle };

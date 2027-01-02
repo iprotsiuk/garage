@@ -269,3 +269,39 @@ def turned(p, axis, profile, mat, sides=40):
     u /= np.linalg.norm(u)
     w = np.cross(d, u)
     return loft('tool', [[tuple(p + d * a + (u * math.cos(q) + w * math.sin(q)) * max(r, .004)) for q in np.linspace(0, 2 * math.pi, sides, endpoint=False)] for a, r in profile], mat)
+
+
+def bevel(apex, axis, gamma, heel, face, n, add, ded, mat, spiral=0, turn=0, back=.06, bore=.004):
+    """A bevel gear on a pitch cone with its tip at `apex`, opening `gamma` degrees from `axis`: n teeth from `heel - face` to `heel` along the cone, `add` above it and `ded` below.
+    The teeth curve `spiral` degrees around the axis from toe to heel, as in a spiral bevel or hypoid gear; the body goes `back` behind the heel and in to `bore`."""
+    p, d = V(*apex), V(*axis) / np.linalg.norm(V(*axis))
+    u = np.cross(d, V(1, 0, 0) if abs(d[0]) < .8 else V(0, 1, 0))
+    u /= np.linalg.norm(u)
+    w, g = np.cross(d, u), math.radians(gamma)
+    cone = lambda rho, h: (rho * math.cos(g) - h * math.sin(g), rho * math.sin(g) + h * math.cos(g))      # (along the axis, out from it) of a point h off the pitch cone
+
+    def at_(rho, h, phi, s):
+        a, r = cone(rho, h)
+        return p + d * a + (u * math.cos(phi) + w * math.sin(phi)) * r + (-u * math.sin(phi) + w * math.cos(phi)) * s
+
+    teeth = []
+    for i in range(n):
+        rings = []
+        for k in (0, .5, 1):
+            rho = heel - face * (1 - k)
+            phi, pitch = 2 * math.pi * i / n + math.radians(turn + spiral * k ** 1.2), 2 * math.pi * rho * math.sin(g) / n
+            rings.append([at_(rho, -ded, phi, -pitch * .3), at_(rho, -ded, phi, pitch * .3), at_(rho, add, phi, pitch * .13), at_(rho, add, phi, -pitch * .13)])
+        teeth.append(loft('tool', rings, mat))
+    toe, hl = cone(heel - face, -ded * .8), cone(heel, -ded * .8)
+    rear = (hl[0] + back * math.sin(g), hl[1] - back * math.cos(g))
+    return [*teeth, hoop(p, d, [toe, hl, rear, (rear[0], bore), (toe[0], bore)], mat, sides=max(36, n * 3))]
+
+
+def obox(c, u, v, hu, hv, hw, mat):
+    """A box at c, turned so that its sides are along u and v: half sizes along u, v and the third way."""
+    c, u = V(*c), V(*u) / np.linalg.norm(V(*u))
+    v = V(*v) - u * np.dot(V(*v), u)
+    v /= np.linalg.norm(v)
+    w = np.cross(u, v)
+    q = lambda a, b, e: tuple(c + u * a * hu + v * b * hv + w * e * hw)
+    return loft('tool', [[q(a, b, e) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for e in (-1, 1)], mat)
