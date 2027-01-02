@@ -41,7 +41,7 @@ export default {
   straps: { name: '4 ratchet straps' },
   cabStands: { name: '2 tall lift support stands' },
   coolerTool: { name: 'Disconnect tool for transmission cooler lines' },
-  scanTool: { name: 'Scan tool that shows the transmission fluid temperature (TFT)' },
+  scanTool: { name: 'Ford scan tool with live data and service functions' },
   fillTube: { name: 'Transmission fluid fill tube, Ford 307-570 or equal' },
   exchanger: { name: 'Transmission fluid exchanger, Ford 199-00059 or equal' },
   truckStands4: { name: '4 jack stands, 3 tons or more' },

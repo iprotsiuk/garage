@@ -8,10 +8,11 @@ const retainers = V([-6.5, 4, -5.5], [-1.2, 5, -6.6]), bench = V([-19, 6.5, -1.5
 const plugOut = [[-.16, .12, 0], [-1.6, 1.2, 0]];
 const fluid = ['Fluid', 'Motorcraft MERCON LV only. No additives or cleaners'];
 const tft = ['TFT', '206–215 °F (96.7–102 °C)'], idle = ['Idle', '600–750 rpm'];
-const shift = { part: 'brakePedal', ...pedal, do: 'Start the engine. With your foot on the brake, hold the shifter in each position for about 5 seconds, then put it in Park.', tools: ['helper'], specs: [idle], stuck: ['The wheels in the air turn in gear. Keep everyone away from them and from the driveshafts.'], was: { brakePedal: [4.38, 9.7, -6.17] } };
+const shift = { part: 'brakePedal', ...pedal, do: 'Start the engine. With your foot on the brake, hold the shifter in each position for about 5 seconds, then put it back in Park.', tools: ['helper'], specs: [['First', 'Parking brake on. Nobody under the truck or near its wheels'], idle, ['Go below', 'Only once it is back in Park']], stuck: ['The wheels in the air turn in gear. Keep everyone away from them and from the driveshafts.'], was: { brakePedal: [4.38, 9.7, -6.17] } };
 const read = { part: 'transmissionLevelIndicator', fits: ['transmissionLevelIndicator'], pose: { parts: ['transmissionLevelIndicator'], move: [-.4, .3, 0] }, removes: ['transmissionLevelIndicator'], do: 'Pull the indicator out of the plug and wipe it. Dip it into the fill hole alone and read it, until two readings agree.', tools: ['rags', 'gloves', 'flashlight'], view: side, was: { transmissionLevelIndicator: [-0.94, 5.32, -5.5] } };
 const plugIn = { part: 'transmissionFillPlug', with: ['transmissionLevelIndicator'], do: 'Push the indicator back into the plug. Screw the plug in and tighten it.', tools: ['sockets', 'torqueFt'], specs: [['Torque', '26 ft-lb (35 N·m)']], view: side, motion: fit(plugOut), fits: ['transmissionFillPlug', 'transmissionLevelIndicator'], pose: { parts: ['transmissionLevelIndicator'], move: [0, 0, 0] }, was: { transmissionFillPlug: [-1.34, 5.62, -5.5] } };
 const plugOff = { part: 'transmissionFillPlug', with: ['transmissionLevelIndicator'], do: 'Wipe around the fill plug and unscrew it, with the level indicator in it.', tools: ['sockets', 'ratchet', 'rags', 'gloves'], stuck: ['The exhaust runs close to the plug. Keep your arm off it.'], view: side, motion: pull(plugOut), removes: ['transmissionFillPlug', 'transmissionLevelIndicator'], was: { transmissionFillPlug: [-1.34, 5.62, -5.5] } };
+const plugHand = { part: 'transmissionFillPlug', with: ['transmissionLevelIndicator'], do: 'Screw the fill plug back in by hand, with the level indicator in it.', tools: [], view: side, motion: fit(plugOut), fits: ['transmissionFillPlug', 'transmissionLevelIndicator'], was: { transmissionFillPlug: [-1.34, 5.62, -5.5] } };
 const pump = (...specs) => ({ part: 'transmission', do: 'Pump fluid in through the fill hole with the fill tube.', tools: ['fillTube', 'fluidPump'], specs, view: side, was: { transmission: [-0.36, 6.3, -6.89] } });
 
 export default {
@@ -28,15 +29,18 @@ export default {
       { part: 'tireRear', do: 'Block both rear wheels in front and behind.', tools: ['chocks2'], view: rearWheel, was: { tireRear: [8.51, 4.07, -36.7] } },
       { part: 'frame', do: 'Set the jack under the flat part of the frame rail just behind the front tire and lift.', tools: ['truckJack'], stuck: ['Never lift at a control arm, the steering, the engine or the transmission.'], view: rail, was: { frame: [0, 6.23, -19.6] } },
       { part: 'frame', do: 'Put a stand under each frame rail there and lower the front onto them.', tools: ['truckStands4', 'truckJack'], view: rail, was: { frame: [0, 6.23, -19.6] } },
-      { part: 'rearAxle', do: 'Take the blocks away. Set the jack under the rear axle tube and lift.', tools: ['truckJack'], stuck: ['Keep the jack off the differential and its cover. The joint of the cover can leak afterward.'], view: axle, was: { rearAxle: [0, 4.07, -36.13] } },
+      { part: 'rearAxle', do: 'Set the jack under the rear axle tube and lift until both rear wheels are off the ground. Leave the blocks in place.', tools: ['truckJack'], stuck: ['Keep the jack off the differential and its cover. The joint of the cover can leak afterward.'], view: axle, was: { rearAxle: [0, 4.07, -36.13] } },
       { part: 'rearAxle', do: 'Put a stand under each axle tube, next to the spring, and lower the truck onto them. Push against the truck: it must not move.', tools: ['truckStands4', 'truckJack'], specs: [['Height', 'The same at the front and the rear. The fluid level reads true only with the truck level']], view: axle, was: { rearAxle: [0, 4.07, -36.13] } },
+      { part: 'tireRear', do: 'Take the wheel blocks away.', tools: ['chocks2'], view: rearWheel, was: { tireRear: [8.51, 4.07, -36.7] } },
     ],
   },
   lowerLevel: {
-    name: 'Lower the truck', safety: ['stands'],
+    name: 'Lower the truck', safety: ['stands', 'wheelsBlocked'],
     steps: [
       { part: 'rearAxle', do: 'Lift the rear off its stands, take them away and lower it to the ground.', tools: ['truckJack'], view: axle, was: { rearAxle: [0, 4.07, -36.13] } },
+      { part: 'tireRear', do: 'Block both rear wheels in front and behind.', tools: ['chocks2'], view: rearWheel, was: { tireRear: [8.51, 4.07, -36.7] } },
       { part: 'frame', do: 'Lift the front off its stands, take them away and lower it to the ground.', tools: ['truckJack'], view: rail, was: { frame: [0, 6.23, -19.6] } },
+      { part: 'tireRear', do: 'Take the wheel blocks away.', tools: ['chocks2'], view: rearWheel, was: { tireRear: [8.51, 4.07, -36.7] } },
     ],
   },
   transShieldOff: {
@@ -77,12 +81,13 @@ export default {
   },
   transFillFirst: {
     name: 'Put the first fluid in', safety: ['stands', 'exhaustHot'], supplies: ['Motorcraft MERCON LV fluid, XT-10-QLVC: 3.5 qt (3.3 L) now, and what the exchanger needs. The whole transmission holds 13.0 qt (12.3 L)'],
-    steps: [plugOff, pump(['Amount', '3.5 qt (3.3 L)'], fluid)],
+    steps: [plugOff, pump(['Amount', '3.5 qt (3.3 L)'], fluid), plugHand],
   },
   transCheckCold: {
     name: 'Check the level cold', safety: ['stands', 'running', 'fumes', 'hotFluid'],
     steps: [
       shift,
+      plugOff,
       { ...read, specs: [['TFT', '90–110 °F (32–43 °C)'], ['Level', 'In the cold range. Then the truck may be driven']], stuck: ['Too low: add 0.5 pt (0.24 L) at a time. Never drive with it low.'] },
       plugIn,
       { part: 'ignitionLock', ...key, do: 'Turn the engine off.', was: { ignitionLock: [3.46, 11, -9.86] } },
