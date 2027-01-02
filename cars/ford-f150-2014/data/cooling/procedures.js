@@ -13,6 +13,9 @@ const photo = { part: 'accessoryBelt', do: 'Take a photo of the way the belt run
   beltLaid = { part: 'accessoryBelt', do: 'Lay the belt around the pulleys as on your photo.', tools: ['phone'], view: beltView, motion: fit(ahead), fits: ['accessoryBelt'], was: { accessoryBelt: [1.15, 7.16, 1.72] } },
   slipOn = { part: 'beltTensioner', do: 'Turn the tensioner, slip the belt over the last pulley and let the tensioner back slowly. Every rib must sit in its groove.', tools: ['beltTool', 'flashlight'], view: beltView, motion: { kind: 'turn', deg: 30 }, was: { beltTensioner: [1.81, 6.72, 1.44] } };
 
+const pulleyLoose = { part: 'waterPumpPulleyBolts', do: 'Loosen the pulley bolts half a turn while the belt still holds the pulley.', tools: ['sockets', 'ratchet'], specs: [['Count', '4']], view: pump, motion: off, was: { waterPumpPulleyBolts: [0, 8.15, 1.59] } },
+  pumpBoltsIn = { part: 'waterPumpBolts', do: 'Start all seven bolts by hand. Tighten them in order, as seen from the front, then turn each by the angle.', tools: ['torqueIn', 'sockets', 'extension', 'angleGauge'], specs: [['Torque', '89 in-lb (10 N·m), then 45°'], pumpOrder], view: pump, motion: fit(ahead), fits: ['waterPumpBolts'], was: { waterPumpBolts: [-0.02, 8.15, 0.77] } };
+
 export default {
   coverBelts: {
     name: 'Cover the belts',
@@ -28,7 +31,7 @@ export default {
     name: 'Loosen the pump pulley and take the accessory belt off', safety: ['cold'],
     steps: [
       photo,
-      { part: 'waterPumpPulleyBolts', do: 'Loosen the pulley bolts half a turn while the belt still holds the pulley.', tools: ['sockets', 'ratchet'], specs: [['Count', '4']], view: pump, motion: off, was: { waterPumpPulleyBolts: [0, 8.15, 1.59] } },
+      pulleyLoose,
       slipOff,
       beltOut,
       { part: 'acBelt', do: 'Cover the A/C belt with a plastic bag, so that no coolant gets on it.', tools: ['tape'], view: V([-4, 7, 14], [-1.1, 6.2, 1.3]), was: { acBelt: [-1.14, 6.28, 1.3] } },
@@ -41,6 +44,15 @@ export default {
       beltLaid,
       slipOn,
       { part: 'newPumpPulleyBolts', do: 'Tighten the pulley bolts while the belt holds the pulley.', tools: ['sockets', 'torqueFt'], specs: [['Torque', '18 ft-lb (25 N·m)', 'check']], stuck: ['If the sheet in the pump kit gives another torque, use that one.'], view: pump, motion: on, was: { newPumpPulleyBolts: [0, 8.15, 1.59] } },
+    ],
+  },
+  pumpBeltOff: { name: 'Loosen the pump pulley and take the belt off', safety: ['cold'], steps: [photo, pulleyLoose, slipOff, beltOut] },
+  pumpBeltOn: {
+    name: 'Fit the belt and tighten the old pump pulley',
+    steps: [
+      beltLaid,
+      slipOn,
+      { part: 'waterPumpPulleyBolts', do: 'Tighten the pulley bolts while the belt holds the pulley.', tools: ['sockets', 'torqueFt'], specs: [['Torque', '18 ft-lb (25 N·m)', 'check']], view: pump, motion: on, was: { waterPumpPulleyBolts: [0, 8.15, 1.59] } },
     ],
   },
   thermostatHousingOff: {
@@ -66,7 +78,7 @@ export default {
     name: 'Fit the thermostat housing', safety: ['coolant'], supplies: ['Thermostat housing gasket and O-ring'],
     steps: [
       { part: 'thermostatHousingGasket', do: 'Clean both faces. Fit a new gasket, and a new O-ring on the coolant pipe. Wet the O-ring with coolant.', tools: ['scraper', 'lintCloth'], view: front, motion: fit(out), fits: ['thermostatHousingGasket'], was: { thermostatHousingGasket: [0.25, 9.28, 0.74] } },
-      { part: 'thermostatHousing', with: ['coolantInlet', 'coolantInletBolts'], do: 'Hold the coolant pipe by its ear and push the housing onto it.', tools: ['helper'], view: front, fits: ['thermostatHousing', 'coolantInlet', 'coolantInletBolts'], was: { thermostatHousing: [0.1, 9.42, 1.25] } },
+      { part: 'thermostatHousing', with: ['coolantInlet', 'coolantInletBolts'], do: 'Hold the coolant pipe by its ear and push the housing onto it.', tools: ['helper'], view: front, fits: ['thermostatHousing', 'coolantInlet', 'coolantInletBolts', 'thermostat', 'thermostatSeal'], was: { thermostatHousing: [0.1, 9.42, 1.25] } },
       { part: 'thermostatHousingBolts', do: 'Start the four bolts by hand and tighten them in order, as seen from the front. Then turn each by the angle.', tools: ['torqueIn', 'sockets', 'extension', 'angleGauge'], specs: [['Torque', '71 in-lb (8 N·m), then 45°'], housingOrder], view: front, motion: fit(out), fits: ['thermostatHousingBolts'], was: { thermostatHousingBolts: [0.19, 9.28, 0.63] } },
       { part: 'radiatorHoseUpper', with: ['heaterHoseSupply'], do: 'Push the upper radiator hose and the heater hose on and set their clamps.', tools: ['clampPliers'], view: V([-5, 14.5, 9], [-.9, 9.4, 1.6]), motion: fit([[-.25, .1, .1], [-2, 1, .8]]), fits: ['radiatorHoseUpper', 'heaterHoseSupply'], was: { radiatorHoseUpper: [-2.34, 9.94, 3.18] } },
       { part: 'radiatorHoseLower', with: ['degasHoseLower'], do: 'Push the lower radiator hose on and set its clamp.', tools: ['clampPliers'], view: inlet, motion: fit([[.2, -.15, .1], [1.8, -.8, .8]]), fits: ['radiatorHoseLower', 'degasHoseLower'], was: { radiatorHoseLower: [2.79, 7.86, 3.06] } },
@@ -87,8 +99,16 @@ export default {
     steps: [
       { part: 'waterPump', do: 'Compare the new pump with the old one. Look at the bolt holes, the pulley flange and the depth.', specs: [['New pulley', '3 bolts', 'check'], ['Old pulley', '4 bolts']], stuck: ['The new pump and its own pulley belong together. The old pulley doesn’t fit on it.'], view: pump, motion: fit(ahead), fits: ['waterPump'], was: { waterPump: [-0.01, 8.37, 1.23] } },
       { part: 'waterPump', with: ['waterPumpGasket'], do: 'Put the new O-ring in the pump and wet it with coolant. Lay the new gasket on and press the pump into the front cover.', tools: ['gloves'], view: pump, motion: fit(ahead), fits: ['waterPumpGasket'], was: { waterPump: [-0.01, 8.37, 1.23] } },
-      { part: 'waterPumpBolts', do: 'Start all seven bolts by hand. Tighten them in order, as seen from the front, then turn each by the angle.', tools: ['torqueIn', 'sockets', 'extension', 'angleGauge'], specs: [['Torque', '89 in-lb (10 N·m), then 45°'], pumpOrder], view: pump, motion: fit(ahead), fits: ['waterPumpBolts'], was: { waterPumpBolts: [-0.02, 8.15, 0.77] } },
+      pumpBoltsIn,
       { part: 'newPumpPulleyBolts', with: ['newPumpPulley'], do: 'Fit the pulley that came with the pump and screw its three bolts in by hand.', tools: [], view: pump, motion: fit(ahead), fits: ['newPumpPulley', 'newPumpPulleyBolts'], was: { newPumpPulleyBolts: [0, 8.15, 1.59] } },
+    ],
+  },
+  waterPumpRefit: {
+    name: 'Fit the water pump back', safety: ['coolant'], supplies: ['Water pump gasket and O-ring, new'],
+    steps: [
+      { part: 'waterPump', with: ['waterPumpGasket'], do: 'Put a new O-ring in the pump and wet it with coolant. Lay a new gasket on and press the pump into the front cover.', tools: ['gloves'], view: pump, motion: fit(ahead), fits: ['waterPump', 'waterPumpGasket'], was: { waterPump: [-0.01, 8.37, 1.23] } },
+      pumpBoltsIn,
+      { part: 'waterPumpPulleyBolts', with: ['waterPumpPulley'], do: 'Fit the pulley and screw its four bolts in by hand.', tools: [], view: pump, motion: fit(ahead), fits: ['waterPumpPulley', 'waterPumpPulleyBolts'], was: { waterPumpPulleyBolts: [0, 8.15, 1.59] } },
     ],
   },
   crossoverOff: {

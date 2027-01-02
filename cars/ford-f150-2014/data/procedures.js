@@ -5,5 +5,6 @@ import cooling from './cooling/procedures.js';
 import service from './service/procedures.js';
 import cab from './cab/procedures.js';
 import timing from './timing/procedures.js';
+import front from './front/procedures.js';
 
-export default { ...access, ...turbos, ...cooling, ...service, ...cab, ...timing };
+export default { ...access, ...turbos, ...cooling, ...service, ...cab, ...timing, ...front };

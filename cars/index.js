@@ -11,4 +11,5 @@ export default [
   { id: 'toyota-prius-2014', name: '2014 Toyota Prius Two (Gen 3)', at: 'cars/toyota-prius-2014/', by: ['viyh'] },
   { id: 'ford-f150-2014', name: '2014 Ford F-150 FX4 SuperCrew 4x4, 3.5L EcoBoost', at: 'cars/ford-f150-2014/', by: ['spuder'] },
   { id: 'keystone-hideout-175bh-2021', name: '2021 Keystone Hideout 175BH', at: 'cars/keystone-hideout-175bh-2021/', by: ['vibe-coder-jesse'], early: true },
+  { id: 'honda-jazz-2008', name: '2008 Honda Jazz 1.4 i-DSI SE', at: 'cars/honda-jazz-2008/', by: ['Acorn221'] },
 ];
