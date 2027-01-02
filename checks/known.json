@@ -162,6 +162,8 @@
  "join: gmc-sonoma-1995-ext: NO JOIN wireTrans4l60e",
  "join: gmc-sonoma-1995-ext: NO JOIN wireTurnFlash",
  "join: gmc-sonoma-1995-ext: NO JOIN wireWiperFeed",
+ "join: honda-jazz-2008: APART frontImpactSensor on innerBody",
+ "join: honda-jazz-2008: APART fuseBox on innerBody",
  "join: jeep-wrangler-unlimited-2014: NO JOIN absModule",
  "join: jeep-wrangler-unlimited-2014: NO JOIN alternator",
  "join: jeep-wrangler-unlimited-2014: NO JOIN battery",
