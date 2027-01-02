@@ -64,6 +64,10 @@ From the repo's folder, with `pip install bpy` (5.3). Each script writes its fil
 | Wheel speed sensors, brake shields, brake tube nuts | Manual, Anti-Lock Brake System, and Front and Rear Disc Brake System |
 | Parking brake pedal, cables and shoes | Manual, Parking Brake & Actuation |
 | Shift cable | Manual, Automatic Transmission External Controls |
+| Transmission fluid: MERCON LV, 13.0 qt, filled for life or 150,000 mi under severe duty; no drain plug, the pan comes off; pan bolts 80 in-lb in a crisscross, the gasket and filter reused only if fit; 3.5 qt after the pan; fill plug with its level indicator on the passenger side at the front, 26 ft-lb; reading at 206 to 215 °F on the dotted area, at idle 600 to 750 rpm in Park after 5 s in each position; the cold range at 90 to 110 °F; adding in 0.5 pt steps; the shield on quarter-turn retainers; the fluid exchange at the return tube after the cooler, the backflush before it, no additives; the thermal bypass; the fill tube, pump and exchanger with their Ford numbers | Manual, Automatic Transmission - 6R80: General and Material Specifications, Torque Specifications, Transmission Fluid Drain and Refill, Transmission Fluid Exchange, Transmission Fluid Level Check, Fluid Pan, Gasket and Filter, and Check Transmission Fluid Level and Condition |
+| Transmission cooler tubes: one bolt at the case, 22 ft-lb and used once, 4 O-rings, the quick connectors with secondary latches below the radiator, the disconnect tool | Manual, Automatic Transmission Cooling System: Transmission Fluid Cooler Tubes - 3.5L GTDI |
+| Rear jacking points on the axle, not the differential cover | Manual, Jacking & Lifting |
+| BL3Z-7A098-A, FT-188, BL3Z-7A191-C | Parts dealers' listings for the 2009 to 2016 F-150 with the 6R80 |
 | Dash panels with their clips and screws, beam bolts 22 ft-lb, feet 80 in-lb, console | Manual, Instrument Panel And Console |
 | Airbags, crash sensors, airbag computer | Manual, Supplemental Restraint System |
 | Seat belt bolts 30 ft-lb, rear buckles 24 ft-lb | Manual, Safety Belt System |
@@ -114,6 +118,7 @@ Where the manual gives more than one value, the jobs use:
 - Left out: the door seals, the keypad on the door, the side curtain airbags, the heaters and fans of the seats, and the parking sensors. The manual marks the keypad and the seats' fans "if equipped".
 - The ground straps from the right head to the firewall and from the cab to the frame, behind the second cab mount on the passenger side, follow owners' accounts of taking the cab off. Their shape, and the exact bolts, are estimates.
 - The places of all parts in the engine bay and below. Sides, neighbors, bolt counts and the way lines run follow the manual. Distances don't.
+- The transmission's pan, filter and shield: 21 pan bolts, the filter at the front under the pump, the magnet on the pan's floor, the fill plug on the passenger side at the front and the level indicator that hangs from it, the shield on 4 retainers, and the tube block with one bolt on the passenger side follow the manual's drawings. Estimates: the sizes of the pan, the filter and the shield, where the magnet lies and the shield's retainers sit, the pan's ribs, the angle of the fill plug, and the main control as a flat block. The case below is drawn flat where the pan sits. The quick connectors of the cooler lines sit where the lines rise to the radiator, which is an estimate.
 - The size of bolt heads that no source names. Their sockets carry a `?`.
 - The frame's section and the exact places of the cab mounts along it.
 
@@ -128,6 +133,9 @@ These carry `'check'` in the app:
 - **Torques of the crossmember and the skid plate:** see above.
 - **RT-1255, WIX 57502XP, WR-6135, AA5Z-00815-C:** no maker's page found that names this truck.
 - **Camshaft sensor bolts, 89 in-lb:** see above.
+- **Transmission filter and pan gasket numbers, BL3Z-7A098-A (FT-188) and BL3Z-7A191-C:** from dealers' listings, not from Ford's catalog by VIN.
+- **21 pan bolts:** counted in the manual's small drawing.
+- **The return cooler line:** the one from the upper fitting of the cooler in the radiator, read off the manual's drawing of the tubes.
 - **MAHLE MS19921:** the engine isn't named on the pages found. BD's kit brings gaskets of its own.
 
 No job was tried on a truck.
