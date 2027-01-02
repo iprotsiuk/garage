@@ -24,7 +24,7 @@ Pick your car and a job, and the app walks you through every step on a 3D model 
 | 2014 Jeep Wrangler Unlimited, 3.6L | Body, wheels and 15 wiring circuits, built from published sizes, no jobs yet | [@TheBoatsy](https://github.com/TheBoatsy) |
 | 2006 Mazda MX-5 (Miata, NC) 1.8, European | The whole car from scans, inside and out, 96 jobs and 35 wiring circuits | [@andreffborges](https://github.com/andreffborges) |
 | 2014 Toyota Prius Two (Gen 3, third generation), 1.8L hybrid | Body, wheels, cabin, engine bay and front underside, built from published sizes, 5 jobs and both fuse boxes | [@viyh](https://github.com/viyh) |
-| 2014 Ford F-150 FX4 SuperCrew 4x4, 3.5L EcoBoost | The whole truck, built from published sizes, and 10 jobs, from the turbo coolant lines to the camshaft timing solenoids and lifting the cab | [@spuder](https://github.com/spuder) |
+| 2014 Ford F-150 FX4 SuperCrew 4x4, 3.5L EcoBoost | The whole truck, built from published sizes, and 11 jobs, from the turbo coolant lines to the timing chains and lifting the cab | [@spuder](https://github.com/spuder) |
 | 2021 Keystone Hideout 175BH travel trailer | The whole trailer inside and out, built from published sizes, no jobs yet | [@vibe-coder-jesse](https://github.com/vibe-coder-jesse) |
 
 Have one of these, or any other car? [Add the job it needs next](#add-the-job-your-own-car-needs-next).

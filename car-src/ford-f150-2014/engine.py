@@ -347,20 +347,30 @@ for s, side in SIDES:
 TOPS = lambda h, n: tuple(bank(1, h, n, 0)[:2] - np.array([0, CRANK]))
 EDGE = [(0, -1.39), (.5, -1.38), (1.0, -1.2), (1.18, -1.0), (1.27, -.55), (1.6, -.02), (1.84, .62), (1.74, 1.36), (2.02, 1.8), TOPS(3.38, 1.06), TOPS(SEAT, 1.05), TOPS(SEAT, -.97), TOPS(3.36, -.99), (.5, 2.72), (.26, 2.52), (0, 2.5)]
 FACE_Z = .85                                                 # where pump, tensioner and thermostat housing bolt on
+GEN = (2.85, CRANK + 1.05)                                   # the generator, on the driver's side
+GEN_EAR = [(1.73, GEN[1] - .07), (2.25, GEN[1] - .07)]         # its stud and its bolt, through the ear at its foot
 both_ways = lambda P: P + [(-x, y) for x, y in P[::-1]][1:-1]
 inner = [(x * .93, .9 + (y - .9) * .95) for x, y in EDGE]
 plate = [rail(round_off(both_ways(EDGE), .1), .0, .34), rail(round_off(both_ways(inner), .1), .2, .62)]
 plate += [slab(s, 3.34, SEAT, -.97, 1.05, .0, .86, cast, .03) for s, _ in SIDES]
+pocket = [(x * .9, .9 + (y - .9) * .92) for x, y in EDGE]          # hollow behind, where the timing chains run
+for o in plate:
+    cut(o, rail(round_off(both_ways(pocket), .1), -.05, .42, dark), first='MANIFOLD')
+    for s, _ in SIDES:                                       # and round the big sprockets of the intake phasers, up at the heads
+        cut(o, rod((*bank(s, CAM_H, CAM_N['intake'], 0)[:2], -.05), (*bank(s, CAM_H, CAM_N['intake'], 0)[:2], .42), .58, dark, 40), first='MANIFOLD')
 HOLES = [TOPS(3.27, -.86), (.3, 2.66), TOPS(3.24, .96), (1.92, 1.86), (1.64, 1.36), (1.72, .62), (1.5, .06), (1.13, -.555), (1.04, -1.03), (.38, -1.25)]
 HOLES = [(s * x, y) for s in (1, -1) for x, y in HOLES] + [(.42, .78), (-.98, 2.6)]
 plate += [boss((x, CRANK + y, .74), (0, 0, 1), .125, .44) for x, y in HOLES]
 web = lambda a, b, z=.66, w=.07: bar((a[0], CRANK + a[1]), (b[0], CRANK + b[1]), w, z - .1, z + .07, cast)
 plate += [web(*q) for q in (((-.5, .55), (-1.55, 1.3)), ((-.42, .7), (-1.75, 2.2)), ((-.3, .78), (-.98, 2.6)), ((-1.64, 1.36), (-.98, 2.6)), ((-.98, 2.6), (-.86, 3.2)), ((-.6, .2), (-1.5, .06)), ((.6, .1), (1.5, .06)), ((.5, .5), (1.64, 1.36)), ((1.64, 1.36), (1.2, 2.7)), ((1.92, 1.86), (1.5, 2.85)), ((-.5, -.3), (-1.13, -.555)), ((.5, -.3), (1.13, -.555)))]
 plate += [web((-.93, -.56), (.93, -.56), .69, .13)]           # the bar below the crankshaft
-plate += [rod((0, CRANK, .3), (0, CRANK, .74), .78, cast, 48), rod((0, CRANK, .5), (0, CRANK, FACE_Z), .56, cast, 40), disc((0, CRANK, FACE_Z), (0, 0, 1), [(-.02, .46), (.01, .46), (.01, .37), (-.04, .36)], black, 36)]
+plate += [rod((0, CRANK, .3), (0, CRANK, .74), .78, cast, 48), rod((0, CRANK, .5), (0, CRANK, FACE_Z), .56, cast, 40)]
 plate += [rail(round_off([(-.72, 1.05), (.72, 1.05), (.86, 1.9), (.7, 2.55), (.98, 2.62), (.98, 3.32), (-.52, 3.32), (-.52, 2.62), (-.7, 2.5), (-.86, 1.8)], .18), .3, FACE_Z - .1), rod((0, CRANK + 1.85, .4), (0, CRANK + 1.85, FACE_Z), .78, cast, 44)]
 plate += [rod((1.6, CRANK + .7, .3), (1.6, CRANK + .7, .83), .36, cast, 30), disc((1.02, CRANK + .34, .62), (0, 0, 1), [(0, .3), (.06, .28), (.06, .01)], cast, 30)]
-put('front_cover', *plate, *[bolt((x, CRANK + y, .74), (0, 0, 1), .065, .35) for x, y in HOLES], twin=False)
+plate += [rod((*GEN_EAR[1], .0), (*GEN_EAR[1], .3), .12, cast, 20)]             # the boss of the generator bolt, outside the edge
+put('front_cover', *plate, twin=False)
+put('front_cover_bolts', *[bolt((x, CRANK + y, .74), (0, 0, 1), .065, .84) for x, y in HOLES], twin=False)        # through the cover, into the block and the heads
+put('crank_seal', disc((0, CRANK, FACE_Z), (0, 0, 1), [(-.02, .46), (.01, .46), (.01, .37), (-.04, .36)], black, 36), twin=False)
 
 # ---- ignition: a coil on each cylinder
 for s, side in SIDES:
@@ -413,6 +423,8 @@ fins += [soft_box((-.16, IN_Y + .5, -2.72), (.16, IN_Y + .62, -2.44), .04, plast
 neck = [disc((0, IN_Y + .02, .1), (0, 0, 1), [(0, .42), (.3, .42), (.3, .48), (.42, .48)], plastic, 32), *[box((min(a, b), IN_Y - .55, .16), (max(a, b), IN_Y - .3, .42), plastic) for a, b in ((-.3, -.24), (.24, .3))]]
 put('intake_manifold', plenum, *runners, *fins, *neck, twin=False)
 put('intake_bolts', *[bolt((x, IN_Y + .52, z), (0, 1, 0), .06, .5) for x, z in INTAKE_BOLTS], twin=False)
+ports = [(bank(s, 2.97, -.95, z), bank(s, 2.97, -.95, z) - bank(s, 3.4, -1.12, z)) for s, _ in SIDES for z in CYL]      # one gasket on each port, where its runner meets the head
+put('intake_gaskets', *[disc(p, d, [(-.02, .27), (.0, .27), (.0, .19), (-.02, .19)], rubber, 24) for p, d in ports], twin=False)
 LUGS = [(.38 * a, IN_Y + .02 + .38 * b) for a in (1, -1) for b in (1, -1)]
 throttle = [disc((0, IN_Y + .02, .52), (0, 0, 1), [(0, .46), (.09, .46), (.1, .41), (.4, .41), (.42, .44), (.5, .44), (.5, .4), (.62, .4), (.62, .34), (.05, .33), (.04, .01)], alu, 36), *[rod((x, y, .52), (x, y, .66), .1, alu, 18) for x, y in LUGS], *[bolt((x, y, .66), (0, 0, 1), .05, .2) for x, y in LUGS],
             disc((0, IN_Y + .02, .74), (0, 0, 1), [(0, .325), (.02, .325)], m.material('throttle_plate', (.55, .47, .3), .8, .35), 32), rod((-.47, IN_Y + .02, .76), (.47, IN_Y + .02, .76), .035, steel, 12),
@@ -501,14 +513,15 @@ put('oil_filter', disc(F0, fd, [(0, .3), (.03, .385), (.1, .39), (.78, .39), (.9
 # ---- the front drive
 start('front')
 BELT_Z, AC_Z = 1.72, 1.3
-GEN, WP, TEN = (2.85, CRANK + 1.05), (0, CRANK + 1.85), (1.98, CRANK + .18)
+WP, TEN = (0, CRANK + 1.85), (1.98, CRANK + .18)
 wheel = [pulley((0, CRANK, BELT_Z), .85, .5, black, 6, .3, .2), pulley((0, CRANK, AC_Z), .8, .3, black, 4)]
 for k in range(3):                                           # three spokes: the windows between them go all the way through
     a = np.radians(90 + 120 * k + np.linspace(-42, 42, 12))
     window = round_off([(.56 * math.cos(q), .56 * math.sin(q)) for q in a] + [(.33 * math.cos(q), .33 * math.sin(q)) for q in a[::-1]], .03, 3)
     for o in wheel:
         cut(o, rail(window, 1.0, 2.2, dark), first='MANIFOLD')
-put('crank_pulley', *wheel, rod((0, CRANK, .8), (0, CRANK, BELT_Z + .08), .28, steel, 32), disc((0, CRANK, BELT_Z + .08), (0, 0, 1), [(0, .24), (.05, .24)], zinc, 28), bolt((0, CRANK, BELT_Z + .13), (0, 0, 1), .15, .6), twin=False)
+put('crank_pulley', *wheel, rod((0, CRANK, .8), (0, CRANK, BELT_Z + .08), .28, steel, 32), twin=False)
+put('crank_pulley_bolt', disc((0, CRANK, BELT_Z + .08), (0, 0, 1), [(0, .24), (.05, .24)], zinc, 28), bolt((0, CRANK, BELT_Z + .13), (0, 0, 1), .15, .6), twin=False)
 put('accessory_belt', belt([(0, CRANK, .85, 1), (*TEN, .36, -1), (*GEN, .3, 1), (*WP, .72, 1)], BELT_Z, .42), twin=False)
 put('ac_belt', belt([(0, CRANK, .8, 1), (*WP, .01, 1), (*AC, .58, 1)][::2], AC_Z, .26), twin=False)
 ten = [pulley((*TEN, BELT_Z), .36, .44, black, 1, .12), bolt((*TEN, BELT_Z + .22), (0, 0, 1), .1, .3), tube('tool', [(*TEN, 1.3), (1.6, CRANK + .7, 1.28)], [.24, .3], alu, .14), disc((1.6, CRANK + .7, .83), (0, 0, 1), [(0, .32), (.52, .32), (.56, .25)], alu, 32)]
@@ -525,7 +538,9 @@ for k, o in enumerate(bells):                                # air slots all aro
             cut(o, brick(c + d * .42 + V(0, 0, (.1, 1.2)[k]), (0, 0, 1), d, .09, .15, .25, dark), first='MANIFOLD')
 gen = [*bells, disc((*GEN, .6), (0, 0, 1), [(0, .645), (.28, .645)], m.material('stator', (.05, .05, .055), .5, .5), 48), disc((*GEN, .3), (0, 0, 1), [(0, .5), (.95, .5)], copper, 32), pulley((*GEN, BELT_Z), .3, .44, black, 6, .12)]
 gen += [rod((GEN[0] + .64 * math.cos(a), GEN[1] + .64 * math.sin(a), .5), (GEN[0] + .64 * math.cos(a), GEN[1] + .64 * math.sin(a), 1.02), .075, alu, 14) for a in np.radians([35, 125, 215, 305])]
-put('generator', *gen, box((1.7, GEN[1] - .18, .3), (2.35, GEN[1] + .05, .8), alu), soft_box((GEN[0] - .2, GEN[1] + .5, .15), (GEN[0] + .25, GEN[1] + .8, .5), .05, plastic), twin=False)
+put('generator', *gen, box((1.65, GEN[1] - .18, .3), (2.38, GEN[1] + .05, .8), alu), soft_box((GEN[0] - .2, GEN[1] + .5, .15), (GEN[0] + .25, GEN[1] + .8, .5), .05, plastic), twin=False)
+put('generator_stud', rod((*GEN_EAR[0], .25), (*GEN_EAR[0], .95), .045, zinc, 12), tube('tool', [(*GEN_EAR[0], .8), (*GEN_EAR[0], .86)], .08, zinc, sides=6), twin=False)   # a hex collar at the ear
+put('generator_bolt', bolt((*GEN_EAR[1], .8), (0, 0, 1), .08, .75), twin=False)
 # the coolant pump, bolted to the front cover, and its pulley
 wp = flange((*WP, .85), (0, 0, 1), (0, 1, 0), [(.62 * math.cos(a), .62 * math.sin(a)) for a in np.radians([20, 75, 130, 180, 235, 285, 335])], .15, .14, alu)
 volute = [tube('tool', [(*(np.array(WP) + np.array([math.cos(a), math.sin(a)]) * (.44 - .03 * k)), 1.03) for k, a in enumerate(np.linspace(2.2, 7.4, 16))], list(np.linspace(.12, .2, 16)), alu, sides=14, bend=False), disc((*WP, .95), (0, 0, 1), [(0, .5), (.2, .48), (.32, .2), (.62, .18), (.63, .3), (.69, .3)], alu, 36),
@@ -667,7 +682,8 @@ put('primary_tensioner_arm', *guide(*arm, w=.09), rod((*arm[0], .0), (*arm[0], P
 ta = along(*runR, .62, .78, -.3)
 put('primary_tensioner', *[q for q in (box((min(ta[0][0], ta[1][0]) - .1, min(ta[0][1], ta[1][1]) - .05, .0), (max(ta[0][0], ta[1][0]) + .08, max(ta[0][1], ta[1][1]) + .05, PRI_Z + .04), alu),)], twin=False)
 mid = lambda a, t=.5: (a[0][0] + (a[1][0] - a[0][0]) * t, a[0][1] + (a[1][1] - a[0][1]) * t)
-put('primary_guide_bolts', *[bolt((*mid(g, t), PRI_Z + .07), (0, 0, 1), .045, .3) for g, ts in ((gl, (.2, .8)), (gr, (.25, .75)), (gu, (.5,))) for t in ts], twin=False)
+for name, g, ts in (('left', gl, (.2, .8)), ('right', gr, (.25, .75)), ('upper', gu, (.5,))):       # each guide's own bolts, as they come off one by one
+    put(f'primary_guide_{name}_bolts', *[bolt((*mid(g, t), PRI_Z + .07), (0, 0, 1), .045, .3) for t in ts], twin=False)
 put('primary_tensioner_bolts', *[bolt((*mid(ta, t), PRI_Z + .04), (0, 0, 1), .045, .3) for t in (.0, 1.0)], twin=False)
 
 # ---- engine mounts

@@ -19,6 +19,13 @@ const supportOn = [
   { part: 'transMount', do: 'Lower the transmission onto the crossmember, tighten the two nuts of the mount and take the jack away.', tools: ['sockets', 'torqueFt', 'transJack'], specs: [['Torque', '75 ft-lb (103 N·m)']], view: underTrans, motion: { kind: 'turn', deg: -120 }, was: { transMount: [0, 4.24, -9.1] } },
 ];
 
+// the A/C belt, a stretch belt without a tensioner: for the compressor and for the jobs at the front of the engine
+const acBeltOut = { part: 'acBelt', do: 'Feed the stretch belt tool between the belt and the compressor pulley while you turn the crankshaft clockwise. Then pull the belt off.', tools: ['stretchTool', 'sockets', 'breakerBar'], stuck: ['It has no tensioner. Without the tool, cut the belt and fit a new one.'], view: beltView, motion: pull([[0, 0, .3], [0, 0, 2.4]]), removes: ['acBelt'], was: { acBelt: [-1.14, 6.28, 1.3] } };
+const acBeltIn = [
+  { part: 'acBelt', do: 'Lay the belt around the compressor pulley and over the top of the crankshaft pulley. Tie it to the crankshaft pulley there, with a cable tie through the spokes.', tools: ['cableTie'], specs: [['Cable tie', 'At least 1/8 in (3 mm) wide']], stuck: ['The belt must run above the edge of the oil pan, or it gets damaged.'], view: beltView, motion: fit([[0, 0, .3], [0, 0, 2.4]]), fits: ['acBelt'], was: { acBelt: [-1.14, 6.28, 1.3] } },
+  { part: 'acBelt', do: 'Turn the crankshaft clockwise by hand until the tie is at the bottom and the belt has jumped on.', tools: ['sockets', 'breakerBar'], view: beltView, was: { acBelt: [-1.14, 6.28, 1.3] } },
+  { part: 'acBelt', do: 'Cut the tie off and turn the crankshaft one full turn. Look at both pulleys: every rib must sit in its groove.', tools: ['sideCutters', 'sockets', 'breakerBar', 'flashlight'], view: beltView, was: { acBelt: [-1.14, 6.28, 1.3] } },
+];
 const perBank = banks.map(b => {
   const { p, v, m, word } = b;
   const top = v([8, 15, -1], [3, 8.3, -3.2]), headTop = v([4.5, 14.5, -7], [2.1, 8.5, -3.6]), side = v([13, 9.5, -2.5], [3.5, 7.6, -2.7]), low = v([11, 4.2, 0], [3, 6.8, -2]), lower = v([7.5, 3.6, -5.6], [2.1, 6.5, -1.5]), face = v([11.5, 5.5, -2], [2.4, 8.1, -1.9]);
@@ -173,10 +180,12 @@ export default {
       { part: 'yPipe', do: 'Plug the four oxygen sensors in and clip their wires away from the exhaust.', tools: [], view: pipeBelow, was: { yPipe: [0, 5.69, -7.05] } },
     ],
   },
+  acBeltOff: { name: 'Take the A/C belt off', steps: [acBeltOut] },
+  acBeltOn: { name: 'Fit the A/C belt', steps: acBeltIn },
   compressorAside: {
     name: 'Move the A/C compressor aside', safety: ['refrigerant'],
     steps: [
-      { part: 'acBelt', do: 'Feed the stretch belt tool between the belt and the compressor pulley while you turn the crankshaft clockwise. Then pull the belt off.', tools: ['stretchTool', 'sockets', 'breakerBar'], stuck: ['It has no tensioner. Without the tool, cut the belt and fit a new one.'], view: beltView, motion: pull([[0, 0, .3], [0, 0, 2.4]]), removes: ['acBelt'], was: { acBelt: [-1.14, 6.28, 1.3] } },
+      acBeltOut,
       { part: 'acCompressorBolts', do: 'Unplug the compressor and remove its three bolts.', tools: ['sockets', 'extension', 'ratchet'], view: compressorView, motion: pull([[-.3, 0, 0], [-2.2, 0, 0]]), removes: ['acCompressorBolts'], was: { acCompressorBolts: [-2.16, 6.05, 0.06] } },
       { part: 'acCompressor', with: ['acDischargeLine', 'acSuctionLine'], do: 'Hang the compressor from the frame with strong wire, with its hoses on.', tools: ['strongWire'], stuck: ['Never let it hang from the hoses.'], view: compressorView, was: { acCompressor: [-2.31, 6.05, 0.38] } },
     ],
@@ -185,9 +194,7 @@ export default {
     name: 'Fit the A/C compressor and its belt', safety: ['refrigerant'],
     steps: [
       { part: 'acCompressorBolts', do: 'Put the compressor in place, start its three bolts by hand, then tighten them. Plug it in.', tools: ['sockets', 'torqueFt'], specs: [['Torque', '18 ft-lb (25 N·m)']], view: compressorView, motion: fit([[-.3, 0, 0], [-2.2, 0, 0]]), fits: ['acCompressorBolts'], was: { acCompressorBolts: [-2.16, 6.05, 0.06] } },
-      { part: 'acBelt', do: 'Lay the belt around the compressor pulley and over the top of the crankshaft pulley. Tie it to the crankshaft pulley there, with a cable tie through the spokes.', tools: ['cableTie'], specs: [['Cable tie', 'At least 1/8 in (3 mm) wide']], stuck: ['The belt must run above the edge of the oil pan, or it gets damaged.'], view: beltView, motion: fit([[0, 0, .3], [0, 0, 2.4]]), fits: ['acBelt'], was: { acBelt: [-1.14, 6.28, 1.3] } },
-      { part: 'acBelt', do: 'Turn the crankshaft clockwise by hand until the tie is at the bottom and the belt has jumped on.', tools: ['sockets', 'breakerBar'], view: beltView, was: { acBelt: [-1.14, 6.28, 1.3] } },
-      { part: 'acBelt', do: 'Cut the tie off and turn the crankshaft one full turn. Look at both pulleys: every rib must sit in its groove.', tools: ['sideCutters', 'sockets', 'breakerBar', 'flashlight'], view: beltView, was: { acBelt: [-1.14, 6.28, 1.3] } },
+      ...acBeltIn,
     ],
   },
   starterOff: {
