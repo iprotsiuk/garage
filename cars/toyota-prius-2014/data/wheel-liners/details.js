@@ -1,0 +1,17 @@
+export default {
+  wheelLiners: { does: 'Keep water, dirt, and stones from the front tires out of the engine bay. Each one also closes the underside below the corner of the bumper.' },
+  linerCornerScrews: { does: 'Hold the front of the liners to the front bumper, from below.' },
+  linerCornerClips: { does: 'Hold the liners to the lower edge of the front bumper.' },
+  linerClips: { does: 'Hold the liners along the edge of the fenders, and to the body inside.' },
+  linerPinClips: { does: 'Hold the liners and the edge of the front bumper together.' },
+  linerScrews: { does: 'Hold the lower end of the liners behind the front tires.' },
+  frontMudStrips: { does: 'Rubber strips that lead air and water around the front tires.' },
+  mudStripBolts: { does: 'Hold the mud strips to a steel strip on the liners.' },
+  frontWheelHouses: { does: 'The body metal beside the struts. It closes what the liners leave open.' },
+  rearWheelHouses: { does: 'The body metal around the rear tires. A sprayed coat protects it from stones and water. Some other versions have a liner over it.' },
+  rearHouseFrontPlates: { does: 'Close the end of the sill in front of the rear tires.' },
+  rearHouseFrontClips: { does: 'Hold the upper edge of the plates in front of the rear tires.' },
+  rearHouseFrontScrews: { does: 'Hold those plates from below.' },
+  rearHouseRearPlates: { does: 'Keep what the rear tires throw up out of the rear bumper.' },
+  rearHouseRearClips: { does: 'Hold the upper end of the panels behind the rear tires.' },
+};

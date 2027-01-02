@@ -1,7 +1,7 @@
 // Doors, windows, the tailgate: what a hand opens on the car. A car that has them lists them as `opens` in data/groups.js, each as
 // { id, name, sides, nodes, pose: { pivot, axis, deg, move }, on, also, cables, pane, faces, time }. Everything is written for the car's left; `sides` adds the same on the right.
 // `on`: the one it sits on and moves along with, as a window does with its door. `also`: [{ nodes, pose }] that move with it in their own way.
-// `cables`: [{ nodes, from, to, fold }] two halves with a joint at `fold`, from the car to a point that moves along. `pane`: a window, so it may stay open while driving
+// `cables`: [{ nodes, from, to, fold, slide }] two halves with a joint at `fold`, from the car to a point that moves along. `slide`: a gas strut, whose halves stay in line and slide into each other. `pane`: a window, so it may stay open while driving
 import { THREE } from './scene.js';
 import { sideName } from './car.js';
 
@@ -24,7 +24,7 @@ export function openings(list = []) {
   for (const e of each) {
     e.base = e.on ? by[name(e.on, e.s)] : null; e.own = [];
     for (const { nodes, pose } of [e, ...e.also || []]) for (const n of nodes) { has[name(n, e.s)] = { e, pose }; e.own.push(name(n, e.s)); }
-    for (const c of e.cables || []) for (const s of [1, -1]) ropes.push({ by: e.own[0], ends: c.nodes.map(n => name(n, s)), from: V(c.from), to: V(c.to), fold: V(c.fold), s });
+    for (const c of e.cables || []) for (const s of [1, -1]) ropes.push({ by: e.own[0], ends: c.nodes.map(n => name(n, s)), from: V(c.from), to: V(c.to), fold: V(c.fold), slide: c.slide, s });
   }
   for (const e of each) e.moves = [...e.own, ...each.filter(o => o.base === e).flatMap(o => o.own), ...ropes.filter(r => r.by === e.own[0]).flatMap(r => r.ends)];
   return {
@@ -36,8 +36,8 @@ export function openings(list = []) {
     step(d) { const out = each.filter(e => e.k !== e.to); for (const e of out) { const by = d / (e.time || 1); e.k = Math.abs(e.to - e.k) <= by ? e.to : e.k + Math.sign(e.to - e.k) * by; } return out; },
     // both halves of every cable, where `off(node)` tells how what it holds has moved, or null: [node, matrix or null]
     cables(off) {
-      return ropes.flatMap(({ by, ends, from, to, fold, s }) => {
-        const m = off(by); if (!m) return ends.map(n => [n, null]); const side = s < 0 ? MIRROR : new THREE.Matrix4(), end = to.clone().applyMatrix4(side).applyMatrix4(m).applyMatrix4(side), knee = joint(from, end, from.distanceTo(fold));
+      return ropes.flatMap(({ by, ends, from, to, fold, slide, s }) => {
+        const m = off(by); if (!m) return ends.map(n => [n, null]); const side = s < 0 ? MIRROR : new THREE.Matrix4(), end = to.clone().applyMatrix4(side).applyMatrix4(m).applyMatrix4(side), knee = slide ? from.clone().lerp(end, .5) : joint(from, end, from.distanceTo(fold));
         return [turned(from, fold, from, knee), turned(to, fold, end, knee)].map((q, i) => [ends[i], s < 0 ? q.premultiply(MIRROR).multiply(MIRROR) : q]);
       });
     },

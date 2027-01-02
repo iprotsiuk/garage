@@ -1,0 +1,106 @@
+// Wipers, horns, bulbs, window motors and regulators, door and liftgate latches, and speakers. Shapes: electrics.py in car-src/toyota-prius-2014
+const car = { file: 'electrics' }, bay = { ...car, area: 'bay' }, cabin = { ...car, area: 'cabin' }, trunk = { ...car, area: 'trunk' };
+const lamps = { file: 'lamps' }, lampBay = { ...lamps, area: 'bay' }, lampCabin = { ...lamps, area: 'cabin' }, lampTrunk = { ...lamps, area: 'trunk' };      // from lamps.py
+const pair = (...ids) => ids.flatMap(id => [id, id + '_r']);
+const bulb = (type, watts, number, more = [], quantity = '2') => [['Bulb', type], ['Power', `${watts} W`], ['Part number', number], ['Quantity', quantity], ...more];
+const us = number => ['Number in US stores', number, 'check'], reach = (how, ...mark) => ['To reach it', how, ...mark];
+const socketOut = 'Turn the socket counterclockwise. Pull the bulb straight out of it';
+const baseOut = [reach('From the engine bay, behind the headlight. Turn the base counterclockwise, pull it out, and unplug it')];
+const behindCover = reach(`Open the liftgate. Press the latch of the cover in the side trim down, and take the cover off. ${socketOut}`);
+const wedge = '99132-12050', lampBack = [-.242, -.048, -.969], tailBack = [-.287, 0, .958]; // the way their sockets come out
+// the same in the front and the rear doors
+const regulatorBolts = [['Quantity', '6 in each door'], ['Part number', '90105-06260', 'check'], ['Size', '10 mm', 'check'], ['Torque', '71 in-lb (8.0 N·m)']];
+const motorScrews = [['Quantity', '3 in each door'], ['Size', 'T25 Torx', 'check'], ['Torque', '48 in-lb (5.4 N·m)']];
+const glassBolts = [['Quantity', '2 in each door'], ['Size', '10 mm', 'check'], ['Torque', '71 in-lb (8.0 N·m)']];
+const latchScrews = [['Quantity', '3 in each door'], ['Size', 'T30 Torx'], ['Torque', '44 in-lb (5.0 N·m)']];
+const striker = [['Part number', '69410-AA030, in place of 69410-33010'], ['Quantity', '2']];
+const strikerScrews = [['Quantity', '2 on each side'], ['Part number', '90148-A0017, in place of 90148-80066', 'check'], ['Torque', '17 ft-lb (23 N·m)']];
+const regulator = '69802-52070 left, 69801-52070 right';
+export default {
+  wiperArmLeft: { ...car, name: 'Windshield wiper arm, left', number: '85221-47090', nodes: ['wiper_arm'] },
+  wiperArmRight: { ...car, name: 'Windshield wiper arm, right', number: '85211-47100', nodes: ['wiper_arm_right'] },
+  wiperArmBases: { ...car, name: 'Wiper arm bases', nodes: ['wiper_arm_base', 'wiper_arm_base_right'], specs: [['Part number', 'Comes with the wiper arm']] },
+  wiperBladeLeft: { ...car, name: 'Windshield wiper blade, left', nodes: ['wiper_blade'], specs: [['Part number, car built before April 2014', '85222-47100'], ['Part number, car built from April 2014', '85222-47101'], ['Rubber', '85214-02340'], ['Length', '26 in']] },
+  wiperBladeRight: { ...car, name: 'Windshield wiper blade, right', number: '85212-47040', nodes: ['wiper_blade_right'], specs: [['Rubber', '85214-30390'], ['Length', '19 in']] },
+  wiperCaps: { ...car, name: 'Left wiper arm cap', number: '85292-13010', nodes: ['wiper_caps'] },
+  wiperNuts: { ...car, name: 'Wiper arm nuts', nodes: ['wiper_nuts'], specs: [['Quantity', '2 on the right arm, 1 on the left'], ['Part number', '90182-A0017 or 90176-10005', 'check'], ['Size', '14 mm'], ['Torque', '17 ft-lb (23 N·m)']] },
+  wiperMotor: { ...bay, name: 'Windshield wiper motor', nodes: ['wiper_motor'], specs: [['Part number, car built before June 2014', '85110-47240'], ['Part number, car built from June 2014', '85110-47280']] },
+  wiperMotorBolts: { ...bay, name: 'Wiper motor bolts', nodes: ['wiper_motor_bolts'], specs: [['Quantity', '3'], ['Torque', '48 in-lb (5.4 N·m)']] },
+  wiperCrank: { ...bay, name: 'Wiper motor crank', number: '85012-58030', nodes: ['wiper_crank'] },
+  wiperCrankNut: { ...bay, name: 'Wiper crank nut', nodes: ['wiper_crank_nut'], specs: [['Torque', '13 ft-lb (17 N·m)']] },
+  wiperLinkage: { ...bay, name: 'Wiper linkage', number: '85150-47140', nodes: ['wiper_linkage'] },
+  wiperLinkageBolts: { ...bay, name: 'Wiper linkage bolts', nodes: ['wiper_linkage_bolts'], specs: [['Quantity', '4'], ['Part number', '90119-A0100, in place of 90119-06864', 'check'], ['Size', '10 mm', 'check'], ['Torque', '49 in-lb (5.5 N·m)']] },
+  rearWiper: { ...car, name: 'Rear wiper arm', number: '85241-47030', nodes: ['rear_wiper'], specs: [['Cap over the nut', '85292-47010']] },
+  rearWiperBlade: { ...car, name: 'Rear wiper blade', number: '85242-47030', nodes: ['rear_wiper_blade'], specs: [['Rubber', '85214-0E050'], ['Length', '16 in']] },
+  rearWiperNut: { ...car, name: 'Rear wiper arm nut', nodes: ['rear_wiper_nut'], specs: [['Torque', '49 in-lb (5.5 N·m)']] },
+  rearWiperGrommet: { ...car, name: 'Rear wiper grommet', number: '85143-72010', nodes: ['rear_wiper_grommet'] },
+  rearWiperMotor: { ...trunk, name: 'Rear wiper motor', number: '85130-47021', nodes: ['rear_wiper_motor'] },
+  rearWiperMotorBolts: { ...trunk, name: 'Rear wiper motor bolts', nodes: ['rear_wiper_motor_bolts'], specs: [['Quantity', '3'], ['Torque', '49 in-lb (5.5 N·m)']] },
+  hornHigh: { ...bay, name: 'Horn, high note', nodes: ['horn_high'], specs: [['Part number', '86510-28130 or 86510-28090', 'check']] },
+  hornLow: { ...bay, name: 'Horn, low note', nodes: ['horn_low'], specs: [['Part number', '86520-28180 or 86520-28080', 'check']] },
+  hornBolts: { ...bay, name: 'Horn bolts', nodes: ['horn_bolts'], specs: [['Quantity', '2'], ['Size', '12 mm', 'check'], ['Torque', '15 ft-lb (20 N·m)']] },
+  radiatorSupport: { ...bay, name: 'Upper radiator support', nodes: ['radiator_support'] },
+  walkSpeaker: { ...bay, name: 'Pedestrian warning speaker', nodes: ['walk_speaker'], specs: [['Part number, car built before October 2013', '86570-47020'], ['Part number, car built from October 2013', '86570-47011, in place of 86570-47010']] },
+  walkSpeakerBolts: { ...bay, name: 'Pedestrian warning speaker bolts', nodes: ['walk_speaker_bolts'], specs: [['Quantity', '2'], ['Torque', 'No value given. Snug, by hand']] },
+  tempSensor: { ...bay, name: 'Outside temperature sensor', number: '88790-22131', nodes: ['temp_sensor'], specs: [['Number on the sensor', '077500-5191'], ['To reach it', 'Open the hood. Look straight down through the opening in the radiator support cover, just to the driver\'s side of the middle'], ['To take it out', 'Press the two tabs, above and below, to free it from its bracket. Unplug it', 'check']] },
+  tempSensorBracket: { ...bay, name: 'Outside temperature sensor bracket', nodes: ['temp_sensor_bracket'] },
+  lowBeamBulbs: { ...lampBay, name: 'Low beam bulbs', nodes: ['low_beam_bulb'], axis: lampBack, specs: bulb('H11', 55, '90981-13075', baseOut) },
+  highBeamBulbs: { ...lampBay, name: 'High beam bulbs', nodes: ['high_beam_bulb'], axis: lampBack, specs: bulb('9005 (HB3)', 60, '90981-13046', baseOut) },
+  parkingBulbs: { ...lampBay, name: 'Parking light bulbs', nodes: ['parking_bulb'], axis: [0, -.95, -.31], specs: bulb('W5W', 5, wedge, [us('168 or 194'), reach(`From the engine bay, above the high beam. The socket points up. ${socketOut}`)]) },
+  sideMarkerBulbs: { ...lampBay, name: 'Front side marker bulbs', nodes: ['side_marker_bulb'], axis: lampBack, specs: bulb('W5W', 5, wedge, [us('168 or 194'), reach(`From the engine bay, past the low beam. The socket sits beside its rubber boot. ${socketOut}`)]) },
+  frontTurnBulbs: { ...lampBay, name: 'Front turn signal bulbs', nodes: ['front_turn_bulb'], axis: [-.6, 0, -.8], specs: bulb('WY21W, amber', 21, '90981-15021', [us('7440A'), reach(`From the wheel well. Take out the bolt and the clip of the fender liner, and pull the liner down. ${socketOut}`)]) },
+  rearTurnBulbs: { ...lampTrunk, name: 'Rear turn signal bulbs', nodes: ['rear_turn_bulb'], axis: tailBack, specs: bulb('WY21W, amber', 21, '90981-15011', [us('7440A'), behindCover]) },
+  backupBulbs: { ...lampTrunk, name: 'Backup light bulbs', nodes: ['backup_bulb'], axis: tailBack, specs: bulb('W21W', 21, '90981-13043', [us('7440'), behindCover]) },
+  taillightCovers: { ...lampTrunk, name: 'Taillight bulb covers', nodes: ['taillight_cover'], specs: [['Quantity', '2']] },
+  plateLights: { ...lamps, name: 'License plate lights', number: '81270-53011', nodes: pair('plate_light'), specs: [['Quantity', '2']] },
+  plateBulbs: { ...lamps, name: 'License plate light bulbs', nodes: pair('plate_bulb'), specs: bulb('W5W', 5, wedge, [us('168 or 194'), reach(`Open the liftgate. Pry off the square cover in its trim with a wrapped screwdriver. ${socketOut}`)]) },
+  mapBulbs: { ...lampCabin, name: 'Front reading light bulbs', nodes: ['map_bulb'], specs: bulb('Wedge base, clear', 5, wedge, [us('168 or 194'), reach('Pry off the lens with a wrapped screwdriver. Pull the bulb straight out', 'check')]) },
+  domeLight: { ...lampCabin, name: 'Dome light', nodes: ['dome_light'], specs: [['Part number, light gray', '81240-12100-B0, in place of 81240-60060-B0']] },
+  domeBulb: { ...lampCabin, name: 'Dome light bulb', nodes: ['dome_bulb'], specs: bulb('Double end, clear', 8, '90981-14011', [reach('Pry off the lens with a wrapped screwdriver, at the notches in its front edge. Bend one metal clip outward, and take the bulb out', 'check')], '1') },
+  vanityLights: { ...lampCabin, name: 'Vanity mirror lights', number: '81340-06030', nodes: ['vanity_light'], specs: [['Replaces', '81340-30110'], ['Quantity', '2']] },
+  vanityBulbs: { ...lampCabin, name: 'Vanity mirror light bulbs', nodes: ['vanity_bulb'], specs: bulb('Wedge base, clear', 8, '90981-11062', [reach('Turn the sun visor down. Pry off the lens with a wrapped screwdriver. Pull the bulb straight out', 'check')]) },
+  cargoLight: { ...lampTrunk, name: 'Cargo light', number: '81250-48010', nodes: ['cargo_light'], specs: [['To take it out', 'Pry it out of the trim at its notched end with a plastic trim tool. Unplug it']] },
+  cargoBulb: { ...lampTrunk, name: 'Cargo light bulb', nodes: ['cargo_bulb'], specs: [['Bulb', 'Double end, clear'], ['Power', '5 W'], ['Part number', '00234-13050, in place of 99132-13050', 'check'], ['Quantity', '1'], reach('Take the cargo light out of the trim. Bend one metal clip outward, and take the bulb out', 'check')] },
+  gloveBoxLight: { ...lampCabin, name: 'Glove box light', number: '81080-48010', nodes: ['glove_box_light'], specs: [['Bulb', 'None sold, replace the whole light', 'check'], ['To take it out', 'Take the upper glove box out first. Unplug the light, and press its 2 claws in']] },
+  courtesyLights: { ...lampCabin, name: 'Front door lights', number: '81230-06040', nodes: ['courtesy_light'], specs: [['Replaces', '81230-30200 and 81230-47010'], ['Quantity', '2']] },
+  courtesyBulbs: { ...lampCabin, name: 'Front door light bulbs', nodes: ['courtesy_bulb'], specs: bulb('Wedge base, clear', 5, '90981-12010', [reach('Pry the light out of the lower edge of the door panel with a plastic trim tool. Unplug it. Take the bulb out from behind', 'check')]) },
+  plateBulbCovers: { ...lampTrunk, name: 'License plate bulb covers', nodes: pair('plate_bulb_cover'), specs: [['Quantity', '2']] },
+  liftgateTrim: { ...lampTrunk, name: 'Liftgate trim', nodes: ['liftgate_trim'] },
+  liftgateButton: { ...lamps, name: 'Liftgate opener', nodes: ['liftgate_button'] },
+  overheadConsole: { ...lampCabin, name: 'Overhead console', nodes: ['overhead_console'] },
+  sunVisors: { ...lampCabin, name: 'Sun visors', nodes: ['sun_visor'] },
+  vanityMirrors: { ...lampCabin, name: 'Vanity mirrors', nodes: ['vanity_mirror'] },
+  sunVisorMounts: { ...lampCabin, name: 'Sun visor mounts and hooks', nodes: ['sun_visor_mounts'] },
+  insideMirror: { ...lampCabin, name: 'Inside mirror', nodes: ['inside_mirror'] },
+  frontRegulators: { ...cabin, name: 'Front window regulators', number: regulator, nodes: pair('front_regulator') },
+  frontRegulatorBolts: { ...cabin, name: 'Front window regulator bolts', nodes: pair('front_regulator_bolts'), specs: regulatorBolts },
+  frontWindowMotors: { ...cabin, name: 'Front window motors', number: '85720-47110 left, 85710-47110 right', nodes: pair('front_window_motor') },
+  frontWindowMotorScrews: { ...cabin, name: 'Front window motor screws', nodes: pair('front_window_motor_screws'), specs: motorScrews },
+  frontGlassBolts: { ...cabin, name: 'Front window glass bolts', nodes: pair('front_glass_bolts'), specs: [['Part number', '90119-06558', 'check'], ...glassBolts] },
+  rearRegulators: { ...cabin, name: 'Rear window regulators', number: regulator, nodes: pair('rear_regulator') },
+  rearRegulatorBolts: { ...cabin, name: 'Rear window regulator bolts', nodes: pair('rear_regulator_bolts'), specs: regulatorBolts },
+  rearWindowMotors: { ...cabin, name: 'Rear window motors', nodes: pair('rear_window_motor'), specs: [['Part number, left', '85720-47130, in place of 85720-47120'], ['Part number, right', '85710-47130, in place of 85710-47120']] },
+  rearWindowMotorScrews: { ...cabin, name: 'Rear window motor screws', nodes: pair('rear_window_motor_screws'), specs: motorScrews },
+  rearGlassBolts: { ...cabin, name: 'Rear window glass bolts', nodes: pair('rear_glass_bolts'), specs: glassBolts },
+  frontDoorLatches: { ...cabin, name: 'Front door latches', number: '69040-47110 left, 69030-47110 right', nodes: pair('front_door_latch'), specs: [['Seal on the connector', '69318-47010, always new']] },
+  frontDoorLatchScrews: { ...cabin, name: 'Front door latch screws', nodes: pair('front_door_latch_screws'), specs: latchScrews },
+  frontDoorStrikers: { ...cabin, name: 'Front door strikers', nodes: pair('front_door_striker'), specs: striker },
+  frontDoorStrikerScrews: { ...cabin, name: 'Front door striker screws', nodes: pair('front_door_striker_screws'), specs: strikerScrews },
+  frontDoorCables: { ...cabin, name: 'Front door latch cables', nodes: pair('front_door_cables'), specs: [['Opens the door', '69710-47030'], ['Locks the door', '69750-47040']] },
+  rearDoorLatches: { ...cabin, name: 'Rear door latches', number: '69060-47090 left, 69050-47090 right', nodes: pair('rear_door_latch'), specs: [['Seal on the connector', '69318-47010, always new']] },
+  rearDoorLatchScrews: { ...cabin, name: 'Rear door latch screws', nodes: pair('rear_door_latch_screws'), specs: latchScrews },
+  rearDoorStrikers: { ...cabin, name: 'Rear door strikers', nodes: pair('rear_door_striker'), specs: striker },
+  rearDoorStrikerScrews: { ...cabin, name: 'Rear door striker screws', nodes: pair('rear_door_striker_screws'), specs: strikerScrews },
+  rearDoorCables: { ...cabin, name: 'Rear door latch cables', nodes: pair('rear_door_cables'), specs: [['Opens the door', '69730-47050'], ['Locks the door', '69770-47070']] },
+  liftgateLatch: { ...trunk, name: 'Liftgate latch', number: '69350-47042', nodes: ['liftgate_latch'], specs: [['Replaces', '69350-47040']] },
+  liftgateLatchBolts: { ...trunk, name: 'Liftgate latch bolts', nodes: ['liftgate_latch_bolts'], specs: [['Quantity', '3'], ['Torque', '66 in-lb (7.5 N·m)']] },
+  liftgateStriker: { ...trunk, name: 'Liftgate striker', number: '69431-47010', nodes: ['liftgate_striker'] },
+  liftgateStrikerBolts: { ...trunk, name: 'Liftgate striker bolts', nodes: ['liftgate_striker_bolts'], specs: [['Torque', '17 ft-lb (23 N·m)']] },
+  frontDoorSpeakers: { ...cabin, name: 'Front door speakers', nodes: pair('front_door_speaker'), specs: [['Part number, car with 6 speakers', '86160-58240', 'check'], ['Size', '6 x 9 in', 'check'], ['Quantity', '2']] },
+  frontDoorSpeakerRivets: { ...cabin, name: 'Front door speaker rivets', nodes: pair('front_door_speaker_rivets'), specs: [['Quantity', '4 in each door'], ['Part number', '90269-05034'], ['Reuse', 'No, fit new ones']] },
+  rearDoorSpeakers: { ...cabin, name: 'Rear door speakers', nodes: pair('rear_door_speaker'), specs: [['Part number, car with 6 speakers', '86160-0C140, in place of 86160-52300', 'check'], ['Size', '6 3/4 in', 'check'], ['Quantity', '2']] },
+  rearDoorSpeakerRivets: { ...cabin, name: 'Rear door speaker rivets', nodes: pair('rear_door_speaker_rivets'), specs: [['Quantity', '3 in each door'], ['Part number', '90269-05034'], ['Reuse', 'No, fit new ones']] },
+  dashSpeakers: { ...cabin, name: 'Dash speakers', nodes: pair('dash_speaker'), specs: [['Part number, car with 6 speakers', '86160-47070', 'check'], ['Size', '2 3/4 in', 'check'], ['Quantity', '2']] },
+  dashSpeakerBolts: { ...cabin, name: 'Dash speaker bolts', nodes: pair('dash_speaker_bolts'), specs: [['Quantity', '2 for each speaker'], ['Torque', 'No value given. Snug, by hand']] },
+  dashSpeakerGrilles: { ...cabin, name: 'Dash speaker grilles', nodes: pair('dash_speaker_grille') },
+};

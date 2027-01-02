@@ -1,0 +1,32 @@
+// What Toyota asks for before work on the front belts
+const wait = 'Before work on it, turn the car off, disconnect the negative (-) 12-volt battery terminal, and wait at least 90 seconds.';
+const worn = 'Replace it if the web is cut or frayed, and after a crash.';
+export default {
+  frontBelts: { does: `Hold the driver and the front passenger. Each comes out of the height adjuster on the center pillar and ends at the floor. ${worn}` },
+  frontBeltCovers: { does: 'Slide up and down on the center pillar, so that the belt lies on the middle of the shoulder.' },
+  frontBeltAdjusters: { does: 'Carry the upper end of each front belt on a rail behind the pillar cover, and lock it at the chosen height.' },
+  frontBeltAdjusterBolts: { does: 'Hold the rail of the height adjuster to the pillar. Tighten the upper one and the lower one in the order of the repair manual.' },
+  frontBeltLoops: { does: 'Turn the belt from the pillar toward the shoulder.' },
+  frontBeltLoopNuts: { does: 'Hold the shoulder anchors on the height adjusters.' },
+  frontBeltAnchorCovers: { does: 'Cover the bolts at the lower end of the front belts.' },
+  frontBeltAnchorBolts: { does: 'Hold the lower end of each front belt to the body.' },
+  frontBeltRetractors: { does: `Wind up the front belts and lock them when the car brakes hard. In a crash a small explosive charge pulls the belt tight. ${wait} Until then the charge can still go off. Never touch the belt's reel while the tensioner is loose, never measure its resistance, and never open it.` },
+  frontBeltRetractorUpperBolts: { does: 'Keep the retractors upright behind the center pillar covers.' },
+  frontBeltRetractorLowerBolts: { does: 'Hold the retractors to the foot of the center pillars, and take the pull of the belt.' },
+  frontBuckles: { does: 'Lock the front belts. A switch in each tells the car if the belt is fastened. They are bolted to the seats and move with them.' },
+  frontBuckleNuts: { does: 'Hold the buckles to the frames of the front seats. The seat comes out first.' },
+  rearBelts: { does: `Hold the passengers at the sides of the rear seat. Each comes out of the side trim and runs over the shoulder of the backrest. ${worn}` },
+  rearBeltGuides: { does: 'Keep the rear outer belts in place on top of the backrest.' },
+  rearBeltOutlets: { does: 'Let the rear outer belts out of the side trim.' },
+  rearBeltRetractors: { does: 'Wind up the rear outer belts, and lock them when the car brakes hard. They have no explosive tensioner.' },
+  rearBeltRetractorBolts: { does: 'Hold the rear retractors on their brackets.' },
+  rearBeltBrackets: { does: 'Carry the rear retractors on the body, behind the side trim.' },
+  rearBeltBracketBolts: { does: 'Hold the brackets of the rear retractors to the body.' },
+  centerBelt: { does: `Holds the passenger in the middle of the rear seat. It comes out of the top of the wide backrest. ${worn}` },
+  centerBeltGuide: { does: 'Leads the center belt out of the backrest.' },
+  centerBeltRetractor: { does: 'Winds up the center belt. It sits inside the wide backrest.' },
+  centerBeltRetractorNut: { does: 'Holds the retractor to the frame of the wide backrest.' },
+  rearBuckles: { does: 'Lock the belts of the left and the middle rear seat. One bolt below the seat cushion holds both.' },
+  rearBuckleRight: { does: 'Locks the belt of the right rear seat.' },
+  rearSeatKnobs: { does: 'Release the rear backrests, so that they fold down.' },
+};

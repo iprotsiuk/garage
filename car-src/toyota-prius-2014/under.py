@@ -17,7 +17,8 @@ import bmesh
 import bpy
 from mathutils import Vector
 import numpy as np
-from shapes import block, bolt, curve, join, loft, pipe, ribbed, slab
+import inside
+from shapes import block, bolt, crate, curve, join, lathe, loft, pipe, prism, rounded, slab
 
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
@@ -26,15 +27,14 @@ V = np.array
 plastic, dark, soot = m.material('cover_plastic', (.05, .05, .053), 0, .7), m.material('dark', (.014, .014, .015), 0, .85), m.material('filter_cap', (.022, .022, .024), 0, .42)
 alloy, rough, steel = m.material('cast_alloy', (.45, .45, .44), .35, .42), m.material('cast_rough', (.3, .295, .28), .2, .6), m.material('steel', (.52, .52, .53), .5, .34)
 cast, perforated, label = m.material('alloy_bright', (.58, .58, .57), .45, .36), m.material('zinc', (.5, .53, .55), .55, .36), m.material('label_white', (.6, .6, .58), 0, .5)
-orange, exhaust, braid = m.material('high_voltage', (.72, .1, .008), 0, .5), m.material('exhaust', (.17, .14, .12), .5, .5), m.material('braid', (.3, .29, .27), .5, .45)
 painted, zinc, rubber = m.material('sheet_black', (.022, .022, .024), .1, .3), m.material('zinc_yellow', (.5, .4, .17), .6, .35), m.material('rubber', (.02, .02, .021), 0, .7)
 paper, clip_mat, frame = m.material('filter_paper', (.8, .33, .045), 0, .85), m.material('clip', (.13, .13, .135), 0, .5), m.material('frame_black', (.035, .035, .038), .2, .55)
 gasket_mat, white, red = m.material('gasket', (.55, .56, .58), .2, .5), m.material('body_white', (.62, .63, .63), 0, .3), m.material('jack_red', (.5, .03, .03), .2, .4)
 chock_mat, ramp_mat = m.material('chock', (.75, .5, .03), 0, .6), m.material('ramp', (.05, .05, .053), 0, .75)
 
 # ---- the points that the rest is measured from
-ENGINE = V((-1.95, 5.2, 1.25))                                                     # the middle of the engine block, as in bay.py
-GEARS = ENGINE + (3.95, -.6, .1)                                                   # the transaxle, as in bay.py
+ENGINE = V((-1.95, 5.2, 1.25))                                                     # the middle of the engine block, as in engine.py
+GEARS = ENGINE + (3.95, -.6, .1)                                                   # the transaxle, as in engine.py
 HUB = V((7.62, 3.07, 0))                                                           # the middle of the left front wheel
 SUMP = ENGINE + (.25, -2.48, -.35)                                                 # the seam between the upper and the lower oil pan
 FILTER, AXIS = SUMP + (-.7, -.2, -.92), V((.966, 0, -.259))                         # the mouth of the filter housing, and the way its cap points: along the engine to the transaxle, 15 degrees to the rear
@@ -44,17 +44,6 @@ HINGE = 1.75                                                                    
 BACK = -1.2                                                                        # the rear edge of the under cover and of the opening
 LIFT = V((1.2, 1.98, 4.8))                                                         # where the jack touches the front crossmember
 STAND = V((7.35, 1.58, -6))                                                        # the seam under the left side sill, at the front stand
-
-
-def lathe(c, d, profile, mat, n=48, flutes=0, deep=0, angle=35):
-    """Something round on the line d from c: (along, radius) along its outline. `flutes` cuts that many flats into it, where `deep` is above 0."""
-    d = V(d, float) / np.linalg.norm(d)
-    u = np.cross(d, (0, 1, 0)) if abs(d[1]) < .9 else np.cross(d, (1, 0, 0))
-    u /= np.linalg.norm(u)
-    v = np.cross(d, u)
-    n = flutes * 8 if flutes else n
-    cut = lambda i: deep * abs(math.sin(math.pi * i / 8)) if flutes else 0
-    return loft('l', [[tuple(V(c) + d * p[0] + (u * math.cos(t) + v * math.sin(t)) * max(p[1] - (cut(i) if len(p) > 2 else 0), .001)) for i, t in enumerate(np.linspace(0, 2 * math.pi, n, endpoint=False))] for p in profile], mat, angle)
 
 
 def plate(outline, y, thick, mat, r=.12, bevel=.015, taper=0):
@@ -136,6 +125,13 @@ low_edge = [(x, .55 - .05 * bumps(x, (.12, -.34, -1.41, -2.42, -3.1))) for x in 
 flange = loft('f', [[(x, y, z) for x, z in [tuple(V(low_edge).mean(0) + (V(p) - V(low_edge).mean(0)) * k) for p in low_edge]] for y, k in ((S[1], .995), (S[1] - .012, 1), (S[1] - .03, 1), (S[1] - .036, .996))], painted, 40)
 pan_bolt = lambda x, z: join('n', [lathe((x, S[1] - .034, z), (0, -1, 0), [(0, .001), (0, .078), (.014, .078), (.02, .066), (.02, .001)], steel, 24), lathe((x, S[1] - .05, z), (0, -1, 0), [(0, .001), (0, .058), (.062, .058), (.072, .05), (.072, .03), (.064, .025), (.064, .001)], steel, 6)])
 stud = lambda x, z: join('n', [pan_bolt(x, z), pipe([(x, S[1] - .1, z), (x, S[1] - .19, z)], .026, steel, 12), pipe([(x, S[1] - .19, z), (x, S[1] - .23, z)], .017, steel, 10)])
+shape = [(x, z) for x, z in rounded([(PAN[0][0] + .06, PAN[1][0] + .06), (PAN[0][1] - .06, PAN[1][0] + .06), (PAN[0][1] - .06, PAN[1][1] - .06), (PAN[0][0] + .06, PAN[1][1] - .06)])]
+sheet = [m.at(x, S[1] - .03 - bowl(x, z), z) for x in xs for z in zs] + [m.at(x, S[1] - .006 - bowl(x, z), z) for x in xs for z in zs]     # as above, but as a thin sheet that is open on top
+high = len(xs) * n
+quads = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(xs) - 1) for j in range(n - 1)]
+bpy.data.objects.remove(pan)
+pan = inside.finish(tidy(m.add('p', sheet, quads + [tuple(k + high for k in q[::-1]) for q in quads] + [(a, b, b + high, a + high) for a, b in zip(ring_, ring_[1:] + ring_[:1])], painted)), 'p', 50)
+inside.finish(inside.hollow(flange, [prism(shape, 'y', S[1] - .2, S[1] + .2)]), 'f', 40)
 join('oil_pan', [pan, flange, lathe(SEAT - PLUG * .12, PLUG, [(0, .3), (.06, .24), (.1, .19), (.12, .165), (.12, .001)], painted, 40), lathe(SEAT, PLUG, [(-.02, .001), (-.02, .058), (.003, .058), (.003, .001)], dark, 24)] +
      [pan_bolt(*p) for p in BOLTS] + [stud(*p) for p in STUDS])
 join('drain_gasket', [lathe(SEAT, PLUG, [(0, .07), (0, .138), (.01, .142), (.02, .138), (.02, .07)], gasket_mat, 40)])
@@ -154,9 +150,15 @@ wall = loft('w', rows, alloy, 45)
 body_ = [wall, plate([(-3.6, .75), (.72, .75), (.72, 2.2), (-3.6, 2.2)], S[1], .62, alloy, .1)]
 body_ += [lathe((x, S[1] + TOP_Y - .1, .3), (0, -1, 0), [(-.06, .001), (-.06, .115), (.03, .115), (.04, .1), (.04, .001)], alloy, 28) for x in (.1, -.6, -1.3, -2.0, -2.7)]
 body_ += [bolt((x, S[1] + TOP_Y - .15, .3), .078, steel, (0, -1, 0)) for x in (.1, -.6, -1.3, -2.0, -2.7)]
-body_ += [slab([(.3, S[1] + .02, .46), (.42, S[1] + .02, .72), (1.45, S[1] + 1.0, .72), (1.45, S[1] + 1.0, .3)], .3, alloy, .06, .05)]
+body_ += [slab([(.3, S[1] + .02, .46), (.42, S[1] + .02, .72), (.68, S[1] + .24, .72), (.68, S[1] + .24, .3)], .3, alloy, .06, .05)]
 body_ += [slab([(-3.62, S[1] + .1, .62), (-3.3, S[1] + .1, .42), (-3.2, S[1] + .1, .75), (-3.5, S[1] + .1, .9)][::-1], .1, alloy, .04, .02)]
-join('oil_pan_upper', body_)
+room = [(x, z) for x, z in rounded([(-3.565, .6), (.478, .6), (.478, 2.12), (-3.565, 2.12)], 2, .05)]
+upper = inside.hollow(inside.melt(body_), [prism(room, 'y', S[1] - .2, 4.2), inside.rod((.3, *inside.CRANK[1:]), (1, 0, 0), [(0, .475), (.3, .475), (.3001, 1.4), (.9, 1.4)], n=72)])
+for x, z in inside.PUMP_BOLTS:                                                     # the lugs inside that the oil pump is bolted to
+    lug = crate((x, inside.PUMP_LUG + .1, (z + (.5 if z < 1.4 else 2.15)) / 2), (-.08, .08), (-.1, .1), (-abs(z - (.5 if z < 1.4 else 2.15)) / 2 - .07, abs(z - (.5 if z < 1.4 else 2.15)) / 2 + .07), alloy, .04)
+    inside.try_carve(upper, lug, 'UNION')
+    bpy.data.objects.remove(lug)
+inside.finish(upper, 'oil_pan_upper', 45)
 
 # ---- oil filter: the cast housing, the clip, and the cap that holds the element. Along the axis 0 is the mouth of the housing
 F, d = FILTER, AXIS / np.linalg.norm(AXIS)
@@ -245,18 +247,19 @@ join('oil_access_clips', [clip(x, z) for x, z in CLIPS])
 join('rear_under_cover', [cut(tidy(plate(second, COVER, .045, plastic, .14)), hole(0, -1.75, .12)), pad([(-1.5, -2.1), (-.3, -2.1), (-.3, -1.55), (-1.5, -1.55)], COVER, .05, plastic), pad([(.3, -2.1), (1.5, -2.1), (1.5, -1.55), (.3, -1.55)], COVER, .05, plastic)])
 nose = lambda x: float(np.interp(abs(x), (0, 2.5, 4.5, 6, 6.9), (8.35, 8.25, 7.95, 7.4, 6.7)))
 rim_ = [(x, nose(x)) for x in np.linspace(-6.9, 6.9, 25)]
-join('front_lower_cover', [loft('n', [[(x, COVER - .04, z), (x, COVER + .01, z), (x, COVER + .01, max(7.3, z - 1.4) if abs(x) < 5 else 3.8), (x, COVER - .04, max(7.3, z - 1.4) if abs(x) < 5 else 3.8)] for x, z in rim_ if lo - .01 <= x <= hi + .01], plastic) for lo, hi in ((-4.6, 4.6), (-6.9, -5.1), (5.1, 6.9))] +
+join('front_lower_cover', [loft('n', [[(x, COVER - .04, z), (x, COVER + .01, z), (x, COVER + .01, max(7.3, z - 1.4) if abs(x) < 5 else z - .5), (x, COVER - .04, max(7.3, z - 1.4) if abs(x) < 5 else z - .5)] for x, z in rim_ if lo - .01 <= x <= hi + .01], plastic) for lo, hi in ((-4.6, 4.6), (-6.9, -5.1), (5.1, 6.9))] +
      [block(tuple(sorted((s * 4.5, s * 5.3))), (COVER - .04, COVER + .01), (6.9, 7.95), plastic, .01) for s in (1, -1)])
 join('rear_under_cover_clips', [clip(x, -1.38) for x in (-1.15, 1.15)])
 
-# ---- what carries it all: the front crossmember, the subframe, the lower arms, the drive shafts, the gear case, the side sill seams
+# ---- what carries it all: the front crossmember, the subframe, the lower arms, the drive shafts, the side sill seams
 beam = [block((-4.2, 4.2), (LIFT[1] + .12, LIFT[1] + .58), (LIFT[2] - .38, LIFT[2] + .38), frame, .12)] + [block(tuple(sorted((s * 3.72, s * 4.38))), (LIFT[1] + .2, LIFT[1] + .85), (LIFT[2] - .3, 6.95), frame, .1) for s in (1, -1)]
 beam += [lathe(LIFT, (0, 1, 0), [(0, .001), (0, .42), (.04, .5), (.2, .5)], frame, 40), lathe(LIFT, (0, 1, 0), [(.02, .56), (.02, .66), (.2, .66), (.2, .56)], frame, 40)]
 beam += [block((x - .08, x + .08), (COVER + .04, LIFT[1] + .2), (z - .08, z + .08), frame, .03) for x, z in ((-3.8, 5.15), (3.6, 5.15), (-.05, 5.1))] + [block((x - .1, x + .1), (COVER + .04, LIFT[1] + .3), (6.85, 7.35), frame, .03) for x in (-3.76, 3.7)]
 join('front_crossmember', beam)
 rear = [block((-3.3, 3.3), (2.15, 2.7), (-2.5, -1.62), frame, .16)] + [block((-1.7, 1.7), (1.8, 2.2), (-2.15, -1.9), frame, .08)]
 for s in (1, -1):
-    rear += [pipe(curve([(s * 2.6, 2.4, -2.05), (s * 3.5, 2.4, -1.5), (s * 3.95, 2.5, -.2), (s * 4.05, 2.7, 1.6), (s * 4.1, 2.6, 4.8)], .3), .3, frame, 14), slab([(s * 2.4, 2.5, -1.8), (s * 4.3, 2.5, -1.7), (s * 4.6, 2.4, -3.6), (s * 3.4, 2.4, -3.9), (s * 2.2, 2.5, -2.6)][::s], .3, frame, .15, .05), pipe([(s * 3.95, 4.4, .6), (s * 3.95, 2.6, .6)], .16, frame, 14)]
+    x, z = (3.95, .6) if s > 0 else (-4.35, .35)                                                 # on the right clear of the timing cover
+    rear += [pipe(curve([(s * 2.6, 2.4, -2.05), (s * 3.5, 2.4, -1.5), (s * 3.95, 2.5, -.2), (s * 4.05, 2.7, 1.6), (s * 4.1, 2.6, 4.8)], .3), .3, frame, 14), slab([(s * 2.4, 2.5, -1.8), (s * 4.3, 2.5, -1.7), (s * 4.6, 2.4, -3.6), (s * 3.4, 2.4, -3.9), (s * 2.2, 2.5, -2.6)][::s], .3, frame, .15, .05), pipe([(x, 4.4, z), (x, 2.6, z)], .16, frame, 14)]
     rear += [bolt((s * x, 2.1, z), .13, steel, (0, -1, 0)) for x, z in ((3.05, -2.3), (3.9, -2.2), (4.2, -3.2), (3.6, -3.4))]
 rear += [k for x in (-1.15, 1.15) for k in (block((x - .09, x + .09), (COVER + .04, 2.32), (-1.43, -1.33), frame, .03), block((x - .09, x + .09), (2.22, 2.32), (-1.7, -1.33), frame, .03))]
 join('front_subframe', rear)
@@ -266,31 +269,27 @@ for s, e in ((1, ''), (-1, '_r')):
     arm += [pipe([(s * 3.95, 2.4, -.2), (s * 3.95, 2.4, .5)], .26, rubber, 24), pipe([(s * 3.95, 2.4, -.3), (s * 3.95, 2.4, .6)], .09, steel, 12), lathe((s * 3.95, 2.18, -2.0), (0, 1, 0), [(0, .001), (0, .3), (.4, .3), (.4, .001)], rubber, 28), lathe((s * 6.4, 2.18, .02), (0, 1, 0), [(0, .001), (0, .2), (.3, .2), (.4, .1), (.55, .1), (.55, .001)], steel, 24), pipe([(s * 6.4, 2.6, .02), (s * 6.55, 3.0, 0)], .12, frame, 14)]
     join('lower_arm' + e, arm)
 G = V((GEARS[0] + .1, 3.2, -.75))                                                 # the differential, behind and above the line of the front axle
-join('gear_case', [lathe(G - (1.05, 0, 0), (1, 0, 0), [(0, .001), (0, .3), (.15, .5), (.4, .78), (1.5, .78), (1.8, .5), (2.0, .3), (2.0, .001)], rough, 44), block((G[0] - .75, G[0] + .75), (2.5, 3.9), (-.6, 1.9), rough, .25)] +
-     [lathe(G + (-.3, -.63, .5), (0, -.8, -.6), [(0, .15), (.05, .15), (.05, .09), (.12, .09), (.12, .001)], steel, 6), lathe(G + (.3, .1, -.78), (0, 0, -1), [(-.05, .16), (.04, .16), (.04, .1), (.12, .1), (.12, .001)], steel, 6)])
 band = lambda c, w, r: join('c', [lathe(c, w, [(-.035, r), (-.035, r + .012), (.035, r + .012), (.035, r)], steel, 40), lathe(V(c) + V((0, -r - .012, 0)), w, [(-.03, .001), (-.03, .022), (.03, .022), (.03, .001)], steel, 4)])
-for e, x0, x1 in (('', G[0] + .85, 5.85), ('_r', G[0] - .95, -5.85)):
+for e, x0, x1 in (('', G[0] + 1.06, 5.85), ('_r', G[0] - 1.17, -5.85)):
     a, b = V((x0, G[1], G[2])), V((x1, HUB[1], 0))
     far = np.linalg.norm(b - a)
     w = (b - a) / far
     bellows = lambda c, w: lathe(c, w, [(0, .001), (0, .33), (.05, .335)] + [(.07 + i * .032, .33 - i * .0135 - (.045 if i % 2 else 0)) for i in range(15)] + [(.56, .125), (.64, .125), (.64, .001)], rubber, 40)
     parts = [pipe([a, b], .085, frame, 24), lathe(a, w, [(-.05, .001), (-.05, .3), (.05, .33), (.3, .33), (.33, .3), (.33, .001)], rough, 40), bellows(a + w * .3, w), bellows(b - w * .02, -w), band(a + w * .33, w, .335), band(a + w * .9, w, .126), band(b - w * .06, w, .335), band(b - w * .62, w, .126)]
+    s = -1 if e else 1                                                             # the end that stands in the differential, past the oil seal and the bearing
+    parts += [lathe(a, (-s, 0, 0), [(-.06, .28), (.02, .28), (.03, .195), (.64 if s > 0 else .19, .195), (.66 if s > 0 else .2, .128), (1.55 if s > 0 else .38, .128), (1.56 if s > 0 else .39, .001)], steel, 40)]
     if e:                                                                          # the long right one has a thick tube and a damper
         parts += [lathe(a, w, [(.97, .08), (1.0, .125), (1.12, .13), (1.2, .165), (far - 1.05, .165), (far - .97, .13), (far - .93, .08)], frame, 32)]
         mid = a + w * 2.65
         parts += [lathe(mid, w, [(-.28, .15), (-.28, .19), (-.2, .19), (-.18, .205), (-.14, .255), (-.02, .263), (-.014, .27), (.014, .27), (.02, .263), (.12, .255), (.15, .205), (.17, .19), (.26, .19), (.26, .15)], rubber, 48), band(mid - w * .24, w, .191), band(mid + w * .215, w, .191)]
     join('drive_shaft' + e, parts)
-# steering rack on the subframe, exhaust pipe, and the high-voltage cable to the battery
+# steering rack on the subframe
 RACK = V((0, 2.95, -2.0))
 rack = [pipe([RACK - (2.7, 0, 0), RACK + (2.7, 0, 0)], .15, alloy, 28)] + [block((x - .16, x + .16), (2.62, 3.13), (RACK[2] - .2, RACK[2] + .2), rough, .06) for x in (-2.1, 2.1)] + [bolt((x, 3.13, RACK[2]), .1, steel) for x in (-2.1, 2.1)] + [lathe((1.75, 3.0, RACK[2]), (.25, 1, .1), [(-.1, .001), (-.1, .2), (.45, .17), (.5, .1), (.75, .09), (.75, .001)], alloy, 28)]
 for s in (1, -1):
     knee, end = RACK + (s * 3.5, 0, 0), V((s * 6.2, 3.02, -1.05))
     rack += [lathe(RACK + (s * 2.6, 0, 0), (s, 0, 0), [(0, .001), (0, .19)] + [(.03 + i * .045, .2 - (.05 if i % 2 else 0)) for i in range(17)] + [(.82, .1), (.9, .09), (.9, .001)], rubber, 32), pipe([RACK + (s * 3.3, 0, 0), knee, end], .07, steel, 14), lathe(end - (0, .14, 0), (0, 1, 0), [(0, .001), (0, .1), (.05, .14), (.2, .14), (.24, .07), (.36, .06), (.36, .001)], frame, 24), pipe([end + (0, .1, 0), (s * 6.35, 3.1, -.5), (s * 6.5, 3.07, -.05)], .12, frame, 14)]
 join('steering_rack', rack)
-flow = curve([(-1.1, 6.5, .52), (-1.05, 6.1, -.1), (-.75, 5.3, -.6), (-.15, 4.4, -.95), (.3, 3.75, -1.25), (.48, 3.5, -1.5)])
-join('exhaust_pipe', [pipe(flow, .21, exhaust, 24), lathe((.48, 3.5, -1.5), (.1, -.12, -1), [(-.05, .001), (-.05, .24), (.05, .24), (.07, .22)] + [(.1 + i * .03, .235 - (.012 if i % 2 else 0)) for i in range(22)] + [(.78, .22), (.8, .24), (.9, .24), (.9, .001)], braid, 40), pipe(curve([(.57, 3.39, -2.35), (.6, 3.25, -2.9), (.6, 3.0, -3.4), (.6, 2.95, -3.85)]), .2, exhaust, 24), lathe((-.75, 5.3, -.6), (.45, -.65, -.4), [(-.45, .2), (-.4, .34), (.4, .34), (.45, .2)], exhaust, 32)])
-line_ = [(.75, 4.5, .05), (.5, 4.45, -.5), (.0, 4.1, -.85), (-.35, 3.6, -1.15), (-.5, 3.3, -1.6), (-.55, 3.27, -2.1), (-.58, 3.2, -2.7), (-.6, 2.95, -3.3), (-.6, 2.9, -3.85)]
-join('high_voltage_line', [ribbed(line_, .085, orange, .05, .014, 18)] + [lathe(c, w, [(-.06, .085), (-.06, .115), (.06, .115), (.06, .085)], soot, 24) for c, w in (((-.35, 3.6, -1.15), (-.3, -.75, -.6)), ((-.58, 3.2, -2.7), (0, -.25, -1)))])
 seams = []
 for s in (1, -1):
     low = COVER + .2

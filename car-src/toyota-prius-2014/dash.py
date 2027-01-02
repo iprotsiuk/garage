@@ -14,9 +14,10 @@ sys.path.insert(0, 'car-src/tools')
 import model as m  # first: it brings bpy
 import bpy
 import numpy as np
+import airbags
 from shapes import curve as bend_line
 from shapes import block, bolt, box, join, loft, moved, outline, pipe, rounded, sculpt, seam, smax, smin, step
-from shapes import text as letters
+from shapes import ring as band, text as letters
 from skin import curve, field
 
 out = sys.argv[1]
@@ -171,9 +172,10 @@ BANK = outline([(5.12, 8.2), (6.8, 8.2), (6.82, 7.75), (6.6, 7.52), (6.1, 7.42),
 ARCH = outline([(5.2, 6.0), (5.25, 6.72), (5.5, 6.98), (6.0, 6.98), (6.2, 6.8), (6.24, 6.0)], 2)
 LEVER = box((6.3, 6.78), (6.42, 6.94), .04)
 low = [plate('v', outline([(4.93, 8.42), (7.08, 8.4), (7.1, 7.5), (7.02, 6.9), (6.9, 6.5), (4.93, 6.5)], 1, .06), panel, thick=.2, front=knee, holes=[BANK, ARCH, LEVER, COLUMN]),
-       plate('v', outline([(2.33, 6.62), (4.9, 6.62), (4.9, 7.95), (4.72, 8.12), (4.2, 8.15), (2.95, 8.15), (2.6, 8.1), (2.4, 7.8)], 2, .1), panel, thick=.2, front=knee, holes=[COLUMN]),        # the lid of the knee airbag
-       plate('v', outline([(1.3, 8.6), (4.9, 8.44), (4.9, 8.16), (2.9, 8.18), (2.5, 8.1), (2.3, 7.75), (2.29, 6.55), (1.6, 6.6), (1.3, 7.2)], 1, .06), panel, thick=.2, front=knee, holes=[COLUMN]),
-       text('SRS AIRBAG', .09, on_face(3.6, 7.0, .002, knee), pad)]
+       plate('v', outline([(1.3, 8.6), (4.9, 8.44), (4.9, 8.16), (2.9, 8.18), (2.5, 8.1), (2.3, 7.75), (2.29, 6.55), (1.6, 6.6), (1.3, 7.2)], 1, .06), panel, thick=.2, front=knee, holes=[COLUMN])]
+join('knee_airbag', [plate('v', outline([(2.33, 6.62), (4.9, 6.62), (4.9, 7.95), (4.72, 8.12), (4.2, 8.15), (2.95, 8.15), (2.6, 8.1), (2.4, 7.8)], 2, .1), panel, thick=.13, front=knee, holes=[COLUMN]), text('SRS AIRBAG', .09, on_face(3.6, 7.0, .002, knee), pad),
+                     *airbags.knee(knee, [tuple(np.array((3.6, 8.78, -9.35)) + np.array((0, math.sin(math.radians(24)), -math.cos(math.radians(24)))) * t) for t in (-4.0, -1.8)])])
+join('knee_airbag_bolts', airbags.knee_bolts(knee))
 inset_bank = lambda x, y: knee(x, y) + .07
 blank = lambda x, y, w=.125, h=.17: plate('v', box((x - w, x + w), (y - h, y + h), .025), black, thick=.08, r=.03, front=inset_bank, lift=.035, cell=.024)
 dial = lambda x, y, u, v: (lambda p, q: np.hypot((p - x) / u, (q - y) / v) * v - v)
@@ -411,7 +413,7 @@ def floor_box(x, y, z):
     o = smax(smax(np.abs(x) - WIDE(z), (y - HIGH(z)) * .85, .16), smax(z + 6.62, -16.1 - z, .1), .05)
     wall = (z + 6.98 + (4.75 - y) * .75) * .8                                        # the slanted panel in front, with the outlet
     o = smax(o, -smax(smax(np.abs(x) - WIDE(z) + .16, (DEEP(z) - y) * .6, .12), smax(wall, -11.49 - .2 * (x / .9) ** 2 - z, .05), .08), .06)
-    return smax(o, 2.45 - y, .02)
+    return smax(o, 2.45 + .75 * (1 - step(np.abs(x), .85, 1.3)) - y, .02)          # hollow below, where the floor rises over the exhaust
 
 
 def along(path, profile, mat, angle=35):
@@ -464,7 +466,7 @@ TIRE = lambda a, b, h: np.hypot(hoop(a, b), h * .9) - .15 - .02 * step(-np.abs(n
 tire = sculpt('v', TIRE, (-1.95, 1.95), (-1.9, 1.9), (-.22, .22), skin_wrap, .05, .2, wheel)
 PAD = outline([(-.76, .66), (-.4, .735), (0, .755), (.4, .735), (.76, .66), (.79, .4), (.77, .05), (.68, -.42), (.5, -.97), (.4, -1.0), (-.4, -1.0), (-.5, -.97), (-.68, -.42), (-.77, .05), (-.79, .4)], 2, .14)
 DOME = lambda a, b, h: smax(smax(PAD(a, b), h - .2 + .1 * (a * a + b * b), .1), -.45 - h, .06)
-cushion = sculpt('v', DOME, (-.95, .95), (-1.1, .85), (-.5, .25), pad, .045, .18, wheel)
+cushion = sculpt('v', lambda a, b, h: smax(DOME(a, b, h), -smax(PAD(a, b) + .07, h - .1 + .1 * (a * a + b * b), .06), .03), (-.95, .95), (-1.1, .85), (-.5, .25), pad, .045, .18, wheel)
 SPOKE = outline([(.78, .7), (.92, .62), (1.06, .5), (1.16, .3), (1.16, .02), (1.09, -.2), (1.06, -.34), (.98, -.8), (.92, -1.17), (.9, -1.4), (.9, -1.95), (.5, -1.95), (.5, -1.4), (.515, -.98), (.69, -.42), (.785, .05), (.805, .4)], 1, .12)
 DISC = (1.03, .2)
 
@@ -496,17 +498,19 @@ keys += [q for n, x, y, z in (('phone', -.875, -.38, .09), ('phone', -.81, -.51,
 on_pad = lambda a, b, h: spot(a, b, land(DOME, a, b) + h)
 badge = [loft('v', [[on_pad(cx + (a + c) * math.cos(t), .11 + cy + (b + c) * math.sin(t), h) for c, h in ((-.03, -.01), (-.02, .03), (.008, .038), (.026, -.01))] for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)], chrome, closed=True) for a, b, cx, cy in ((.315, .22, 0, 0), (.085, .2, 0, 0), (.24, .09, 0, .095))]
 badge.append(loft('v', [[on_pad(.31 * math.cos(t), .11 + .215 * math.sin(t), h) for t in np.linspace(0, 2 * math.pi, 40, endpoint=False)] for h in (-.02, .003)], gloss))
-join('steering_wheel', [tire, cushion, *both([blade, arm, *disc]), *keys, *badge, *labels, text('SRS\nAIRBAG', .085, lambda a, b, h: on_pad(a, b - .74, .002 + h), pad, .01)])
+join('steering_wheel', [tire, *airbags.hub(spot), *both([blade, arm, *disc]), *keys, *labels])
+join('steering_pad', [cushion, *badge, text('SRS\nAIRBAG', .085, lambda a, b, h: on_pad(a, b - .74, .002 + h), pad, .01), *airbags.driver(spot)])
 axis = lambda t: tuple(np.array(C) + D * t)
-shroud = sculpt('v', lambda a, b, h: smax(smax(np.abs(a) - .62 + .1 * h, np.abs(b + .1) - .5, .3), smax(-1.95 - h, h + .5, .05), .1), (-.8, .8), (-.7, .5), (-2.0, -.45), black, .06, .14, wheel)
+shroud = sculpt('v', lambda a, b, h: smax(smax(np.abs(a) - .62 + .1 * h, np.abs(b + .1) - .5, .3), smax(-1.95 - h, h + .7, .05), .1), (-.8, .8), (-.7, .5), (-2.0, -.65), black, .06, .14, wheel)
 stalks = [pipe([spot(.45, -.4, -.62), spot(.8, -.6, -.46), spot(.98, -.68, -.38)], [.05, .055, .06], black, 14), pipe([spot(.92, -.66, -.42), spot(.95, -.67, -.4), spot(1.12, -.74, -.3), spot(1.14, -.75, -.29)], [.09, .11, .115, .09], black, 20)]      # the lever of the cruise control
 for k in (1, -1):
     stalks += [pipe([spot(k * a, b, h) for a, b, h in ((.55, .2, -.8), (.95, .27, -.72), (1.0, .28, -.71), (1.5, .37, -.6), (1.56, .38, -.585), (1.58, .385, -.58))], [.065, .075, .105, .115, .105, .07], black, 20)] + [pipe([spot(k * (a + d), .28 + .18 * (a - 1), -.71 + .22 * (a - 1)) for d in (0, .012)], .114, gloss, 20) for a in (1.12, 1.32)]
-join('steering_column', [shroud, *stalks, pipe([axis(-.2), axis(-.7)], .35, black, 28), pipe([axis(-1.8), axis(-4.0)], .16, steel, 16)])
+join('steering_column', [shroud, *stalks, pipe([axis(-.74), axis(-.9)], .35, black, 28), pipe([axis(-1.8), axis(-4.0)], .16, steel, 16)])
 
 # ---- behind the panels: the metal beam across the car, and the housing of the cabin air filter
 beam = [pipe([(7.15, 8.6, -5.5), (-7.15, 8.6, -5.5)], .24, steel, 20)] + [block(tuple(sorted((s * 7.05, s * 7.2))), (8.1, 9.2), (-6.4, -4.9), steel, .04) for s in (1, -1)]
-beam += [block((x - .12, x + .12), (2.5, 8.6), (-5.7, -5.3), steel, .05) for x in (1.1, -1.1)] + [block((3.3, 3.9), (7.6, 8.5), (-6.9, -5.4), steel, .06), block((3.2, 4.0), (7.9, 8.6), (-5.4, -4.05), steel, .06)]
+beam += [q for x in (1.2, -1.2) for q in (block((x - .1, x + .1), (2.9, 8.72), (-6.9, -6.72), steel, .04), block((x - .1, x + .1), (8.46, 8.74), (-6.9, -5.5), steel, .04))]  # the two braces, behind the box of the heater
+beam += [block((3.3, 3.9), (7.6, 8.5), (-6.9, -5.4), steel, .06), block((3.2, 4.0), (7.9, 8.6), (-5.4, -4.05), steel, .06)]
 beam += [block((-7.05, -6.6), (6.3, 8.6), (-5.7, -5.3), steel, .04)]
 ROLL = .112  # the round front edge of the ledge, with the two rods in its middle
 SLOTS = [x + d for x in HOOKS for d in (.09, -.09)]  # it is open where the hooks of the glove box go around the rods
@@ -514,7 +518,7 @@ ends = [-1.75, *sorted(SLOTS, reverse=True)[:-1], -6.24, -6.7]
 rolls = [(a, b) for a, b in zip(ends[::2], ends[1::2])]
 middle_gap = (-4.24, -4.4)
 rolls = [q for a, b in rolls for q in (((a, middle_gap[0]), (middle_gap[1], b)) if a > middle_gap[0] and b < middle_gap[1] else ((a, b),))]
-shelf_back = lambda x: -5.5 - .45 * step(-x, 5.02, 5.08) - .1 * step(-np.abs(x + 5.84), -.22, -.14)  # narrow in front of the control units, with a notch for the wires
+shelf_back = lambda x: -5.84 - .11 * step(-x, 5.02, 5.08) - .1 * step(-np.abs(x + 5.84), -.22, -.14)  # narrow in front of the control units, with a notch for the wires
 ledge = [sculpt('v', lambda x, y, z: smax(smax(smax(-6.75 - x, x + 1.75, .03), np.abs(y - 6.36 - .06 * step(z, -6.02, -5.98)) - .06, .02), smax(HINGE[1] + .1 - z, z - shelf_back(x), .02), .02), (-6.8, -1.7), (6.25, 6.55), (-6.12, -5.4), black, .035, .2)]
 ledge += [pipe([(-1.75, *HINGE), (-6.7, *HINGE)], .045, black, 14)] + [pipe([(a, *HINGE), (a - .015, *HINGE), (b + .015, *HINGE), (b, *HINGE)], [ROLL - .015, ROLL, ROLL, ROLL - .015], black, 26) for a, b in rolls]
 ledge += [block((middle_gap[1], middle_gap[0]), (6.28, 6.45), (HINGE[1] - .08, HINGE[1] + .15), black, .012)]
@@ -525,7 +529,7 @@ oval = lambda x: box((x - .05, x + .05), (6.72, 6.79), .03)
 ledge += [plate('v', BRACKET, black, .07, .012, holes=(oval(-4.275), oval(-4.435)), cell=.016, front=lambda x, y: -6.08 + 0 * x * y), text('2', .13, lambda a, b, h: (-4.35 - a, 6.56 + b, -6.082 - h), panel, .006), bolt((-4.355, 6.9, -6.08), .05, zinc, (0, 0, -1))]
 ledge += [block((-6.76, -6.6), (6.3, 6.48), (-6.05, -5.5), black, .02)] + [block((x - .12, x + .12), (6.14, 6.34), (-6.03, -5.94), black, .015) for x in (-3.0, -4.05, -5.15)]  # its bracket on the beam, and the clips of the cover below
 join('dash_lower_ledge', ledge)
-beam += [block((-6.2, -5.98), (7.75, 8.05), (-6.0, -5.35), black, .03), block((-6.9, -5.98), (7.85, 8.1), (-5.6, -5.35), black, .03), block((-.2, .2), (8.5, 9.2), (-6.4, -5.4), steel, .05), block((5.4, 5.8), (8.5, 9.1), (-6.75, -5.4), steel, .05), block((-4.1, -3.7), (8.5, 9.4), (-5.8, -5.4), steel, .05)]
+beam += [block((-6.2, -5.98), (7.75, 8.05), (-6.0, -5.35), black, .03), block((-6.9, -5.98), (7.85, 8.1), (-5.6, -5.35), black, .03), block((-.2, .2), (8.5, 9.2), (-6.4, -5.4), steel, .05), block((5.4, 5.8), (8.5, 9.1), (-6.75, -5.4), steel, .05)]
 beam += [plate('v', box(u, v, .01), black, .05, .01, cell=.04, lift=-.24) for u, v in (((-2.2, -1.75), (8.05, 9.3)), ((-6.35, -5.9), (8.05, 9.3)), ((-7.05, -6.3), (7.75, 8.2)), ((-6.4, -1.8), (9.12, 9.4)), ((-2.12, -1.7), (6.5, 8.08)), ((-6.85, -6.68), (6.45, 7.95)))]  # what shows in the gaps between the panels
 beam += [block((-4.55, -3.45), (8.46, 8.52), (-6.2, -5.6), zinc, .02), block((-4.55, -3.45), (8.36, 8.52), (-6.22, -6.17), zinc, .02), bolt((-4.25, 8.46, -6.05), .05, zinc, (0, -1, 0))]
 join('dash_beam', beam)
@@ -540,18 +544,19 @@ def housing(x, y, z):
     a = smax(box((-5.2, -2.78), (6.8, 7.78), .06)(x, y), np.abs(z + 5.07) - 1.0, .05)
     low = smax(smax(outline([(-2.85, 7.1), (-5.15, 7.18), (-5.1, 6.9), (-4.96, 6.36), (-2.75, 6.36)], 2, .1)(x, y), np.abs(z + 5.0) - .9 - .08 * step(y, 6.4, 7.1), .06), 6.34 - y, .02)
     a = smax(a, SEAM(x) - .03 - y, .02)
-    duct = smax(outline([(-1.5, 8.0), (-1.98, 8.0), (-2.2, 7.4), (-2.6, 6.9), (-3.0, 6.36), (-1.5, 6.36)], 2)(x, y), np.abs(z + 5.15) - 1.02 + .25 * step(y, 7.2, 8.0) + .14 * step(-y, -6.75, -6.5), .12)
-    middle = smax(box((-2.0, 1.3), (6.3, 8.3), .3)(x, y), np.abs(z + 5.0) - .85, .2)
+    duct = smax(outline([(-1.74, 8.0), (-1.98, 8.0), (-2.2, 7.4), (-2.6, 6.9), (-3.0, 6.36), (-1.74, 6.36)], 2)(x, y), np.abs(z + 5.15) - 1.02 + .25 * step(y, 7.2, 8.0) + .14 * step(-y, -6.75, -6.5), .12)
+
     inlet = smax(box((-4.95, -3.08), (7.7, 8.33), .1)(x, y), np.abs(z + 4.9) - .8, .06)
     collar = smax(box((FX[0] - .2, FX[1] + .2), (FY[0] - .17, FY[1] + .15), .04)(x, y), np.abs(z + 6.1) - .1, .03)
-    o = smin(smin(smin(smin(smin(a, low, .03), duct, .05), middle, .1), inlet, .03), collar, .02)
+    o = smin(smin(smin(smin(a, low, .03), duct, .05), inlet, .03), collar, .02)
+    o = smax(o, -smax(np.hypot(x + 4.15, z + 5.05) - .76, np.abs(y - 6.68) - .46, .02), .02)  # the room of the blower's wheel, open below
     return smax(o, -smax(SLOT(x, y), z + 4.18, .02), .02)
 
 
 black_foam, tape_blue = m.material('mesh', (.03, .03, .03), 0, .9), m.material('tape_blue', (.12, .34, .55), 0, .5)
 ivory = m.material('plug_ivory', (.55, .5, .32), 0, .5)
 INLET, WINDOW = box((-4.84, -3.2), (8.0, 8.2), .06), box((-4.43, -3.32), (7.7, 7.93), .035)
-case = sculpt('v', housing, (-5.35, 1.35), (6.25, 8.4), (-6.25, -4.05), white, .04, .35, None, [(INLET, 'z', -5.8, -5.35, None)])
+case = sculpt('v', housing, (-5.35, -1.4), (6.25, 8.4), (-6.25, -4.05), white, .04, .35, None, [(INLET, 'z', -5.8, -5.35, None)])
 fins = [pipe([(-4.86, y, z), (-3.18, y, z)], .034, ivory, 10) for y, z in ((8.03, -5.62), (8.1, -5.58), (8.17, -5.54))] + [block((x - .018, x + .018), (7.99, 8.21), (-5.67, -5.62), black, .006) for x in (-4.62, -3.42)] + [block((-4.88, -3.16), (7.98, 8.22), (-5.45, -5.38), black_foam, .01)]
 front_plate = [plate('v', box((-4.55, -3.2), (7.62, 8.03), .035), white, .07, .015, holes=(WINDOW,), front=flat(-6.12)), block((-4.5, -3.26), (7.66, 7.97), (-6.055, -6.03), black_foam, .01)]
 front_plate += [block((x - .014, x + .014), (7.68, 7.95), (-6.125, -6.05), white, .005) for x in (-4.1, -3.66)] + [q for x in (-4.24, -3.89, -3.53) for q in (pipe([(x, 7.975, -6.135), (x, 7.975, -6.11)], .032, white, 14), pipe([(x, 7.975, -6.137), (x, 7.975, -6.12)], .018, zinc, 10))]
@@ -569,8 +574,8 @@ gear = [pipe([(-2.42, 7.55, -6.16), (-2.42, 7.55, -6.0)], .15, white, 20), pipe(
 gear += [block((cx + r * math.cos(t) - .018, cx + r * math.cos(t) + .018), (cy + r * math.sin(t) - .018, cy + r * math.sin(t) + .018), (z, z + .1), white, .005) for cx, cy, r, z in ((-2.42, 7.55, .16, -6.14), (-2.5, 7.18, .14, -6.1)) for t in np.linspace(0, 2 * math.pi, 14, endpoint=False)]
 DUCT = [(-2.0, 7.95), (-2.2, 7.4), (-2.6, 6.9), (-2.8, 6.64)]  # the lip along the duct, with its clips
 gear += [pipe(bend_line([(x, y, -6.12) for x, y in DUCT], .1), .03, white, 8)] + [block((x - .05, x + .05), (y - .05, y + .05), (-6.18, -6.08), white, .012) for x, y in ((-2.15, 7.52), (-2.74, 6.72))]
-scroll = sculpt('v', lambda x, y, z: smax(np.hypot((x + 4.2) * .95, z + 5.05) - .72, np.abs(y - 6.12 + .06 * (x + 4.2)) - .22, .08), (-5.1, -3.3), (5.75, 6.5), (-5.9, -4.2), black, .05, .2)  # the blower, from below
-elbow = sculpt('v', lambda x, y, z: smax(outline([(-1.5, 6.6), (-3.1, 6.6), (-3.0, 5.9), (-2.75, 5.2), (-2.3, 4.6), (-1.75, 4.35), (-1.5, 4.5)], 2)(x, y), np.abs(z + 4.95) - .62 + .2 * step(-y, -5.6, -4.4), .15), (-3.2, -1.4), (4.25, 6.7), (-5.7, -4.2), white, .05, .2)  # the lower end of the case, where the water collects
+scroll = band((-4.15, 6.37, -5.05), .77, (0, 1, 0), white, .08, .2, 60)  # the ring that the blower motor is screwed to
+elbow = sculpt('v', lambda x, y, z: smax(outline([(-1.5, 6.6), (-3.1, 6.6), (-3.0, 5.9), (-2.75, 5.5), (-2.3, 5.1), (-1.75, 4.95), (-1.34, 5.0), (-1.34, 5.8)], 2)(x, y), np.abs(z + 4.95) - .62 + .2 * step(-y, -5.6, -4.4), .15), (-3.2, -1.3), (4.85, 6.7), (-5.7, -4.2), white, .05, .2)  # the duct that leads the air into the box of the heater
 feet = []
 for x, y in ((-3.15, 4.95), (-4.55, 5.2)):  # two feet of the case on the wall
     feet += [plate('v', outline([(x - .2, y - .12), (x + .06, y - .24), (x + .26, y - .1), (x + .3, y + .5), (x - .1, y + .9), (x - .3, y + .9)], 2), white, .08, .03, front=lambda p, q: -4.5 + 0 * p * q), bolt((x, y, -4.52), .09, zinc, (0, 0, -1))]
