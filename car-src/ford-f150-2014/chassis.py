@@ -57,8 +57,8 @@ kn = [tube('tool', [BJL, (7.85, 3.6, 0), (7.75, 4.4, .1), (7.5, 5.4, 0), (7.15, 
 put('front_knuckle', *kn)
 
 
-def brake(name, z, back):
-    """Rotor, hub and caliper. `back`: which side of the axle the caliper sits on."""
+def brake(name, z, back, hose=True):
+    """Rotor, hub and caliper. `back`: which side of the axle the caliper sits on. `hose`: one from the frame to the caliper, as in front."""
     c = (TIRE, z)
     r = 1.75
     ro = [lathe([(.95, x0), (r, x0), (r, x0 + .13), (.95, x0 + .13)], *c, silver, 72) for x0 in (8.02, 8.24)] + [lathe([(.3, 8.66), (.98, 8.66), (1.0, 8.6), (1.0, 8.02), (.9, 8.02), (.9, 8.58), (.3, 8.6)], *c, silver, 64), lathe([(.98, 8.13), (1.2, 8.13), (1.2, 8.26), (.98, 8.26)], *c, silver, 48)]
@@ -73,7 +73,8 @@ def brake(name, z, back):
     ca = [sweep([(1.15, 8.42), (2.0, 8.42), (2.05, 8.6), (1.95, 8.72), (1.3, 8.72), (1.15, 8.62)], *c, a0 - 32, a0 + 32, alu), sweep([(1.15, 7.98), (2.0, 7.98), (2.05, 7.7), (1.9, 7.45), (1.3, 7.45), (1.15, 7.6)], *c, a0 - 30, a0 + 30, alu), sweep([(1.82, 7.9), (2.05, 7.9), (2.05, 8.5), (1.82, 8.5)], *c, a0 - 24, a0 + 24, alu)]
     ca += [sweep([(1.15, x0), (1.72, x0), (1.72, x0 + .07), (1.15, x0 + .07)], *c, a0 - 26, a0 + 26, black) for x0 in (7.95, 8.37)]
     put(name + '_caliper', *ca)
-    put(name + '_brake_hose', tube('tool', [(7.5, c[0] + .4, c[1] + back * 1.45), (7.1, c[0] + 1.3, c[1] + back * 1.35), (5.9, c[0] + 2.2, c[1] + back * 1.3), (4.4 if z > -5 else 4.8, 5.85 if z > -5 else 6.9, c[1] + back * 1.3)], .07, rubber, sides=12))
+    if hose:
+        put(name + '_brake_hose', tube('tool', [(7.5, c[0] + .4, c[1] + back * 1.45), (7.1, c[0] + 1.3, c[1] + back * 1.35), (5.9, c[0] + 2.2, c[1] + back * 1.3), (4.4, 5.85, c[1] + back * 1.3)], .07, rubber, sides=12))
 
 
 brake('front', 0, -1)
@@ -95,7 +96,7 @@ put('transfer_case', loft('tool', [[(x * k + .9 * (1 - k), 5.85 + (y - 5.85) * k
 put('transfer_case_motor', soft_box((-.9, 4.55, -10.8), (.2, 5.3, -10.0), .1, black), rod((-.35, 4.9, -10.75), (-.35, 4.9, -11.15), .3, black, 28), *[q for x, y in ((-.78, 5.18), (.08, 5.18), (-.78, 4.68)) for q in bolt((x, y, -10.8), (0, 0, -1), .05, .25, zinc)], *plug((-.9, 4.95, -10.4), (-1, 0, 0), (0, 1, 0), .24, .18, .28), twin=False)
 yoke = lambda p, d, r: [disc(p, d, [(0, r), (.12, r), (.2, r * .6), (.5, r * .5), (.55, r * .75), (.75, r * .75)], steel, 24)]
 put('front_driveshaft', *yoke((DX, 5.0, -9.0), (0, -.1, 1), .32), *yoke((DX, 4.12, -1.05), (0, .1, -1), .32), rod((DX, 4.93, -8.4), (DX, 4.18, -1.6), .17, steel, 24), twin=False)
-put('rear_driveshaft', *yoke((0, 6.08, -12.05), (0, -.08, -1), .4), *yoke((0, 4.25, -34.85), (0, .08, 1), .4), rod((0, 6.0, -12.7), (0, 4.32, -34.2), .42, alu, 32), twin=False)
+put('rear_driveshaft', *yoke((0, 6.08, -12.05), (0, -.08, -1), .4), *yoke((0, TIRE - .38, -BASE + 2.32), (0, .08, 1), .4), rod((0, 6.0, -12.7), (0, TIRE - .3, -BASE + 2.95), .42, alu, 32), twin=False)
 put('splash_shield', loft('tool', [[(x, y + k, z) for x, z in round_off(rect(-3.3, 3.3, 2.5, 7.2), .4)] for k, y in ((0, 4.0), (.07, 4.0))], plastic), *[rod((s * 2.9, 4.0, z), (s * 2.9, 4.75, z), .09, plastic, 12) for s in (1, -1) for z in (5.6,)], *[rod((s * 2.9, 3.95, z), (s * 2.9, 4.1, z), .15, black, 14) for s in (1, -1) for z in (2.9, 5.6)], twin=False)
 skid = prism([(2.3, 3.55), (2.3, 3.63), (-1.9, 3.63), (-2.9, 3.7), (-2.9, 3.62), (-1.9, 3.55)], 'x', -3.0, 3.0, steel)
 for x in (-1.6, 0, 1.6):
@@ -103,11 +104,96 @@ for x in (-1.6, 0, 1.6):
 put('skid_plate', skid, twin=False)
 put('skid_plate_bolts', *[[*bolt((s * 2.75, 3.55 if z > 0 else 3.61, z), (0, -1, 0), .1, .2), rod((s * 2.75, 3.6 if z > 0 else 3.67, z), (s * 2.75, 4.1, z * .7 if z > 0 else -1.6), .12, steel, 14)] for s in (1, -1) for z in (2.0, -2.7)], twin=False)
 
-# ---- rear axle on leaf springs
+# ---- rear axle on leaf springs: the 9.75 in axle, a cast center with two tubes, the pinion to the front and a stamped cover at the back
 start('rear_corner')
 AZ = -BASE
-ax = [tube('tool', [(-8.05, TIRE, AZ), (-1.3, TIRE, AZ), (1.3, TIRE, AZ), (8.05, TIRE, AZ)], .36, frame_black, sides=28, bend=False), disc((-.1, TIRE, AZ + .9), (0, 0, -1), [(-1.0, .3), (-.6, .4), (-.1, .75), (.5, 1.0), (1.2, 1.02), (1.3, 1.0), (1.6, .7), (1.65, .1)], frame_black, 36), *[box((s * 5.35 - .35, TIRE + .2, AZ - .45), (s * 5.35 + .35, TIRE + .5, AZ + .45), frame_black) for s in (1, -1)]]
-put('rear_axle', *ax, twin=False)
+A = lambda x, y, z: V(x, TIRE + y, AZ + z)                  # a point of the axle, from the middle of its ring gear
+FACE = AZ - .5                                               # the machined face at the back of the center, where the cover sits
+SEAL = FACE - .015                                           # the front of the cover: the sealant fills the 1.5 mm between
+COVER = round_off([(.75, 1.6), (1.62, .85), (1.62, -1.0), (1.05, -1.6), (-1.05, -1.6), (-1.62, -1.0), (-1.62, .85), (-.75, 1.6)], .3)   # its outline, (to the left, up) from the axle line
+OUTLINE = lambda P: [(x, y + TIRE) for x, y in P]
+HOLES = [(.42, 1.45), (-.42, 1.45), (-1.1, 1.08), (-1.45, .42), (-1.45, -.42), (-1.1, -1.15), (-.42, -1.45), (.42, -1.45), (1.1, -1.15), (1.45, -.42), (1.45, .42), (1.1, 1.08)]
+STUDS = (11, 1, 3)                                           # the 3 stud bolts that carry the clips of the brake tube: top left, top and upper right
+CLIP = [A(1.31, 1.36, FACE - AZ - .26), A(-.42, 1.79, FACE - AZ - .26), A(-1.8, .55, FACE - AZ - .26)]   # where the brake tube passes each stud, just outside the cover
+PIN = -.38                                                   # the drive pinion runs this far below the axle line: a hypoid set
+FILL, FILL_OUT = A(-.62, -.3, 1.347), V(-.2, -.22, .95) / np.linalg.norm(V(-.2, -.22, .95))   # the fill plug, on the front of the drum around the ring gear
+JUNCTION, VENT = A(2.75, .4, 0), A(3.25, .33, .12)          # the brake tube block and the vent, on top of the left tube
+BRACKET = A(6.5, .42, -.05)                                  # where the tubes meet the hose to each caliper
+O = A(0, 0, 0)                                               # the middle of the differential
+SHAFT = V(0, math.cos(math.radians(25)), -math.sin(math.radians(25)))   # its pinion shaft, as the case happens to stand: the windows face back and down
+WIN = V(0, math.sin(math.radians(25)), math.cos(math.radians(25)))      # the way the windows of the case face, forward and back
+cover_black = m.material('axle_cover', (.07, .07, .075), .4, .45)
+gear = m.material('gear_steel', (.52, .52, .54), .85, .28)
+case_iron = m.material('diff_case', (.3, .3, .31), .6, .5)
+# the cast center: a rim for the cover, a drum around the ring gear, the bearing bosses and the pinion snout, hollow inside
+ring_at = lambda k, d, z: [(x * k, y * k + TIRE, AZ + z) for x, y in inset(COVER, d)]
+center = fuse(prism(OUTLINE(COVER), 'z', FACE, FACE + .2, frame_black),
+              loft('tool', [ring_at(1, .06, FACE - AZ + .1), ring_at(.97, .06, 0), ring_at(.8, .06, .3)], frame_black),
+              disc(A(-.08, 0, 0), (-1, 0, 0), [(0, 1.05), (.04, 1.28), (.12, 1.37), (.2, 1.39), (.62, 1.38), (.74, 1.28), (.8, 1.05)], frame_black, 64),
+              disc(A(-.08, 0, 0), (1, 0, 0), [(0, 1.0), (.3, .96), (.7, .93), (.9, .88), (1.0, .82)], frame_black, 48),
+              *[disc(A(s * .76, 0, 0), (s, 0, 0), [(0, .82), (.6, .82), (1.2, .5), (1.9, .42)], frame_black, 40) for s in (1, -1)],
+              disc(A(0, PIN, .6), (0, 0, 1), [(0, .6), (.5, .6), (.9, .55), (1.2, .45), (1.52, .4)], frame_black, 40),
+              disc(FILL - FILL_OUT * .35, FILL_OUT, [(0, .24), (.33, .24), (.35, .22)], frame_black, 24))
+cut(center, box((-3, TIRE - 3, AZ - 3), (3, TIRE + 3, FACE - .001), frame_black))      # behind the face is the cover's
+cut(center, fuse(loft('tool', [ring_at(1, .3, FACE - AZ - .05), ring_at(1, .3, -.15), ring_at(.97, .3, 0)], frame_black),
+                 disc(A(-.14, 0, 0), (-1, 0, 0), [(0, 1.29), (.68, 1.29)], frame_black, 64),
+                 disc(A(-.14, 0, 0), (1, 0, 0), [(0, .86), (.92, .86)], frame_black, 48),
+                 *[disc(A(s * .74, 0, 0), (s, 0, 0), [(0, .57), (.36, .57)], frame_black, 40) for s in (1, -1)],
+                 disc(A(0, PIN, .45), (0, 0, 1), [(0, .44), (.8, .44)], frame_black, 32),
+                 disc(FILL - FILL_OUT * .4, FILL_OUT, [(0, .1), (.45, .1)], frame_black, 16)))
+for x, y in HOLES:                                           # a blind threaded hole for each cover bolt
+    cut(center, rod(A(x, y, FACE - AZ - .1), A(x, y, FACE - AZ + .15), .05, frame_black, 12))
+put('rear_axle', center, *[rod((s * 1.3, TIRE, AZ), (s * 8.05, TIRE, AZ), .36, frame_black, 28) for s in (1, -1)],
+    *[box((s * 5.35 - .35, TIRE + .2, AZ - .45), (s * 5.35 + .35, TIRE + .5, AZ + .45), frame_black) for s in (1, -1)], twin=False)
+# inside: a 39 to 11 ring and pinion (3.55), the ring gear on the passenger side, bolted to the case that carries the 4 small gears
+put('rear_ring_gear', *bevel(A(.06, 0, 0), (-1, 0, 0), 74, 1.28, .4, 39, .03, .075, gear, spiral=18, back=.2, bore=.72), twin=False)
+put('rear_ring_gear_bolts', *[q for i in range(12) for q in bolt(A(-.68, .85 * math.sin(math.pi * (2 * i + 1) / 12), .85 * math.cos(math.pi * (2 * i + 1) / 12)), (-1, 0, 0), .07, .22, steel)], twin=False)
+case = hoop(O, (1, 0, 0), [(1.0, .2), (1.0, .3), (.62, .32), (.6, .42), (.45, .6), (.2, .68), (-.1, .7), (-.4, .69), (-.45, .71), (-.56, .71), (-.56, 1.0), (-.68, 1.0), (-.68, .45), (-.75, .32), (-1.0, .3), (-1.0, .2),
+                            (-.42, .2), (-.4, .48), (-.3, .54), (.3, .54), (.4, .48), (.42, .2)], case_iron, sides=48)
+put('rear_diff_case', cut(case, obox(O, (1, 0, 0), SHAFT, .3, .3, 1.0, case_iron)), twin=False)
+put('rear_diff_pinion_shaft', rod(O - SHAFT * .69, O + SHAFT * .69, .1, steel, 20), twin=False)
+put('rear_diff_pinion_shaft_bolt', *bolt(O + SHAFT * .6 - WIN * .37, -WIN, .05, .45, steel), twin=False)   # beside the rear window, through the end of the shaft
+put('rear_diff_pinion_gears', *[q for s in (1, -1) for q in bevel(O, SHAFT * s, 32, .54, .18, 10, .03, .03, gear, back=.05, bore=.1)], twin=False)
+put('rear_diff_side_gears', *[q for s in (1, -1) for q in [*bevel(O, (s, 0, 0), 58, .54, .18, 16, .03, .03, gear, turn=11.25, back=.06, bore=.18), hoop(A(s * .35, 0, 0), (s, 0, 0), [(0, .18), (0, .3), (.27, .3), (.27, .18)], gear, 32)]], twin=False)
+put('rear_diff_thrust_washers', *[hoop(A(s * .36, 0, 0), (s, 0, 0), [(0, .31), (0, .44), (.04, .44), (.04, .31)], steel, 32) for s in (1, -1)],
+    *[hoop(O, SHAFT * s, [(.5, .1), (.5, .27), (.54, .27), (.54, .1)], steel, 24) for s in (1, -1)], twin=False)
+put('rear_axle_shafts', *[rod(A(s * .12, 0, 0), A(s * 7.95, 0, 0), .17, steel, 20) for s in (1, -1)], twin=False)
+put('rear_axle_shaft_washers', *[sweep([(.17, s * .13), (.27, s * .13), (.27, s * .18), (.17, s * .18)], TIRE, AZ, 30, 330, steel, 20) for s in (1, -1)], twin=False)
+put('rear_diff_bearings', *[q for s in (1, -1) for q in [disc(A(s * .76, 0, 0), (s, 0, 0), [(0, .46), (.2, .4), (.24, .3)], steel, 36), hoop(A(s * .76, 0, 0), (s, 0, 0), [(0, .47), (0, .57), (.26, .57), (.26, .43)], steel, 36)]], twin=False)
+put('rear_diff_bearing_shims', *[hoop(A(s * 1.02, 0, 0), (s, 0, 0), [(0, .4), (0, .57), (.05, .57), (.05, .4)], zinc, 36) for s in (1, -1)], twin=False)
+put('rear_diff_bearing_caps', *[q for s in (1, -1) for q in [sweep([(.57, s * .78), (.78, s * .78), (.78, s * 1.06), (.57, s * 1.06)], TIRE, AZ, 90, 270, frame_black, 16),
+                                                              *[box(A(min(s * .78, s * 1.06), min(t * .57, t * .78), -.14), A(max(s * .78, s * 1.06), max(t * .57, t * .78), 0), frame_black) for t in (1, -1)]]], twin=False)
+put('rear_diff_bearing_cap_bolts', *[q for s in (1, -1) for t in (1, -1) for q in bolt(A(s * .92, t * .675, -.14), (0, 0, -1), .075, .45)], twin=False)
+# the drive pinion in its 2 bearings, the flange the driveshaft bolts to at the front
+put('rear_drive_pinion', *bevel(A(0, PIN, .07), (0, 0, 1), 16, 1.09, .4, 11, .05, .035, gear, spiral=-38, back=.08), disc(A(0, PIN, 1.1), (0, 0, 1), [(0, .22), (.4, .22), (.42, .19), (1.2, .19), (1.22, .12), (1.34, .12)], gear, 24), twin=False)
+put('rear_pinion_bearings', disc(A(0, PIN, 1.12), (0, 0, 1), [(0, .44), (.22, .36), (.24, .22)], steel, 32), hoop(A(0, PIN, 1.12), (0, 0, 1), [(0, .45), (0, .5), (.25, .5), (.25, .38)], steel, 32),
+    disc(A(0, PIN, 2.02), (0, 0, -1), [(0, .33), (.15, .28), (.17, .2)], steel, 28), hoop(A(0, PIN, 1.85), (0, 0, 1), [(0, .3), (0, .37), (.17, .37), (.17, .34)], steel, 28),
+    hoop(A(0, PIN, 1.37), (0, 0, 1), [(0, .2), (0, .24), (.24, .29), (.48, .24), (.48, .2), (.24, .25)], zinc, 24), hoop(A(0, PIN, 1.1), (0, 0, 1), [(0, .22), (0, .34), (.02, .34), (.02, .22)], zinc, 24), twin=False)
+put('rear_pinion_seal', hoop(A(0, PIN, 2.04), (0, 0, 1), [(0, .2), (0, .38), (.08, .38), (.08, .2)], rubber, 32), twin=False)
+put('rear_pinion_flange', disc(A(0, PIN, 2.06), (0, 0, 1), [(0, .24), (.14, .24), (.15, .52), (.26, .52)], steel, 36), tube('tool', [A(0, PIN, 2.32), A(0, PIN, 2.42)], .17, zinc, sides=6), twin=False)
+put('rear_driveshaft_bolts', *[q for i in range(4) for q in bolt(A(.4 * math.cos(math.pi * (2 * i + 1) / 4), PIN + .4 * math.sin(math.pi * (2 * i + 1) / 4), 2.21), (0, 0, -1), .07, .26)], twin=False)
+# the cover: a flange on the face and a deep dome, with room for the ring gear
+rim = inset(COVER, .3)
+dome = loft('tool', [[(x * k, y * k + TIRE, SEAL - .03 - d) for x, y in rim] for k, d in ((1, 0), (.97, .2), (.9, .42), (.76, .62), (.56, .78), (.36, .85))], cover_black)
+flange_ = prism(OUTLINE(COVER), 'z', SEAL - .03, SEAL, cover_black)
+for x, y in HOLES:
+    cut(flange_, rod(A(x, y, FACE - AZ - .1), A(x, y, FACE - AZ + .1), .05, cover_black, 12))
+put('rear_diff_cover', flange_, dome, twin=False)
+put('rear_diff_cover_bolts', *[bolt(A(x, y, SEAL - AZ - .03), (0, 0, -1), .065, .16) for i, (x, y) in enumerate(HOLES) if i not in STUDS], twin=False)
+put('rear_diff_cover_studs', *[q for i in STUDS for q in [*bolt(A(*HOLES[i], SEAL - AZ - .03), (0, 0, -1), .065, .16), rod(A(*HOLES[i], FACE - AZ - .1), A(*HOLES[i], FACE - AZ - .3), .04, zinc, 10)]], twin=False)
+# the silicone bead, inside the bolt holes: it lies between the face and the cover
+bead = inset(COVER, .27)
+put('rear_diff_sealant', tube('tool', [(x, y + TIRE, FACE - .0075) for x, y in bead + bead[:1]], .007, m.material('sealant_grey', (.35, .36, .38), 0, .6), sides=8, bend=False), twin=False)
+put('rear_axle_fill_plug', disc(FILL, FILL_OUT, [(0, .14), (.05, .14), (.06, .12)], steel, 24), disc(FILL + FILL_OUT * .04, FILL_OUT, [(0, .045), (.03, .045)], black, 4), twin=False)
+# brake lines on the axle: a block on the left tube, a tube to each end, the one to the right held by clips on the 3 studs, just outside the cover
+left_run = [JUNCTION + V(.25, .02, 0), A(3.8, .4, -.05), A(4.6, .3, -.25), A(5.0, .08, -.42), A(5.7, .08, -.42), A(6.1, .3, -.25), BRACKET + V(-.05, 0, 0)]
+right_run = [JUNCTION + V(-.25, .02, -.08), A(1.95, .95, FACE - AZ), A(1.6, 1.15, FACE - AZ - .22), CLIP[0], A(.6, 1.76, FACE - AZ - .26), CLIP[1], A(-1.3, 1.5, FACE - AZ - .26), CLIP[2], A(-2.05, .45, FACE - AZ), A(-2.4, .42, -.15), A(-4.6, .3, -.25), A(-5.0, .08, -.42), A(-5.7, .08, -.42), A(-6.1, .3, -.25), V(-BRACKET[0] + .05, BRACKET[1], BRACKET[2])]
+put('rear_axle_brake_tubes', box(JUNCTION + V(-.25, -.07, -.12), JUNCTION + V(.25, .07, .12), zinc), tube('tool', left_run, .03, zinc, sides=10), tube('tool', right_run, .03, zinc, sides=10),
+    *[box(V(s * BRACKET[0], BRACKET[1], BRACKET[2]) + V(-.12, -.05, -.1), V(s * BRACKET[0], BRACKET[1], BRACKET[2]) + V(.12, .05, .1), zinc) for s in (1, -1)], twin=False)
+put('rear_brake_tube_clips', *[q for i, c in zip(STUDS, CLIP) for q in [rod(A(*HOLES[i], FACE - AZ - .27), c, .035, black, 8), soft_box(c + V(-.06, -.06, -.05), c + V(.06, .06, .05), .02, black)]], twin=False)
+put('rear_brake_hose', tube('tool', [BRACKET + V(.05, .04, .05), BRACKET + V(.4, .3, .5), (7.25, TIRE + .7, AZ + 1.2), (7.5, TIRE + .4, AZ + 1.45)], .07, rubber, sides=12))
+put('rear_brake_hose_inner', tube('tool', [(3.8, 6.9, -35.0), (3.4, 6.1, -35.35), (2.95, 5.1, -36.2), JUNCTION + V(0, .3, 0), JUNCTION + V(0, .06, 0)], .07, rubber, sides=12), twin=False)
+put('rear_axle_vent', rod(VENT - V(0, .05, 0), VENT + V(0, .15, 0), .06, zinc, 6), tube('tool', [VENT + V(0, .12, 0), VENT + V(0, .45, .05), (3.6, 5.6, AZ + .5), (3.95, 6.5, AZ + .62), (3.98, 6.75, AZ + .62)], .045, rubber, sides=10), box((3.92, 6.6, AZ + .5), (4.1, 6.85, AZ + .74), black), twin=False)
 leaf = lambda z, k: (TIRE + .55 + .16 * k + 1.35 * abs((z - AZ) / 5.5) ** 2 * .75)
 leaves = []
 for k, half in enumerate((5.4, 4.2, 3.0)):
@@ -116,7 +202,7 @@ for k, half in enumerate((5.4, 4.2, 3.0)):
 ends = [rod((5.15, leaf(z, 2) + .05, z), (5.55, leaf(z, 2) + .05, z), .18, frame_black, 20) for z in (AZ - 5.45, AZ + 5.4)]
 put('rear_leaf_spring', *leaves, *ends, tube('tool', [(5.35, leaf(AZ - 5.45, 2), AZ - 5.45), (5.35, 6.35, AZ - 5.9)], .1, steel, .25), *[tube('tool', [(5.35 + x, TIRE + .95, AZ + z), (5.35 + x, TIRE + .2, AZ + z), (5.35 + x, TIRE - .42, AZ + z)], .055, zinc, sides=10) for x in (-.24, .24) for z in (-.3, .3)], box((5.0, TIRE - .46, AZ - .42), (5.7, TIRE - .36, AZ + .42), steel))
 put('rear_shock', rod((4.95, TIRE - .1, AZ + .5), (4.9, TIRE + 1.9, AZ + 1.5), .26, steel, 24), rod((4.9, TIRE + 1.9, AZ + 1.5), (4.88, 7.2, AZ + 2.1), .1, chrome, 14), rod((4.6, 7.2, AZ + 2.1), (5.1, 7.2, AZ + 2.1), .15, steel, 16))
-brake('rear', -BASE, 1)
+brake('rear', -BASE, 1, hose=False)
 
 # ---- fuel tank and spare wheel
 start('rear_body')

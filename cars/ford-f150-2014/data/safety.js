@@ -17,6 +17,7 @@ export default {
   brakeBooster: 'Without vacuum the brake pedal goes hard and the truck hardly stops. Test the brakes before you drive.',
   brakeFluid: 'Brake fluid harms skin, eyes and paint. Rinse drops off with water at once.',
   hotOil: 'Oil and the drain plug can be hot enough to burn. Wear gloves and glasses.',
+  axleOil: 'Axle fluid can be hot after a drive and smells strongly. Wear gloves and glasses, and wash it off your skin with soap and water.',
   drilling: 'Drilling and grinding throw metal. Wear glasses. Plug the exhaust ports so that nothing falls in.',
   weldCable: 'Disconnect the battery before you weld on the truck, and keep a fire extinguisher next to you. Wear a welding helmet, welding gloves and long sleeves, and keep rags and oil away.',
   fuelSpray: 'Fuel stays under high pressure in the lines, even with the engine off, and sprays out when a line is opened. Let the pressure off first. Keep flames, sparks and phones away, wear glasses, and wipe up every drop before you start the engine.',
