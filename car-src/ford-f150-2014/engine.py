@@ -260,6 +260,9 @@ COVER_BOLTS = {1: [(RIM_IN, z) for z in (.56, -.25, -1.45, -2.42, -3.42)] + [(.1
 PUMP_N, PUMP_Z = -.5, -2.12                                  # the fuel pump on the left cover, between cylinders 5 and 6
 VCT_N, VCT_Z, VCT_H = (-.22, .22), .36, 4.0                 # the camshaft timing solenoids, intake toward the valley: across the bank, forward, and the middle of their cans
 CMP_N, CMP_Z = (-.5, .45), -3.3                              # the camshaft sensors at the rear of the right cover
+CAM_H, CAM_N = 3.3, {'intake': -.45, 'exhaust': .45}          # the camshafts: height along the cylinder, and intake toward the valley
+JOURNALS = (-.36, -1.08, -2.13, -3.2)                        # the bearing caps, between the cylinders, and a front one under the oil tube
+JOURNAL, JOURNAL_1, BASE, LIFT = .13, .195, .15, .095           # the manual's journals of 26 and 39 mm, and its lobe lift of 9.49 mm. The base circle is an estimate
 for s, side in SIDES:
     up, out = bank_dir(s, 1, 0), bank_dir(s, 0, 1)
     main = slab(s, 2.25, SEAT, -.86, .86, -3.6, .0, cast, .05)
@@ -275,10 +278,17 @@ for s, side in SIDES:
     webs += [boss(bank(s, 3.3, 1.03, z), out, .09, .2, hole=.045) for z in (-2.95, -1.55, -.2)]
     rear = [slab(s, 2.3, 3.45, -.5, .6, -3.64, -3.58, cast), slab(s, 2.4, 3.3, .1, .18, -3.68, -3.6, cast, .02), boss(bank(s, 2.55, .3, -3.68), (0, 0, -1), .13, .1)]
     # the cap at the front of the camshafts carries the bores of the two timing solenoids
-    carrier = slab(s, SEAT - .02, VCT_H + .12, -.45, .45, VCT_Z - .64, VCT_Z - .17, cast, .04)
+    carrier = slab(s, SEAT - .02, VCT_H + .12, -.45, .45, VCT_Z - .64, .0, cast, .04)
     for n in VCT_N:
         cut(carrier, rod(bank(s, VCT_H, n, VCT_Z - .1), bank(s, VCT_H, n, VCT_Z - .7), .088, cast, 20), first='MANIFOLD')
-    put('head' + side, main, pad, carrier, slab(s, 2.25, 2.37, -.92, 1.04, -3.6, .0, cast, .03), slab(s, 3.38, SEAT, -.95, 1.04, -3.6, .0, cast, .03), *ports, *webs, *rear, twin=False)
+    deck = slab(s, 3.38, SEAT, -.95, 1.04, -3.6, .0, cast, .03)
+    for n in CAM_N.values():                                 # an open channel along each camshaft, so that it shows with the cover off
+        for o in (main, deck):
+            cut(o, rod(bank(s, CAM_H, n, -3.52), bank(s, CAM_H, n, .2), BASE + LIFT + .02, cast, 24), first='MANIFOLD')
+            cut(o, slab(s, CAM_H, SEAT + .1, n - .27, n + .27, -3.52, .2, cast, .02), first='MANIFOLD')
+    caps = [slab(s, CAM_H + JOURNAL, SEAT + .06, n - .24, n + .24, z - .07, z + .07, milled, .02) for n in CAM_N.values() for z in JOURNALS]
+    caps += [head_bolt(s, SEAT + .06, n + k, z, .045, .2) for n in CAM_N.values() for z in JOURNALS for k in (-.18, .18)]
+    put('head' + side, main, pad, carrier, deck, *caps, slab(s, 2.25, 2.37, -.92, 1.04, -3.6, .0, cast, .03), *ports, *webs, *rear, twin=False)
 
     # ---- the cover: a low dome over the camshafts and a tall box in front, over the timing chain
     def dome(z0, z1, top, n0, n1, r, lean=.0):
@@ -296,7 +306,8 @@ for s, side in SIDES:
     for z in CYL:
         for o in shell_:
             cut(o, rod(bank(s, 3.0, 0, z), bank(s, 5, 0, z), .19, plastic, 24), first='MANIFOLD')
-    for o in shell_:                                         # hollow over the solenoids and their cap, with a hole for each connector
+    for o in shell_:                                         # a shell over the camshafts, deeper over the solenoids, with a hole for each connector
+        cut(o, slab(s, SEAT - .1, TOP - .08, -.82, .89, -3.3, .76, plastic, .04), first='MANIFOLD')           # solid at the rear, over the vacuum pump
         cut(o, slab(s, SEAT - .1, 4.22, -.47, .47, VCT_Z - .7, VCT_Z + .32, plastic, .02), first='MANIFOLD')
         for n in VCT_N:
             cut(o, rod(bank(s, 4.1, n, VCT_Z), bank(s, 4.7, n, VCT_Z), .095, plastic, 24), first='MANIFOLD')
@@ -326,11 +337,11 @@ for s, side in SIDES:
                 rod(bank(s, VCT_H, n, VCT_Z), bank(s, 4.38, n, VCT_Z), .075, plug_black, 20), brick(bank(s, 4.38, n, VCT_Z), up, (0, 0, 1), .13, .1, .15, plug_grey),
                 flange(bank(s, VCT_H - .2, n, VCT_Z + .1), (0, 0, 1), up, [(0, 0), (0, .12)], .06, .05, steel, holes=[(0, 0)])]
     put('vct_solenoids' + side, *sol, twin=False)
-    put('vct_solenoid_bolts' + side, *[bolt(bank(s, VCT_H - .2, n, VCT_Z + .15), (0, 0, 1), .045, .36) for n in VCT_N], twin=False)
+    put('vct_solenoid_bolts' + side, *[bolt(bank(s, VCT_H - .2, n, VCT_Z + .15), (0, 0, 1), .045, .53) for n in VCT_N], twin=False)
     if s < 0:                                                # the two camshaft sensors, each with one bolt in front of it
         put('cam_sensors', *[q for n in CMP_N for q in (brick(bank(s, TOP + .05, n, CMP_Z), up, out, .14, .14, .12, plug_black), brick(bank(s, TOP + .12, n, CMP_Z), out, up, .13, .11, .24, plug_black),
                                                         flange(bank(s, TOP + .1, n, CMP_Z + .07), up, (0, 0, 1), [(0, 0), (0, .09)], .05, .03, plug_black))], twin=False)
-        put('cam_sensor_bolts', *[bolt(bank(s, TOP + .13, n, CMP_Z + .16), up, .04, .2) for n in CMP_N], twin=False)
+        put('cam_sensor_bolts', *[bolt(bank(s, TOP + .13, n, CMP_Z + .16), up, .04, .1) for n in CMP_N], twin=False)
 
 # ---- the front cover: a ribbed plate with a boss at each of its 22 bolts, flat on top for the covers of the camshafts
 TOPS = lambda h, n: tuple(bank(1, h, n, 0)[:2] - np.array([0, CRANK]))
@@ -342,7 +353,7 @@ plate = [rail(round_off(both_ways(EDGE), .1), .0, .34), rail(round_off(both_ways
 plate += [slab(s, 3.34, SEAT, -.97, 1.05, .0, .86, cast, .03) for s, _ in SIDES]
 HOLES = [TOPS(3.27, -.86), (.3, 2.66), TOPS(3.24, .96), (1.92, 1.86), (1.64, 1.36), (1.72, .62), (1.5, .06), (1.13, -.555), (1.04, -1.03), (.38, -1.25)]
 HOLES = [(s * x, y) for s in (1, -1) for x, y in HOLES] + [(.42, .78), (-.98, 2.6)]
-plate += [boss((x, CRANK + y, .74), (0, 0, 1), .125, .7) for x, y in HOLES]
+plate += [boss((x, CRANK + y, .74), (0, 0, 1), .125, .44) for x, y in HOLES]
 web = lambda a, b, z=.66, w=.07: bar((a[0], CRANK + a[1]), (b[0], CRANK + b[1]), w, z - .1, z + .07, cast)
 plate += [web(*q) for q in (((-.5, .55), (-1.55, 1.3)), ((-.42, .7), (-1.75, 2.2)), ((-.3, .78), (-.98, 2.6)), ((-1.64, 1.36), (-.98, 2.6)), ((-.98, 2.6), (-.86, 3.2)), ((-.6, .2), (-1.5, .06)), ((.6, .1), (1.5, .06)), ((.5, .5), (1.64, 1.36)), ((1.64, 1.36), (1.2, 2.7)), ((1.92, 1.86), (1.5, 2.85)), ((-.5, -.3), (-1.13, -.555)), ((.5, -.3), (1.13, -.555)))]
 plate += [web((-.93, -.56), (.93, -.56), .69, .13)]           # the bar below the crankshaft
@@ -558,6 +569,106 @@ ac += [disc((*AC, z), (0, 0, 1), [(0, .55), (.07, .55)], alu, 36) for z in (-.1,
 ac += [bar(AC, (AC[0] + .36 * math.cos(a), AC[1] + .36 * math.sin(a)), .16, AC_Z + .17, AC_Z + .22, steel) for a in np.radians([90, 210, 330])]
 put('ac_compressor', *ac, soft_box((-3.05, 6.28, -.42), (-2.62, 6.62, .4), .05, alu), twin=False)            # the block on top takes both lines, see climate.py
 put('ac_compressor_bolts', *[bolt(V(*q) + V(-.1, 0, 0), (-1, 0, 0), .07, .9) for q in AC_BOLTS], twin=False)
+
+# ---- the timing drive behind the front cover, after the manual's drawing: the primary chain from the crankshaft over both intake phasers
+# and down around the timing chain gear between them, and on each bank a secondary chain from the intake phaser to the exhaust one
+start('timing')
+PRI_Z, SEC_Z = .2, .06                                       # the planes of the primary and the secondary chains
+nylon = m.material('guide_nylon', (.72, .58, .36), 0, .5)
+chain_steel = m.material('chain', (.36, .36, .38), .85, .5)
+R_IN, R_EX, R_CRANK, R_GEAR = .48, .38, .22, .22            # pitch radii: the intake phaser's front sprocket, the secondary sprockets, crankshaft and gear
+GEAR = (0, CRANK + 1.7)
+cam_at = lambda s, kind: tuple(bank(s, CAM_H, CAM_N[kind], 0)[:2])
+
+
+def sprocket(c, r, z0, z1, mat=steel, teeth=None):
+    n = teeth or max(18, int(r * 90))
+    pts = [(c[0] + (r + (.025 if i % 2 else -.02)) * math.cos(2 * math.pi * i / (2 * n)), c[1] + (r + (.025 if i % 2 else -.02)) * math.sin(2 * math.pi * i / (2 * n))) for i in range(2 * n)]
+    return prism(pts, 'z', z0, z1, mat)
+
+
+def contact(p0, r0, s0, p1, r1, s1, t=.06):
+    """Where a chain leaves one sprocket for the next, as in belt(): the two points of its straight run."""
+    d, a = math.hypot(p1[0] - p0[0], p1[1] - p0[1]), math.atan2(p1[1] - p0[1], p1[0] - p0[0])
+    k = a + math.asin((s0 * (r0 + t / 2) - s1 * (r1 + t / 2)) / d) - math.pi / 2
+    e = lambda p, r, sd: (p[0] + (r + t / 2) * math.cos(k + (0 if sd > 0 else math.pi)), p[1] + (r + t / 2) * math.sin(k + (0 if sd > 0 else math.pi)))
+    return e(p0, r0, s0), e(p1, r1, s1)
+
+
+def along(a, b, t0, t1, off):
+    """A piece of the run from a to b, between t0 and t1 of its length, moved `off` to its left."""
+    d = V(b[0] - a[0], b[1] - a[1], 0)
+    u = d / np.linalg.norm(d)
+    q = V(-u[1], u[0], 0) * off
+    return (a[0] + d[0] * t0 + q[0], a[1] + d[1] * t0 + q[1]), (a[0] + d[0] * t1 + q[0], a[1] + d[1] * t1 + q[1])
+
+
+def guide(a, b, mat=nylon, w=.07):
+    return [bar(a, b, w, PRI_Z - .07, PRI_Z + .07, mat), bar(a, b, w * .4, .0, PRI_Z - .07, steel)]          # a steel back down to the block
+
+
+for s, side in SIDES:
+    cams = []
+    for kind, n in CAM_N.items():
+        c = bank(s, CAM_H, n, 0)
+        shaft = [rod(c + V(0, 0, .03), c + V(0, 0, -3.52), .1, steel, 24), rod(c + V(0, 0, -.04), c + V(0, 0, -.26), JOURNAL_1, milled, 32)]
+        shaft += [rod(c + V(0, 0, z + .06), c + V(0, 0, z - .06), JOURNAL, milled, 28) for z in JOURNALS]
+        turn = {'intake': 0, 'exhaust': 1.2}[kind] * s
+        for i, z in enumerate(CYL):                          # two lobes for each cylinder, a third of a turn apart from one cylinder to the next
+            for k, dz in enumerate((.13, -.13)):
+                a = turn + i * 2.094 + k * .2
+                pts = [(c[0] + (BASE + LIFT * max(0, math.cos(q - a)) ** 3) * math.cos(q), c[1] + (BASE + LIFT * max(0, math.cos(q - a)) ** 3) * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
+                shaft.append(prism(pts, 'z', z + dz - .045, z + dz + .045, milled))
+        if s > 0 and kind == 'intake':                       # the lobe that drives the fuel pump, below it
+            pts = [(c[0] + (.16 + .1 * max(0, math.cos(q - 2.6)) ** 2) * math.cos(q), c[1] + (.16 + .1 * max(0, math.cos(q - 2.6)) ** 2) * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
+            shaft.append(prism(pts, 'z', PUMP_Z - .06, PUMP_Z + .06, milled))
+        put(f'{kind}_cam{side}', *shaft, twin=False)
+    ci, ce = cam_at(s, 'intake'), cam_at(s, 'exhaust')
+    # the phasers: the intake one carries both chains, the exhaust one only the secondary; each on its cam with one bolt
+    put('intake_vct' + side, rod((*ci, .0), (*ci, .15), .42, dark, 40), sprocket(ci, R_EX, .03, .09), sprocket(ci, R_IN, PRI_Z - .06, PRI_Z + .06),
+        disc((*ci, PRI_Z + .06), (0, 0, 1), [(0, .3), (.03, .3), (.03, .12), (.0, .11)], steel, 32), rod((ci[0], ci[1] + R_IN - .06, PRI_Z + .06), (ci[0], ci[1] + R_IN - .06, PRI_Z + .065), .018, white, 10), twin=False)
+    put('exhaust_vct' + side, sprocket(ce, R_EX, .03, .09), rod((*ce, .09), (*ce, .24), .34, dark, 36), disc((*ce, .24), (0, 0, 1), [(0, .2), (.02, .2), (.02, .1), (.0, .1)], steel, 28), twin=False)
+    put('vct_bolts' + side, *bolt((*ci, PRI_Z + .09), (0, 0, 1), .075, .4), *bolt((*ce, .26), (0, 0, 1), .07, .4), twin=False)
+    # the secondary chain, with its shoe below the lower run and the tensioner in the mega cap below that
+    pair = [(*ci, R_EX, 1), (*ce, R_EX, 1)] if s > 0 else [(*ce, R_EX, 1), (*ci, R_EX, 1)]
+    put('secondary_chain' + side, belt(pair, SEC_Z, .1, chain_steel, .06), twin=False)
+    low = bank(s, CAM_H - R_EX - .1, 0, SEC_Z)
+    put('secondary_shoe' + side, brick(low + bank_dir(s, 0, -.32), bank_dir(s, 0, 1), bank_dir(s, 1, 0), .1, .06, .64, nylon), twin=False)
+    put('secondary_tensioner' + side, brick(low - bank_dir(s, .04, 0), bank_dir(s, -1, 0), (0, 0, 1), .18, .12, .42, alu), rod(low - bank_dir(s, .04, 0), low + bank_dir(s, .0, 0), .04, steel, 12), twin=False)
+    # the valve train oil tube over the front caps, with 3 bolts
+    ends = [bank(s, SEAT + .13, CAM_N['intake'], JOURNALS[0]), bank(s, SEAT + .13, 0, JOURNALS[0] + .03), bank(s, SEAT + .13, CAM_N['exhaust'], JOURNALS[0])]
+    put('valvetrain_oil_tube' + side, tube('tool', ends, .025, steel, sides=10), *[disc(e - bank_dir(s, .05, 0), bank_dir(s, 1, 0), [(0, .07), (.03, .07), (.03, .01)], steel, 16) for e in ends], twin=False)
+    put('valvetrain_oil_tube_bolts' + side, *[head_bolt(s, SEAT + .16, n, z, .04, .25) for n, z in ((CAM_N['intake'], JOURNALS[0]), (0, JOURNALS[0] + .03), (CAM_N['exhaust'], JOURNALS[0]))], twin=False)
+
+LI, RI = cam_at(1, 'intake'), cam_at(-1, 'intake')
+CR = (0, CRANK)
+put('crank_sprocket', sprocket(CR, R_CRANK, PRI_Z - .06, PRI_Z + .06), rod((*CR, .0), (*CR, PRI_Z + .06), .14, steel, 28), rod((CR[0], CR[1] - R_CRANK + .05, PRI_Z + .06), (CR[0], CR[1] - R_CRANK + .05, PRI_Z + .065), .018, white, 10), twin=False)
+put('primary_chain', belt([(*CR, R_CRANK, 1), (*LI, R_IN, 1), (*GEAR, R_GEAR, -1), (*RI, R_IN, 1)], PRI_Z, .12, chain_steel, .06), twin=False)
+# the timing chain gear on its plate with 9 bolts, over a gasket, on the front of the block between the banks
+GEAR_PLATE = round_off([(-.62, -.5), (.62, -.5), (.7, .45), (.35, .72), (-.35, .72), (-.7, .45)], .14)
+GP = [(GEAR[0] + x, GEAR[1] + y) for x, y in GEAR_PLATE]
+GEAR_BOLTS = [(GEAR[0] + x, GEAR[1] + y) for x, y in ((-.55, -.4), (0, -.42), (.55, -.4), (.62, .05), (.5, .45), (.2, .62), (-.2, .62), (-.5, .45), (-.62, .05))]
+put('timing_gear_gasket', prism(GP, 'z', .0, .008, gasket), twin=False)
+put('timing_gear', prism(GP, 'z', .008, .07, cast), rod((*GEAR, .07), (*GEAR, PRI_Z - .06), .1, steel, 24), sprocket(GEAR, R_GEAR, PRI_Z - .06, PRI_Z + .06), twin=False)
+put('timing_gear_bolts', *[bolt((x, y, .07), (0, 0, 1), .045, .3) for x, y in GEAR_BOLTS], twin=False)
+# the primary chain's guides and tensioner, each along its run: outside the loop on the long runs, inside it in the valley
+runL = contact(CR, R_CRANK, 1, LI, R_IN, 1)                  # up the driver's side
+runVL = contact(LI, R_IN, 1, GEAR, R_GEAR, -1)              # down into the valley
+runVR = contact(GEAR, R_GEAR, -1, RI, R_IN, 1)              # up out of it
+runR = contact(RI, R_IN, 1, CR, R_CRANK, 1)                 # down the passenger's side
+gl = along(*runL, .08, .62, -.07)
+put('primary_guide_left', *guide(*gl), twin=False)
+gu = along(*runVL, .1, .7, .07)
+put('primary_guide_upper', *guide(*gu), twin=False)
+gr = along(*runVR, .3, .9, .07)
+put('primary_guide_right', *guide(*gr), twin=False)
+arm = along(*runR, .12, .88, -.07)
+put('primary_tensioner_arm', *guide(*arm, w=.09), rod((*arm[0], .0), (*arm[0], PRI_Z + .07), .06, steel, 16), twin=False)
+ta = along(*runR, .62, .78, -.3)
+put('primary_tensioner', *[q for q in (box((min(ta[0][0], ta[1][0]) - .1, min(ta[0][1], ta[1][1]) - .05, .0), (max(ta[0][0], ta[1][0]) + .08, max(ta[0][1], ta[1][1]) + .05, PRI_Z + .04), alu),)], twin=False)
+mid = lambda a, t=.5: (a[0][0] + (a[1][0] - a[0][0]) * t, a[0][1] + (a[1][1] - a[0][1]) * t)
+put('primary_guide_bolts', *[bolt((*mid(g, t), PRI_Z + .07), (0, 0, 1), .045, .3) for g, ts in ((gl, (.2, .8)), (gr, (.25, .75)), (gu, (.5,))) for t in ts], twin=False)
+put('primary_tensioner_bolts', *[bolt((*mid(ta, t), PRI_Z + .04), (0, 0, 1), .045, .3) for t in (.0, 1.0)], twin=False)
 
 # ---- engine mounts
 start('engine_mounts')
