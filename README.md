@@ -26,6 +26,7 @@ Pick your car and a job, and the app walks you through every step on a 3D model 
 | 2014 Toyota Prius Two (Gen 3, third generation), 1.8L hybrid | Body, wheels, cabin, engine bay and front underside, built from published sizes, 5 jobs and both fuse boxes | [@viyh](https://github.com/viyh) |
 | 2014 Ford F-150 FX4 SuperCrew 4x4, 3.5L EcoBoost | The whole truck, built from published sizes, and 11 jobs, from the turbo coolant lines to the timing chains and lifting the cab | [@spuder](https://github.com/spuder) |
 | 2021 Keystone Hideout 175BH travel trailer | The whole trailer inside and out, built from published sizes, no jobs yet | [@vibe-coder-jesse](https://github.com/vibe-coder-jesse) |
+| 2008 Honda Jazz (Fit, first generation) 1.4 i-DSI SE, UK | The whole car inside and out, built from published sizes, no jobs yet | [@Acorn221](https://github.com/Acorn221) |
 
 Have one of these, or any other car? [Add the job it needs next](#add-the-job-your-own-car-needs-next).
 
