@@ -21,6 +21,7 @@ Run them from the top of the repo. `./update.py check` runs what has to pass, an
 | `new-car.mjs`, `put-model.mjs` | Start a car and give it its 3D files, see `car-src/README.md` |
 | `replace_in_blend.py` | Puts finished objects into a big `.blend` |
 | `test-*.mjs FOLDER` | One part of the app each: several cars (also on GitHub), the car without what its body hides, what is on the car, saving, mouse and keys, a phone, the tool list. Pictures go to the folder |
+| `pack.mjs FOLDER` | In the copy for the page, puts each car's data into one file, because a page holds at most 512 files. `./update.py publish` runs it, and every check tries it |
 | `serve.mjs` | Opens the app in Chrome for the others |
 
 Add one only if it will be used again, with a line here. Scripts for a single use stay on your computer.
