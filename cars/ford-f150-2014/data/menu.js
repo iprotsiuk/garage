@@ -6,5 +6,6 @@ export default [
   ['Brakes', ['vacuumPump']],
   ['Engine service', ['sparkPlugs', 'oilChange']],
   ['Engine timing', ['vctSolenoids']],
+  ['Transmission', ['transFlush']],
   ['Cab and frame', ['liftCab']],
 ];

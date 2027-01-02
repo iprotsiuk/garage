@@ -188,6 +188,7 @@ CRANK = 6.3
 PAN = 4.572                                                  # the oil pan is 18 in long: from the back of the front cover at z = 0 to the transmission
 RAIL = CRANK - .755                                          # where the pan sits on the block: its skirt reaches well below the crank
 STARTER = V(-2.14, CRANK - .48, .27 - PAN)                   # on the front of the bell
+TRANS_FACE, TRANS_X, TRANS_Z = 5.23, 1.3, (-8.75, -5.15)   # the transmission case's flat face for the fluid pan: its height, half the pan's width, and the pan's rear and front end
 CYL = (-.55, -1.6, -2.65)                                    # the middle of each cylinder, front to rear
 
 

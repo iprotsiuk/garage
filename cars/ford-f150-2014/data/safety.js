@@ -13,6 +13,7 @@ export default {
   exhaustHot: 'The exhaust and the turbochargers stay hot for hours. Let them cool.',
   heavyPipe: 'The Y-pipe with its converters is heavy. Hold it with a jack and a helper before the last nut comes off.',
   transHeld: 'The crossmember carries the transmission. Put a transmission jack under it before you loosen the crossmember.',
+  hotFluid: 'Transmission fluid can be hot enough to burn. Wear gloves and glasses, and wash it off your skin with soap and water.',
   openTurbo: 'Cover every open port at once. A grain of sand that gets into a turbocharger ruins its wheel.',
   brakeBooster: 'Without vacuum the brake pedal goes hard and the truck hardly stops. Test the brakes before you drive.',
   brakeFluid: 'Brake fluid harms skin, eyes and paint. Rinse drops off with water at once.',

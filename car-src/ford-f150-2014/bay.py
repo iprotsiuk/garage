@@ -135,7 +135,15 @@ d1, d2 = (J1 - J0) / np.linalg.norm(J1 - J0), (J2 - J1) / np.linalg.norm(J2 - J1
 put('steering_shaft_upper', rod(J0, J1 - d1 * .2, .11, steel, 20), rod(J0 + d1 * .1, J0 - d1 * .1, .3, rubber, 28), twin=False)
 put('steering_shaft_lower', *uj(J1, d1), rod(J1 + d2 * .1, J2, .1, steel, 20), *uj(J2, d2), twin=False)
 put('steering_shaft_bolt', *bolt(J1 - d1 * .1 + V(.17, 0, 0), (1, 0, 0), .07, .36), twin=False)
-put('cooler_lines', *[tube('tool', [(-.9, 5.5, -5.7 - k * .5), (-1.75 - k * .16, 4.95, -4.6), (-1.75 - k * .2, 4.78, -3.0), (-1.75 - k * .2, 4.8, -1.0), (-1.78 - k * .2, 4.95, .9), (-1.9 - k * .2, 5.35, 2.0), (-2.05 - k * .25, 5.42, 3.3), (-2.2 - k * .3, 5.7, 4.5), lean(-2.2 - k * .3, 6.1, 5.48), lean(-2.2 - k * .3, 6.45, 5.5)], .065, alu, sides=10) for k in (0, 1)], twin=False)
+BLOCK = V(-TRANS_X - .02, TRANS_FACE + .38, -6.35)          # where the cooler tubes' block sits on the passenger side of the transmission case, above the pan
+PORTS = [BLOCK + V(-.28, y, .15) for y in (.13, -.11)]      # the two tubes leave it one above the other
+put('cooler_tube_block', box(BLOCK + V(-.28, -.24, -.4), BLOCK + V(0, .24, .4), alu), *[rod(p, p + V(-.08, 0, 0), .1, alu, 20) for p in PORTS], twin=False)
+put('cooler_tube_bolt', *bolt(BLOCK + V(-.28, 0, -.25), (-1, 0, 0), .07, .5), twin=False)
+line = [[p, p + V(-.15, -.02, .25), (-1.75 - k * .16, 4.95, -4.6), (-1.75 - k * .2, 4.78, -3.0), (-1.75 - k * .2, 4.8, -1.0), (-1.78 - k * .2, 4.95, .9), (-1.9 - k * .2, 5.35, 2.0), (-2.05 - k * .25, 5.42, 3.3), (-2.2 - k * .3, 5.7, 4.5), lean(-2.2 - k * .3, 6.1, 5.48), lean(-2.2 - k * .3, 6.45, 5.5)] for k, p in enumerate(PORTS)]
+put('cooler_lines', *[tube('tool', P, .065, alu, sides=10) for P in line], twin=False)
+# the quick connectors where the steel tubes meet the radiator's cooler tubes, each locked by a secondary latch
+QC = [(mean(P[7], P[8]), (V(*P[8]) - V(*P[7])) / np.linalg.norm(V(*P[8]) - V(*P[7]))) for P in line]
+put('cooler_latches', *[[rod(p - d * .14, p + d * .14, .1, plastic, 16), box(p + V(-.03, .09, -.08), p + V(.03, .16, .08), plastic)] for p, d in QC], twin=False)
 
 # ---- the inner fenders, which carry the battery and the air box
 start('aprons')

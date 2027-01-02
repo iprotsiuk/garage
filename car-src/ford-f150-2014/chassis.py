@@ -89,8 +89,64 @@ put('front_differential', disc((DX, 4.1, .05), (0, 0, 1), [(-1.1, .3), (-.8, .35
 for s, side, x0 in ((1, '_left', DX + .95), (-1, '_right', -2.5)):
     bell_ = lambda x, d: disc((x, 4.08, 0), (d, 0, 0), [(0, .36), (.15, .38), (.22, .33), (.3, .36), (.37, .3), (.45, .32), (.52, .25), (.6, .26), (.68, .16)], rubber, 28)
     put('front_halfshaft' + side, bell_(x0, s), bell_(s * 7.7, -s), rod((x0 + s * .5, 4.08, 0), (s * 7.2, 4.08, 0), .12, steel, 18), rod((s * 7.6, TIRE, 0), (s * 8.95, TIRE, 0), .2, steel, 24), twin=False)
-put('transmission', *[disc(STARTER - V(0, 0, .5), (0, 0, 1), [(0, .68), (.2, .68)], alu, 32), rod(STARTER - V(0, 0, .4), STARTER + V(0, 0, .03), .36, alu, 32)], loft('tool', [[(r * math.cos(a) * k, 6.38 + dy + r * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)] for z, r, k, dy in ((-PAN, 2.1, 1, -.08), (-PAN - .3, 2.05, 1, -.08), (-PAN - 1.0, 1.5, 1, -.05), (-PAN - 1.3, 1.22, 1, -.1), (-8.2, 1.1, 1, -.15), (-9.3, .9, 1, -.25), (-9.5, 1.0, 1, -.3))], alu), *[box((-.06, 7.3, -8.2), (.06, 7.55, -5.8), alu), box((-1.28, 6.1, -8.3), (-1.1, 6.25, -5.8), alu), box((1.1, 6.1, -8.3), (1.28, 6.25, -5.8), alu)], soft_box((-.35, 4.55, -9.4), (.35, 5.5, -8.8), .05, alu), twin=False)
-put('transmission_pan', rounded((-1.15, 4.72, -8.6), (1.15, 5.15, -5.3), .2, black), rounded((-1.3, 5.12, -8.75), (1.3, 5.24, -5.15), .2, alu), box((-1.15, 5.2, -8.5), (1.15, 5.6, -5.4), alu), twin=False)
+# the transmission: a round case that narrows to the rear, flat below where the fluid pan sits on it (the manual's drawings of the pan, the filter and the fill plug)
+FACE, PX, PZ = TRANS_FACE, TRANS_X, TRANS_Z                  # the case's face for the pan, and the pan's flange: half its width, its rear and front end
+fill = V(-PX - .02, FACE + .37, -5.7)                        # the fill plug, on the passenger side at the front of the case
+fill_d = V(-.8, .6, 0)                                       # out of its hole, and up
+ears = [(s * (PX + .17), z) for s in (1, -1) for z in (-7.35, -5.75)]     # the 4 bosses of the shield's retainers
+case = loft('tool', [[(r * math.cos(a) * k, 6.38 + dy + r * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)] for z, r, k, dy in ((-PAN, 2.1, 1, -.08), (-PAN - .3, 2.05, 1, -.08), (-PAN - 1.0, 1.5, 1, -.05), (-PAN - 1.3, 1.22, 1, -.1), (-8.2, 1.1, 1, -.15), (-9.3, .9, 1, -.25), (-9.5, 1.0, 1, -.3))], alu)
+cut(case, box((-2, FACE - 1, PZ[0] - .02), (2, FACE, PZ[1] + .02), alu))
+low = rounded((-PX - .02, FACE, PZ[0] - .02), (PX + .02, FACE + .67, PZ[1] + .02), .2, alu)                   # the lower case, with the pan face
+boss = rod(fill - fill_d * .12, fill + fill_d * .06, .17, alu, 24)                                                # the boss of the fill plug
+for o in (low, boss, case):                                  # its hole: the plug's thread, then the indicator's way into the fluid
+    cut(o, rod(fill - fill_d * .13, fill + fill_d * .2, .095, alu, 20), first='MANIFOLD')
+    cut(o, rod(fill - fill_d * .95, fill, .055, alu, 16), first='MANIFOLD')
+put('transmission', *[disc(STARTER - V(0, 0, .5), (0, 0, 1), [(0, .68), (.2, .68)], alu, 32), rod(STARTER - V(0, 0, .4), STARTER + V(0, 0, .03), .36, alu, 32)], case, low, boss,
+    *[cut(box((min(x, x * .8), FACE, z - .15), (max(x, x * .8), FACE + .13, z + .15), alu), rod((x, FACE - .1, z), (x, FACE + .11, z), .045, alu, 12), first='MANIFOLD') for x, z in ears],
+    *[box((-.06, 7.3, -8.2), (.06, 7.55, -5.8), alu), box((-1.28, 6.1, -8.3), (-1.1, 6.25, -5.8), alu), box((1.1, 6.1, -8.3), (1.28, 6.25, -5.8), alu)], soft_box((-.35, 4.55, -9.4), (.35, 5.5, -8.8), .05, alu), twin=False)
+put('transmission_main_control', box((-1.0, FACE - .22, -8.35), (1.0, FACE, -6.75), alu), *[box((x - .04, FACE - .26, -8.3), (x + .04, FACE - .22, -6.8), alu) for x in (-.6, 0, .6)], twin=False)
+FILTER = V(.15, FACE - .25, -6.05)                           # the middle of the filter, under the pump at the front
+put('transmission_filter', rounded(FILTER + V(-.75, -.1, -.5), FILTER + V(.75, .1, .5), .12, black), *[rod(FILTER + V(x, -.1, z), FILTER + V(x, -.13, z), r, black, 20) for x, z, r in ((-.35, -.2, .12), (.3, .25, .09), (.35, -.25, .07))], rod(FILTER + V(0, .1, .15), FILTER + V(0, .2, .15), .11, black, 24), twin=False)
+put('transmission_filter_seal', rod(FILTER + V(0, .2, .15), FILTER + V(0, .25, .15), .13, rubber, 24), twin=False)
+# the pan: a steel tray with a flange, ribs below and the magnet on its floor
+FLOOR, RIM = FACE - .51, FACE - .11                          # its bottom, and the underside of its flange
+inner = lambda y0, y1: rounded((-PX + .19, y0, PZ[0] + .19), (PX - .19, y1, PZ[1] - .19), .12, black)
+tray = rounded((-PX + .15, FLOOR, PZ[0] + .15), (PX - .15, RIM, PZ[1] - .15), .16, black)
+cut(tray, inner(FLOOR + .04, RIM + .2))
+lip = rounded((-PX, RIM, PZ[0]), (PX, FACE - .03, PZ[1]), .2, black)
+cut(lip, inner(RIM - .1, FACE + .2))
+put('transmission_pan', tray, lip, *[box((x - .04, FLOOR - .03, PZ[0] + .5), (x + .04, FLOOR, PZ[1] - .5), black) for x in (-.5, .5)], *[box((-PX + .4, FLOOR - .025, z - .04), (PX - .4, FLOOR, z + .04), black) for z in (-7.9, -6.9)], twin=False)
+put('transmission_pan_magnet', rod((0, FLOOR + .04, -8.2), (0, FLOOR + .08, -8.2), .12, steel, 20), twin=False)
+gsk = rounded((-PX, FACE - .03, PZ[0]), (PX, FACE, PZ[1]), .2, rubber)
+cut(gsk, inner(FACE - .1, FACE + .1))
+put('transmission_pan_gasket', gsk, twin=False)
+per = [(PX - .08, PZ[1] - .08), (PX - .08, PZ[0] + .08), (-PX + .08, PZ[0] + .08), (-PX + .08, PZ[1] - .08)]
+legs = [(per[i], per[(i + 1) % 4]) for i in range(4)]
+whole = sum(math.dist(a, b) for a, b in legs)
+
+
+def along(t):
+    """A point of the flange's middle line, t from 0 to 1 around it."""
+    d = t * whole
+    for a, b in legs:
+        n = math.dist(a, b)
+        if d <= n:
+            return a[0] + (b[0] - a[0]) * d / n, a[1] + (b[1] - a[1]) * d / n
+        d -= n
+
+
+pan_bolts = [along((i + .5) / 21) for i in range(21)]        # 21 in the manual's drawing
+put('transmission_pan_bolts', *[bolt((x, RIM, z), (0, -1, 0), .05, .3) for x, z in pan_bolts], twin=False)
+put('transmission_fill_plug', tube('tool', [fill + fill_d * .06, fill + fill_d * .18], .1, zinc, sides=6), rod(fill + fill_d * .05, fill + fill_d * .075, .14, rubber, 24), rod(fill - fill_d * .12, fill + fill_d * .06, .09, zinc, 16), twin=False)
+put('transmission_level_indicator', tube('tool', [fill - fill_d * .12, fill - fill_d * .85], .03, black, sides=4), rod(fill - fill_d * .12, fill - fill_d * .2, .05, black, 16), twin=False)      # a flat stick that hangs from the plug into the fluid
+# the shield below the pan, on 4 quarter-turn retainers in the bosses of the case
+SHIELD = FLOOR - .2                                          # its underside
+sh = [rounded((-PX - .3, SHIELD, -7.6), (PX + .3, SHIELD + .05, -5.4), .25, plastic), box((-PX - .2, SHIELD - .04, -6.6), (PX + .2, SHIELD, -6.5), plastic)]      # it ends ahead of the exhaust's crossover and behind the bell
+for x, z in ears:
+    s = 1 if x > 0 else -1
+    sh += [box((min(s * (PX + .15), s * (PX + .2)), SHIELD, z - .15), (max(s * (PX + .15), s * (PX + .2)), FACE - .06, z + .15), plastic), box((min(s * (PX + .05), s * (PX + .35)), FACE - .06, z - .15), (max(s * (PX + .05), s * (PX + .35)), FACE, z + .15), plastic)]
+put('transmission_shield', *sh, twin=False)
+put('transmission_shield_retainers', *[[disc((x, FACE - .06, z), (0, -1, 0), [(0, .09), (.03, .09), (.04, .07)], black, 20), box((x - .06, FACE - .12, z - .012), (x + .06, FACE - .08, z + .012), black), rod((x, FACE - .06, z), (x, FACE + .1, z), .04, black, 12)] for x, z in ears], twin=False)
 put('transfer_case', loft('tool', [[(x * k + .9 * (1 - k), 5.85 + (y - 5.85) * k, z) for x, y in round_off([(-1.0, 5.3), (.6, 4.4), (2.7, 4.35), (2.9, 5.5), (1.0, 7.0), (-.8, 7.05)], .6)] for z, k in ((-9.5, .9), (-9.65, 1), (-10.9, 1), (-11.1, .88))], alu), disc((0, 6.1, -11.0), (0, 0, -1), [(0, .6), (.3, .5), (.9, .38), (1.1, .38)], alu, 28), rod((DX, 5.0, -9.0), (DX, 5.0, -9.7), .33, alu, 24), twin=False)
 put('transfer_case_motor', soft_box((-.9, 4.55, -10.8), (.2, 5.3, -10.0), .1, black), rod((-.35, 4.9, -10.75), (-.35, 4.9, -11.15), .3, black, 28), *[q for x, y in ((-.78, 5.18), (.08, 5.18), (-.78, 4.68)) for q in bolt((x, y, -10.8), (0, 0, -1), .05, .25, zinc)], *plug((-.9, 4.95, -10.4), (-1, 0, 0), (0, 1, 0), .24, .18, .28), twin=False)
 yoke = lambda p, d, r: [disc(p, d, [(0, r), (.12, r), (.2, r * .6), (.5, r * .5), (.55, r * .75), (.75, r * .75)], steel, 24)]

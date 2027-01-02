@@ -1,7 +1,7 @@
 // The tools that the steps use. Common ones come from the list all cars share (cars/shared/tools.js): put their ids in `use`. Others go below.
 import known from '../../shared/tools.js';
 
-const use = ['ratchet', 'extension', 'breakerBar', 'sparkSocket', 'torqueFt', 'torqueIn', 'clampPliers', 'pliers', 'needlePliers', 'sideCutters', 'flatSmall', 'trimTool', 'scraper', 'filterWrench', 'chocks2', 'funnel', 'drainPan', 'wireBrush', 'phone', 'flashlight', 'strongWire', 'tape', 'blanket', 'rags', 'lintCloth', 'gloves', 'workGloves', 'glasses', 'helper', 'paintMarker', 'extinguisher'];
+const use = ['ratchet', 'extension', 'breakerBar', 'sparkSocket', 'torqueFt', 'torqueIn', 'clampPliers', 'pliers', 'needlePliers', 'sideCutters', 'flatSmall', 'trimTool', 'flat', 'scraper', 'filterWrench', 'chocks2', 'funnel', 'drainPan', 'fluidPump', 'wireBrush', 'phone', 'flashlight', 'strongWire', 'tape', 'blanket', 'rags', 'lintCloth', 'gloves', 'workGloves', 'glasses', 'helper', 'paintMarker', 'extinguisher'];
 export default {
   ...Object.fromEntries(use.map(id => [id, known[id]])),
   sockets: { name: 'Metric socket set' },
@@ -41,6 +41,11 @@ export default {
   straps: { name: '4 ratchet straps' },
   cabStands: { name: '2 tall lift support stands' },
   coolerTool: { name: 'Disconnect tool for transmission cooler lines' },
+  scanTool: { name: 'Scan tool that shows the transmission fluid temperature (TFT)' },
+  fillTube: { name: 'Transmission fluid fill tube, Ford 307-570 or equal' },
+  exchanger: { name: 'Transmission fluid exchanger, Ford 199-00059 or equal' },
+  truckStands4: { name: '4 jack stands, 3 tons or more' },
+  tissue: { name: 'White paper towel' },
   pin4: { name: 'Retainer pin for the parking brake, 4 mm (0.15 in) thick and 6 in (150 mm) long' },
   heater: { name: 'Induction heater' },
   sealDrivers: { name: 'Seal drivers: Ford 205-153 handle with 205-142 for the solenoid seals, and 303-1247 for the spark plug tube seals, or equal' },
