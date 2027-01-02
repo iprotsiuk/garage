@@ -18,6 +18,7 @@ export const files = {
   engine: { name: 'engine', area: 'bay', model: 'model/engine.glb.txt' },
   front: { name: 'belts, water pump and thermostat', area: 'bay', model: 'model/front.glb.txt' },
   engine_mounts: { name: 'engine mounts', area: 'bay', model: 'model/engine_mounts.glb.txt' },
+  timing: { name: 'camshafts and timing chains', area: 'bay', model: 'model/timing.glb.txt' },
   turbos: { name: 'turbochargers and starter', area: 'bay', model: 'model/turbos.glb.txt' },
   manifolds: { name: 'exhaust manifolds', area: 'bay', model: 'model/manifolds.glb.txt' },
   manifolds_bd: { name: 'BD Diesel exhaust manifolds', area: 'bay', model: 'model/manifolds_bd.glb.txt' },
