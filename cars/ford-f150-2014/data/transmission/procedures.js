@@ -1,10 +1,10 @@
 // The transmission fluid flush: lifting the truck level, the pan and filter, the fill and level checks, and the exchange at the cooler line.
 import { V, pull, fit, down } from '../views.js';
 
-const under = V([-5, 1.5, -3], [0, 4.9, -6.8]), side = V([-4.5, 4.2, -3.5], [-1.4, 5.6, -5.6]), front = V([-6, 3.5, 7], [-2.2, 5.5, 3.9]);
+const under = V([-5, 1.5, -3], [0, 4.9, -6.8]), side = V([-4.5, 4.2, -3.5], [-1.4, 5.6, -5.6]), front = V([-3.5, 1.6, 8.5], [-2.26, 5.58, 3.9]);
 const rail = V([17, 4, -9], [4.4, 5, -5.5]), axle = V([4, 2.2, -44], [3, 4.1, -36.5]), rearWheel = V([22, 7, -28], [9.2, 4.1, -36.7]);
 const pedal = { area: 'cabin', view: V([1.4, 12.4, -11.5], [3.9, 8.6, -7.2]) }, dash = { area: 'cabin', view: V([1.5, 11, -12], [3.5, 8.8, -7.5]) }, key = { area: 'cabin', view: V([1.2, 12.5, -13.5], [3.46, 11, -9.86]) };
-const retainers = V([-6.5, 4, -5.5], [-1.2, 5, -6.6]), bench = V([-4.5, 4.4, -5], [0, 3.4, -7.2]), low = { parts: ['transmissionPan', 'transmissionPanMagnet', 'transmissionPanGasket'], move: [0, -1.4, 0] };
+const retainers = V([-6.5, 4, -5.5], [-1.2, 5, -6.6]), bench = V([-19, 6.5, -1.5], [-14, .6, -7.4]), low = { parts: ['transmissionPan', 'transmissionPanMagnet', 'transmissionPanGasket'], move: [-14, -4.3, 0] };
 const plugOut = [[-.16, .12, 0], [-1.6, 1.2, 0]];
 const fluid = ['Fluid', 'Motorcraft MERCON LV only. No additives or cleaners'];
 const tft = ['TFT', '206–215 °F (96.7–102 °C)'], idle = ['Idle', '600–750 rpm'];
@@ -98,14 +98,14 @@ export default {
   transExchange: {
     name: 'Exchange the fluid at the cooler line', safety: ['stands', 'running', 'fumes', 'hotFluid'],
     steps: [
-      { part: 'coolerLines', do: 'Below the radiator, find the return line, which brings the fluid back from the cooler.', tools: ['flashlight'], specs: [['Return line', 'The one from the upper fitting of the cooler in the radiator', 'check']], view: front, was: { coolerLines: [-2.07, 5.59, -0.58] } },
-      { part: 'coolerLatches', do: 'Pull the secondary latches off the quick connectors.', tools: [], view: front, motion: pull([[0, .2, 0], [0, 1.6, 0]]), removes: ['coolerLatches'], was: { coolerLatches: [-2.26, 5.58, 3.9] } },
-      { part: 'coolerLines', do: 'Free the quick connector of the return line with the tool and pull it apart.', tools: ['coolerTool', 'drainPan', 'gloves'], view: front, was: { coolerLines: [-2.07, 5.59, -0.58] } },
-      { part: 'coolerLines', do: 'Connect the exchanger to the return line after the cooler, as its maker’s instructions say.', tools: ['exchanger'], specs: [['Before this, for best results', 'Backflush the cooler with a heated cooler line flusher, Ford 222-00007 or equal']], view: front, was: { coolerLines: [-2.07, 5.59, -0.58] } },
+      { part: 'coolerLines', seeThrough: ['splashShield'], do: 'Below the radiator, find the return line, which brings the fluid back from the cooler.', tools: ['flashlight'], specs: [['Return line', 'The one from the upper fitting of the cooler in the radiator', 'check']], view: front, was: { coolerLines: [-2.07, 5.59, -0.58] } },
+      { part: 'coolerLatches', seeThrough: ['splashShield'], do: 'Pull the secondary latches off the quick connectors.', tools: [], view: front, motion: pull([[0, .2, 0], [0, 1.6, 0]]), removes: ['coolerLatches'], was: { coolerLatches: [-2.26, 5.58, 3.9] } },
+      { part: 'coolerLines', seeThrough: ['splashShield'], do: 'Free the quick connector of the return line with the tool and pull it apart.', tools: ['coolerTool', 'drainPan', 'gloves'], view: front, was: { coolerLines: [-2.07, 5.59, -0.58] } },
+      { part: 'coolerLines', seeThrough: ['splashShield'], do: 'Connect the exchanger to the return line after the cooler, as its maker’s instructions say.', tools: ['exchanger'], specs: [['Before this, for best results', 'Backflush the cooler with a heated cooler line flusher, Ford 222-00007 or equal']], view: front, was: { coolerLines: [-2.07, 5.59, -0.58] } },
       { part: 'transmission', do: 'Start the engine and run the exchange, as the exchanger’s instructions say.', tools: ['exchanger', 'helper'], specs: [fluid], stuck: ['Keep the fluid hot. When it is cold, a valve in the case shuts off the cooler.'], view: side, was: { transmission: [-0.36, 6.3, -6.89] } },
-      { part: 'coolerLines', do: 'Turn the engine off and take the exchanger off.', tools: ['drainPan', 'rags'], view: front, was: { coolerLines: [-2.07, 5.59, -0.58] } },
-      { part: 'coolerLines', do: 'Push the return line into its connector until it clicks, and pull on it.', tools: [], stuck: ['Look at the O-rings in the connector first. Replace a damaged one.'], view: front, was: { coolerLines: [-2.07, 5.59, -0.58] } },
-      { part: 'coolerLatches', do: 'Push the secondary latches onto both connectors.', tools: [], view: front, motion: fit([[0, .2, 0], [0, 1.6, 0]]), fits: ['coolerLatches'], was: { coolerLatches: [-2.26, 5.58, 3.9] } },
+      { part: 'coolerLines', seeThrough: ['splashShield'], do: 'Turn the engine off and take the exchanger off.', tools: ['drainPan', 'rags'], view: front, was: { coolerLines: [-2.07, 5.59, -0.58] } },
+      { part: 'coolerLines', seeThrough: ['splashShield'], do: 'Push the return line into its connector until it clicks, and pull on it.', tools: [], stuck: ['Look at the O-rings in the connector first. Replace a damaged one.'], view: front, was: { coolerLines: [-2.07, 5.59, -0.58] } },
+      { part: 'coolerLatches', seeThrough: ['splashShield'], do: 'Push the secondary latches onto both connectors.', tools: [], view: front, motion: fit([[0, .2, 0], [0, 1.6, 0]]), fits: ['coolerLatches'], was: { coolerLatches: [-2.26, 5.58, 3.9] } },
     ],
   },
   transCheckHot: {
