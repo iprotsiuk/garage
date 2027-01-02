@@ -1,0 +1,15 @@
+export default {
+  liftgateHinges: { on: ['liftgateChannel'] },
+  liftgateHingeLeaves: { on: ['liftgateHinges', 'tailgate'] },
+  liftgateHingeBolts: { holds: ['liftgateHinges'] },
+  liftgateStruts: { on: ['liftgateStrutMounts', 'liftgateStrutStuds'] },
+  liftgateStrutMounts: { on: ['liftgateChannel'] },
+  liftgateStrutStuds: { on: ['tailgate'] },
+  liftgateStrutBolts: { holds: ['liftgateStrutMounts'] },
+  liftgateGuides: { on: ['tailgate'] },
+  liftgateGuideCatches: { on: ['liftgateChannel'] },
+  liftgateChannel: { on: ['body'] },
+  liftgateSeal: { on: ['liftgateChannel'] },
+  liftgateHarness: { on: ['liftgateChannel', 'tailgate'] },
+  rearWasherHose: { on: ['liftgateChannel', 'tailgate'] },
+};

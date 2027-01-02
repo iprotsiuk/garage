@@ -4,6 +4,9 @@ import model as m  # first: it brings bpy
 import bpy
 import numpy as np
 
+V = np.array
+unit = lambda d: V(d, float) / np.linalg.norm(d)
+
 
 def join(name, parts):
     if len(parts) > 1:
@@ -48,8 +51,19 @@ def turned(x, y, z, profile, mat, s=1, n=48, closed=True):
     return loft('t', [[(s * (x + u), y + r * math.sin(a), z + r * math.cos(a)) for u, r in profile] for a in np.linspace(0, 2 * math.pi, n, endpoint=False)], mat, closed=closed)
 
 
-def pipe(path, r, mat, n=12):
-    """A round solid along points, with one radius or one for each point."""
+def lathe(c, d, profile, mat, n=48, flutes=0, deep=0, angle=35):
+    """Something round on the line d from c: (along, radius) along its outline. `flutes` cuts that many flats into it, where `deep` is above 0."""
+    d = np.array(d, float) / np.linalg.norm(d)
+    u = np.cross(d, (0, 1, 0)) if abs(d[1]) < .9 else np.cross(d, (1, 0, 0))
+    u /= np.linalg.norm(u)
+    v = np.cross(d, u)
+    n = flutes * 8 if flutes else n
+    cut = lambda i: deep * abs(math.sin(math.pi * i / 8)) if flutes else 0
+    return loft('l', [[tuple(np.array(c) + d * p[0] + (u * math.cos(t) + v * math.sin(t)) * max(p[1] - (cut(i) if len(p) > 2 else 0), .001)) for i, t in enumerate(np.linspace(0, 2 * math.pi, n, endpoint=False))] for p in profile], mat, angle)
+
+
+def pipe(path, r, mat, n=12, angle=None):
+    """A round solid along points, with one radius or one for each point. Along a curve it looks round with few sides too. A straight one can be a hexagon, and one with sharp corners is a bent wire: they keep their edges unless `angle` is given."""
     p, rings, a = np.array(path, float), [], None
     rad = r if hasattr(r, '__len__') else [r] * len(p)
     for i in range(len(p)):
@@ -59,7 +73,10 @@ def pipe(path, r, mat, n=12):
         a /= np.linalg.norm(a)
         b = np.cross(d, a)
         rings.append([tuple(p[i] + rad[i] * (a * math.cos(t) + b * math.sin(t))) for t in np.linspace(0, 2 * math.pi, n, endpoint=False)])
-    return loft('p', rings, mat)
+    way = np.diff(p, axis=0) / np.maximum(np.linalg.norm(np.diff(p, axis=0), axis=1, keepdims=True), 1e-9)
+    turns = np.degrees(np.arccos(np.clip((way[1:] * way[:-1]).sum(1), -1, 1)))
+    bent = len(p) > 2 and .5 < turns.max() < 40
+    return loft('p', rings, mat, angle or (360 / n + 4 if 4 < n < 11 and bent else 35))
 
 
 def curve(points, step=.12):
@@ -157,6 +174,14 @@ def outline(points, times=2, r=.18):
     return far
 
 
+def grown(edge, by):
+    """The points of an outline moved outward by `by`."""
+    p = edge.points
+    way = np.roll(p, -1, 0) - np.roll(p, 1, 0)
+    out = np.stack([way[:, 1], -way[:, 0]], 1) / np.linalg.norm(way, axis=1)[:, None]
+    return p + out * by * np.sign(((p - p.mean(0)) * out).sum())
+
+
 def box(u, v, r=.05):
     """The outline of a rectangle, from its left and right and its low and high edge."""
     a, b, c, d = sum(u) / 2, sum(v) / 2, abs(u[1] - u[0]) / 2, abs(v[1] - v[0]) / 2
@@ -214,6 +239,18 @@ def carve(o, tool, how):
         o.modifiers.clear()
         o.data = was.copy()
     raise ValueError(f'a cut of {o.name} failed, or changed nothing')
+
+
+# the left corner of the cargo area behind the wheel, from the front to the rear: x and z of the edge of the lid there. seats.py and trunk.py share it
+CORNER = [(4.6, -29.5), (5.6, -30.34), (6.3, -30.83), (6.84, -31.24), (6.99, -31.6), (6.95, -32.5), (6.78, -32.76), (5.7, -33.18), (5.3, -33.35), (4.6, -33.35)]
+
+
+REAR_TURN, REAR_LEAN = .5, .43                                                      # how much further forward the wall behind them is, outward and up
+
+
+def rear_wall(x, y):
+    """The flat wall behind those corners, in front of the taillights: how far forward it is. It leans in toward the top."""
+    return -32.4 + REAR_TURN * (x - 5.72) + REAR_LEAN * (y - 9.1)
 
 
 def seam(f, points, axis, lo, hi, mat, r=.011, place=None, closed=False, sink=.4):
@@ -331,6 +368,11 @@ def moved(o, by, name=None, flip=False):
     return c
 
 
+def both(name, parts):
+    """Joins the pieces for the car's left, and makes the same for the right."""
+    moved(join(name, parts), (0, 0, 0), name + '_r', True)
+
+
 def text(words, size, place, mat, thick=.006, wide=1.0):
     """Letters on a surface. `place` turns a spot, right and up from their middle, and a height into a point."""
     c = bpy.data.curves.new('k', 'FONT')
@@ -347,3 +389,44 @@ def text(words, size, place, mat, thick=.006, wide=1.0):
     o = bpy.data.objects.new('k', me)
     bpy.context.scene.collection.objects.link(o)
     return o
+
+
+def crate(c, x, y, z, mat, r=.1):
+    """A block around the point c: each side is given as a distance from it."""
+    return block((c[0] + x[0], c[0] + x[1]), (c[1] + y[0], c[1] + y[1]), (c[2] + z[0], c[2] + z[1]), mat, r)
+
+
+def upright(x, z, profile, mat, n=36):
+    """Something round that stands: (height, radius) along its outline."""
+    return loft('u', [[(x + r * math.cos(a), y, z + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)] for y, r in profile], mat)
+
+
+def ring(c, r, d, mat, wide=.05, thick=.025, n=40):
+    """A band around the line d."""
+    d = V(d, float) / np.linalg.norm(d)
+    u = np.cross(d, (0, 1, 0)) if abs(d[1]) < .9 else np.cross(d, (1, 0, 0))
+    u /= np.linalg.norm(u)
+    v = np.cross(d, u)
+    return loft('r', [[tuple(V(c) + d * a + (u * math.cos(t) + v * math.sin(t)) * (r + b)) for a, b in ((-wide, 0), (-wide, thick), (wide, thick), (wide, 0))] for t in np.linspace(0, 2 * math.pi, n, endpoint=False)], mat, 30, True)
+
+
+def cut(o, tool):
+    b = o.modifiers.new('b', 'BOOLEAN')
+    b.object, b.operation, b.solver = tool, 'DIFFERENCE', 'EXACT'
+    with bpy.context.temp_override(active_object=o, object=o, selected_objects=[o]):
+        bpy.ops.object.modifier_apply(modifier=b.name)
+    bpy.data.objects.remove(tool)
+
+
+def frame_of(d):
+    """Right and up for something that looks along d, with right level."""
+    d = np.array(d, float) / np.linalg.norm(d)
+    u = np.cross((0, 1, 0), d)
+    u /= np.linalg.norm(u)
+    return u, np.cross(d, u)
+
+
+# the inner edge of the left headlight, and the height of the white panel that its mounts are bolted to
+LAMP = [(6.83, 8.44, 3.33), (6.43, 8.42, 3.83), (5.93, 8.27, 4.53), (5.38, 8.0, 5.38), (4.98, 7.6, 6.13), (4.78, 7.26, 6.58)]
+LAMP_BOLTS = [(6.42, 3.68), (5.64, 4.5)]
+lamp_panel = lambda z: float(np.interp(z, (3.3, 3.83, 4.53, 5.3, 5.7, 5.95, 6.6), (8.04, 8.0, 7.86, 7.5, 7.1, 6.88, 6.84)))

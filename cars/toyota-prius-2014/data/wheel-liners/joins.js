@@ -1,0 +1,17 @@
+export default {
+  wheelLiners: { on: ['body'] },
+  linerCornerScrews: { holds: ['wheelLiners'] },
+  linerCornerClips: { holds: ['wheelLiners'] },
+  linerClips: { holds: ['wheelLiners'] },
+  linerPinClips: { holds: ['wheelLiners'] },
+  linerScrews: { holds: ['wheelLiners'] },
+  frontMudStrips: { on: ['wheelLiners'] },
+  mudStripBolts: { holds: ['frontMudStrips'] },
+  frontWheelHouses: { on: ['bayBody'] },
+  rearWheelHouses: { on: ['floor'] },
+  rearHouseFrontPlates: { on: ['body'] },
+  rearHouseFrontClips: { holds: ['rearHouseFrontPlates'] },
+  rearHouseFrontScrews: { holds: ['rearHouseFrontPlates'] },
+  rearHouseRearPlates: { on: ['rearWheelHouses'] },
+  rearHouseRearClips: { holds: ['rearHouseRearPlates'] },
+};

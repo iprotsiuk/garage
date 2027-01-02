@@ -8,7 +8,7 @@ export default [
   { id: 'ram-1500-2023', name: '2023 Ram 1500 Big Horn Crew Cab 4x4', at: 'cars/ram-1500-2023/', by: ['vibe-coder-jesse'] },
   { id: 'jeep-wrangler-unlimited-2014', name: '2014 Jeep Wrangler Unlimited', at: 'cars/jeep-wrangler-unlimited-2014/', by: ['TheBoatsy'], early: true },
   { id: 'mazda-mx5-nc-2006', name: '2006 Mazda MX-5 NC 1.8', at: 'cars/mazda-mx5-nc-2006/', by: ['andreffborges'] },
-  { id: 'toyota-prius-2014', name: '2014 Toyota Prius Two (Gen 3)', at: 'cars/toyota-prius-2014/', by: ['viyh'], early: true },
+  { id: 'toyota-prius-2014', name: '2014 Toyota Prius Two (Gen 3)', at: 'cars/toyota-prius-2014/', by: ['viyh'] },
   { id: 'ford-f150-2014', name: '2014 Ford F-150 FX4 SuperCrew 4x4, 3.5L EcoBoost', at: 'cars/ford-f150-2014/', by: ['spuder'] },
   { id: 'keystone-hideout-175bh-2021', name: '2021 Keystone Hideout 175BH', at: 'cars/keystone-hideout-175bh-2021/', by: ['vibe-coder-jesse'], early: true },
 ];

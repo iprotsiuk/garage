@@ -1,0 +1,15 @@
+export default {
+  liftgateHinges: { does: 'Carry the liftgate at the rear edge of the roof.' },
+  liftgateHingeLeaves: { does: 'The half of each hinge that swings up with the liftgate.' },
+  liftgateHingeBolts: { does: 'Hold the hinges to the body.' },
+  liftgateStruts: { does: 'Lift the liftgate and hold it open with gas under high pressure. If the liftgate sinks by itself, replace both. Prop the liftgate up before you take one off, and never open or heat a strut.' },
+  liftgateStrutMounts: { does: 'The ball studs that the lower ends of the struts snap onto. Each is on a plate bolted to the side of the opening.' },
+  liftgateStrutStuds: { does: 'The ball studs that the upper ends of the struts snap onto. They are screwed into the edge of the liftgate.' },
+  liftgateStrutBolts: { does: 'Hold the plates of the lower strut mounts to the body, two on each side.' },
+  liftgateGuides: { does: 'Keep the liftgate in line as it closes, and from shaking while driving. Two fingers on each side of the body go into these blocks.' },
+  liftgateGuideCatches: { does: 'The fingers that go into the blocks on the liftgate as it closes.' },
+  liftgateChannel: { does: 'The painted edge of the body around the opening. It leads rain water past the seal.' },
+  liftgateSeal: { does: 'Keeps water, dust, and noise out of the cargo area.' },
+  liftgateHarness: { does: 'Carries the wires from the body to the lights, the wiper, and the window heater of the liftgate.' },
+  rearWasherHose: { does: 'Brings washer fluid to the rear window.' },
+};

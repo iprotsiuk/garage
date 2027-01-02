@@ -14,6 +14,16 @@ const inCap = ['oilFilterRing', 'oilFilter'], faint = ['rearUnderCover', 'rearUn
 const bench = { from: [-.6, .3, -5.6], at: [-1.7, .7, -1.2] }, capHeld = out => ({ parts: ['oilFilterCap', ...inCap], move: out ? [1.0, -1.8, -1.0] : [0, 0, 0] });
 const fold = open => ({ parts: ['oilAccessCover'], pivot: [0, 1.7, 1.75], axis: [1, 0, 0], deg: open ? -172 : 0 });
 
+const offFirst = [
+  { do: 'Take the drain pan, tools, and rags out from under the car. Keep everyone clear.', specs: [['Check', 'Nothing under or behind the car']], area: 'car' },
+  { part: 'wheelChocks', do: 'Check that the car is in P with the parking brake set. Take the chocks away.', tools: [], view: rearWheel, removes: ['wheelChocks'], was: { wheelChocks: [0, 0.57, -27] } },
+];
+const lowerHood = { part: 'hood', do: 'Put the support rod back and lower the hood until it latches, so that you can see.', tools: [], view: { from: [20, 19, 25], at: [0, 8.5, 2] }, pose: { parts: ['hood', 'hoodHook', 'hoodRod'], pivot: [0, 10.1, -1.2], axis: [1, 0, 0], deg: 0 }, was: { hood: [0, 8.87, 3.29] } };
+const offLast = [
+  { part: 'ramps', do: 'Start the car, release the parking brake, and roll back slowly in R until all four wheels are on the ground.', specs: [['Speed', 'Walking pace or less']], stuck: ['Hold the car on the brake pedal the whole way down.'], view: rampAhead, pose: rampAt(false), was: { ramps: [0, 1.06, 5.82] } },
+  { part: 'ramps', do: 'Shift to P, set the parking brake, and turn the car off. Take the ramps away.', tools: [], view: rampAhead, removes: ['ramps'], motion: { kind: 'pull', out: [[0, 0, 1], [0, 0, 8]] }, was: { ramps: [0, 1.06, 5.82] } },
+];
+
 export default {
   warmOil: { name: 'Warm up the oil', safety: ['fumes'], steps: [
     { part: 'dashboard', do: 'Start the car in P with the parking brake set, and let the engine warm up. Then turn the car off.', specs: [['Time', 'About 5 minutes'], ['Gear', 'P']], stuck: ['Warm oil runs out faster and more completely.', 'The engine can stop by itself before the time is up. That is normal for a hybrid.'], view: seat, was: { dashboard: [0, 9.65, -4.29] } },
@@ -27,18 +37,13 @@ export default {
     { part: 'wheelChocks', do: 'Block both rear wheels, in front and behind.', tools: ['chocks'], specs: [['Quantity', '2 per wheel']], stuck: ['Push each chock tight against the tire.'], view: rearWheel, fits: ['wheelChocks'], was: { wheelChocks: [0, 0.57, -27] } },
     { part: 'ramps', do: 'Push the car hard from the side. It must not move, and both tires must sit in the middle of their ramps.', tools: [], specs: [['Do this', 'Every time, before you reach under the car']], view: ramp, was: { ramps: [0, 1.06, 5.82] } },
   ] },
-  driveOffRamps: { name: 'Drive off the ramps', safety: ['ramps'], steps: [
-    { do: 'Take the drain pan, tools, and rags out from under the car. Keep everyone clear.', specs: [['Check', 'Nothing under or behind the car']], area: 'car' },
-    { part: 'wheelChocks', do: 'Check that the car is in P with the parking brake set. Take the chocks away.', tools: [], view: rearWheel, removes: ['wheelChocks'], was: { wheelChocks: [0, 0.57, -27] } },
-    { part: 'hood', do: 'Put the support rod back and lower the hood until it latches, so that you can see.', tools: [], view: { from: [20, 19, 25], at: [0, 8.5, 2] }, pose: { parts: ['hood'], pivot: [0, 10.1, -1.2], axis: [1, 0, 0], deg: 0 }, was: { hood: [0, 8.87, 3.29] } },
-    { part: 'ramps', do: 'Start the car, release the parking brake, and roll back slowly in R until all four wheels are on the ground.', specs: [['Speed', 'Walking pace or less']], stuck: ['Hold the car on the brake pedal the whole way down.'], view: rampAhead, pose: rampAt(false), was: { ramps: [0, 1.06, 5.82] } },
-    { part: 'ramps', do: 'Shift to P, set the parking brake, and turn the car off. Take the ramps away.', tools: [], view: rampAhead, removes: ['ramps'], motion: { kind: 'pull', out: [[0, 0, 1], [0, 0, 8]] }, was: { ramps: [0, 1.06, 5.82] } },
-  ] },
+  driveOffRamps: { name: 'Drive off the ramps', safety: ['ramps'], steps: [...offFirst, lowerHood, ...offLast] },
+  rollOffRamps: { name: 'Drive off the ramps', safety: ['ramps'], steps: [...offFirst, ...offLast] },
   raiseFront: { name: 'Raise the front', safety: ['wheels', 'onlyStands', 'jackPoints', 'emptyCar'], steps: [
     { do: 'Park on hard, level ground. Take everything heavy out of the car.', specs: [['Ground', 'Hard, flat, and level']], stuck: ['Don’t use stands on gravel, grass, soft asphalt, or a slope. They can sink or tip.'], area: 'car' },
     { part: 'wheelChocks', do: 'Block both rear wheels, in front and behind.', tools: ['chocks'], specs: [['Quantity', '2 per wheel']], stuck: ['Push each chock tight against the tire.'], view: rearWheel, fits: ['wheelChocks'], was: { wheelChocks: [0, 0.57, -27] } },
     { part: 'dashboard', do: 'Turn the power ON without the brake pedal, so that READY stays off. Release the parking brake and shift to N.', specs: [['READY light', 'Off']], stuck: ['Press POWER twice with your foot off the brake.', 'Hold the brake pedal down while you shift from P to N.', 'To hold N, keep the lever to the left for a moment.', 'If the car moves at all, set the parking brake and place the chocks again.'], view: seat, was: { dashboard: [0, 9.65, -4.29] } },
-    { part: 'jack', with: rest, do: 'Roll the jack under the car from the front, up to the large round hole in the under cover.', tools: ['jack'], specs: [['Jack at', 'Front crossmember, through the hole']], stuck: ['The hole is a little to the car’s left of the middle.', 'The front bumper is low. Drive the front wheels onto flat boards first if the jack doesn’t fit under it.'], view: front, fits: kit, pose: jackAt(false, true), motion: { kind: 'fit', out: roll }, was: { jack: [1.2, 0.47, 6.62] } },
+    { part: 'jack', with: rest, do: 'Roll the jack under the car from the front, up to the large round hole in the under cover.', tools: ['jack'], specs: [['Jack at', 'Front crossmember, through the hole']], stuck: ['The hole is a little to the car’s left of the middle.', 'With the under cover off, set the saddle at the same place, on the bare crossmember.', 'The front bumper is low. Drive the front wheels onto flat boards first if the jack doesn’t fit under it.'], view: front, fits: kit, pose: jackAt(false, true), motion: { kind: 'fit', out: roll }, was: { jack: [1.2, 0.47, 6.62] } },
     { part: 'jackSaddle', do: 'Pump until the saddle touches. Check that it sits flat on the crossmember and not on the plastic.', tools: ['jack'], specs: [['Jack at', 'Front crossmember, through the hole']], stuck: ['If it sits off center, let the jack down and move it. The car can slip off.'], view: point, seeThrough: ['underCover', 'underCoverClips', 'underCoverBolts', 'frontLowerCover', 'frontBumper', 'jack', 'jackArm'], pose: jackAt(false), was: { jackSaddle: [1.2, 1.03, 4.66] } },
     { part: 'jack', with: rest, do: 'Raise the front until the stands fit under the side sills. Stay out from under the car.', tools: ['jack'], specs: [['Height', 'Only as high as the job needs']], stuck: ['The jack rolls a little as it lifts. Leave it room.'], view: front, pose: jackAt(true), was: { jack: [1.2, 0.47, 6.62] } },
     { part: 'jackStands', do: 'Reach in from the side and set a stand under each side sill, behind the front wheels.', tools: ['stands'], specs: [['Stands at', 'The seam, between the two notches'], ['Height', 'The same on both sides']], stuck: ['The seam goes into the slot of the rubber pad, so that it doesn’t bend.', 'Not under the floor or the plastic trim.'], view: sill, fits: ['jackStands'], motion: { kind: 'fit', out: [[0, -.4, 0], [4, -.4, 0]] }, was: { jackStands: [0, 0.2, -6] } },
@@ -49,7 +54,7 @@ export default {
   ] },
   lowerFront: { name: 'Lower the front', safety: ['wheels', 'onlyStands', 'jackPoints', 'emptyCar'], steps: [
     { do: 'Take the drain pan, tools, and rags out from under the car. Keep everyone clear.', specs: [['Check', 'Nothing under the car']], area: 'car' },
-    { part: 'jack', with: rest, do: 'Roll the jack under the front crossmember, up to the large round hole in the under cover.', tools: ['jack'], specs: [['Jack at', 'Front crossmember, through the hole']], view: front, fits: kit, pose: jackAt(true, true), motion: { kind: 'fit', out: roll }, was: { jack: [1.2, 0.47, 6.62] } },
+    { part: 'jack', with: rest, do: 'Roll the jack under the front crossmember, up to the large round hole in the under cover.', tools: ['jack'], specs: [['Jack at', 'Front crossmember, through the hole']], stuck: ['With the under cover off, set the saddle at the same place, on the bare crossmember.'], view: front, fits: kit, pose: jackAt(true, true), motion: { kind: 'fit', out: roll }, was: { jack: [1.2, 0.47, 6.62] } },
     { part: 'jack', with: rest, do: 'Raise the car just enough to free both stands.', tools: ['jack'], stuck: ['Check that the saddle sits flat before the car lifts.'], view: front, pose: jackAt(true), was: { jack: [1.2, 0.47, 6.62] } },
     { part: 'jackStands', do: 'Reach in from the side and take out both stands.', tools: [], specs: [['Quantity', '2']], view: sill, motion: { kind: 'pull', out: [[0, -.4, 0], [4, -.4, 0]] }, removes: ['jackStands'], was: { jackStands: [0, 0.2, -6] } },
     { part: 'jack', with: rest, do: 'Lower the front slowly until the wheels carry the car. Roll the jack out.', tools: ['jack'], specs: [['Jack valve', 'Open it a little at a time']], stuck: ['Keep feet and hands clear of the wheels.'], view: front, pose: jackAt(false, true), removes: kit, was: { jack: [1.2, 0.47, 6.62] } },
@@ -85,7 +90,7 @@ export default {
     { part: 'oilFilterCap', with: inCap, do: 'Tighten the cap.', tools: ['filterWrench64?', 'socket27', 'torqueFt'], specs: [['Torque', '18 ft-lb (25 N·m)'], ['Check', 'No gap, and no O-ring to be seen']], stuck: ['More torque doesn’t stop a leak, it cracks the cap.'], view: filter, seeThrough: faint, motion: turn(-120), was: { oilFilterCap: [-2.39, 2.52, -0.01] } },
   ] },
   refillOil: { name: 'Fill in new oil', safety: ['openEngine'], supplies: ['0W-20 engine oil, 5 quarts'], steps: [
-    { part: 'engine', do: 'Pour about 4 quarts of new oil into the filler opening. The rest goes in when you check the level.', tools: ['funnel'], specs: [['Oil', 'SAE 0W-20, ILSAC'], ['Capacity with filter', '4.4 US qt (4.2 L)']], view: cap, label: [-2.56, 8, 1.64], seeThrough: ['hood', 'engineCover'], was: { engine: [-2.19, 5.73, 2.27] } },
+    { part: 'headCover', do: 'Pour about 4 quarts of new oil into the filler opening. The rest goes in when you check the level.', tools: ['funnel'], specs: [['Oil', 'SAE 0W-20, ILSAC'], ['Capacity with filter', '4.4 US qt (4.2 L)']], view: cap, label: [-2.56, 8, 1.64], seeThrough: ['hood', 'engineCover'], was: { headCover: [-1.54, 7.98, 1.53] } },
     { part: 'oilCap', do: 'Put the oil filler cap back on.', tools: ['rags'], stuck: ['Wipe up spilled oil. It smokes on a hot engine.'], view: cap, seeThrough: ['hood', 'engineCover'], motion: fit(...oilCapOut), fits: ['oilCap'], was: { oilCap: [-2.56, 8.09, 1.64] } },
   ] },
   checkOilLeaks: { name: 'Check for leaks', safety: ['fumes', 'runsAlone', 'emptyCar'], steps: [

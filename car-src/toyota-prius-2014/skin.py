@@ -1,4 +1,4 @@
-"""The skin of the 2014 Prius Two as one smooth solid: published sizes, the curves, and `field` that puts them together. seats.py and dash.py keep inside it. build.py cuts the body from `skin`, which is the same with what is pressed into it.
+"""The skin of the 2014 Prius Two as one smooth solid: published sizes, the curves, and `field` that puts them together. seats.py and dash.py keep inside it, and most other parts at the edge of the car follow it. build.py cuts the body from `skin`, which is the same with what is pressed into it.
 App units: 1 = 10 cm, x to the car's left, y up, z forward, 0 at the middle of the front axle on the ground."""
 import numpy as np
 from scipy.interpolate import PchipInterpolator
@@ -99,3 +99,43 @@ def skin(x, y, z):
 def slope(p, e=.03):
     g = np.stack([skin(*(p + d).T) - skin(*(p - d).T) for d in np.eye(3) * e], 1) / (2 * e)
     return g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+
+
+def first(t, f, step=16):
+    """The first of the places t where f is below 0: a quick look at every 16th, then a close one just before the hit."""
+    k = int(np.argmax(f(t[::step]) < 0)) * step
+    near = t[max(0, k - step + 1):k + 1]
+    return float(near[np.argmax(f(near) < 0)]) if k else float(t[np.argmax(f(t) < 0)])
+
+
+def on_skin(x, y=None, z=None, way=1):
+    """The missing coordinate of a point on the skin: from above, or along z forward (way 1) or rearward (-1)."""
+    if z is not None:
+        return first(np.linspace(20, 0, 8001), lambda t: skin(np.full_like(t, x), t, np.full_like(t, z)))
+    return first(np.linspace(12, -10, 4401) if way > 0 else np.linspace(-38, -20, 3601), lambda t: skin(np.full_like(t, x), np.full_like(t, y), t))
+
+
+def headlight_bulbs():
+    """Where the bulbs of the left headlight sit: name, the front of the socket, and the way the bulb looks. The two beams go in from the rear, at the end of a barrel, the side marker beside the low beam, and the parking light from below."""
+    look = np.array((.25, .05, 1))
+    at = lambda x, y, deep: np.array((x, y, on_skin(x, y) - deep))
+    return [('low_beam_bulb', at(6.91, 7.42, .5) - look * 1.5, look), ('high_beam_bulb', at(5.74, 7.2, .42) - look * 1.01, look),
+            ('parking_bulb', np.array((6.02, 7.86, 4.72)), np.array((0, .95, .31))), ('side_marker_bulb', np.array((7.25, 7.52, 3.62)), look)]
+
+
+# ---- the cowl between the hood's seal and the windshield: z of the seal, of the hood's rear edge, and of the cowl's upper strip
+side_line = lambda *p: (lambda x: float(np.interp(abs(x), *zip(*p))))
+COWL_SEAL = [(-5.77, .33), (-4.4, .8), (-2.94, 1.15), (-.84, 1.35), (1.1, 1.36), (2.64, 1.13), (4.3, .77), (5.71, .42)]
+cowl_seal = lambda x: float(np.interp(x, *zip(*COWL_SEAL)))
+hood_rear = side_line((0, .54), (2, .45), (3.67, .22), (5.4, -.2), (6.83, -.84))
+cowl_strip = side_line((0, .12), (2, .05), (3.6, -.16), (5.4, -.56), (6.6, -.98), (6.9, -1.12))
+
+
+def cowl_line(x):
+    """The cowl from rear to front at x: z, y."""
+    e, h, r = cowl_seal(x), hood_rear(x), cowl_strip(x)
+    s = on_skin(abs(x), z=r)
+    return [(r - .14, s - .24), (r - .061, s - .24), (r - .06, s + .015), (r + .03, s - .015), (h, on_skin(abs(x), z=h) - .5), (e - .32, 9.22), (e - .22, 9.2), (e - .1, 9.34), (e - .03, 9.34)]
+
+
+cowl_top = lambda x, z: float(np.interp(z, *zip(*cowl_line(x))))

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = "==3.13.*"
-# dependencies = ["bpy>=5.2", "numpy"]
+# dependencies = ["bpy>=5.2", "scikit-image", "scipy", "numpy"]
 # ///
 """Builds the engine bay of the 2014 Prius Two. Run from the repo's folder:
 
@@ -15,8 +15,11 @@ sys.path.insert(0, 'car-src/tools')
 import model as m  # first: it brings bpy
 import bpy
 import numpy as np
+import engine
 import fuses
-from shapes import block, bolt, curve, join, loft, pipe, ribbed, slab, tilt
+from engine import BORE, ENGINE, INVERTER, LEAN, LOW_PIPE, POST, TAB, TANK_LOW, TANK_TOP, THROTTLE
+from shapes import LAMP, block, bolt, crate, curve, cut, join, lamp_panel, loft, pipe, prism, ribbed, ring, slab, tilt, upright
+from skin import cowl_line, cowl_seal, cowl_strip, cowl_top, hood_rear, on_skin
 
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
@@ -30,30 +33,7 @@ pink, tank, brown = m.material('coolant', (.7, .07, .17), 0, .28), m.material('t
 rubber, paper, label, green = m.material('rubber', (.02, .02, .021), 0, .7), m.material('filter_paper', (.46, .41, .29), 0, .9), m.material('label_white', (.6, .6, .58), 0, .5), m.material('green', (.02, .3, .1), 0, .5)
 
 # ---- the points that the rest is measured from
-ENGINE = V((-1.95, 5.2, 1.25))                                                     # the middle of the engine block
-GEARS = ENGINE + (3.95, -.6, .1)                                                   # the transaxle, to the left of the engine
 CASE = ENGINE + (2.0, 2.41, 3.17)                                                  # the middle of the seam between the filter's case and its cap
-INVERTER = GEARS + (1.2, 2.72, 3.08)                                               # the middle of the inverter's upper face
-LEAN = 14.5                                                                        # the filter box and the inverter slope toward the front
-
-
-def box(c, x, y, z, mat, r=.1):
-    """A block around the point c: each side is given as a distance from it."""
-    return block((c[0] + x[0], c[0] + x[1]), (c[1] + y[0], c[1] + y[1]), (c[2] + z[0], c[2] + z[1]), mat, r)
-
-
-def upright(x, z, profile, mat, n=36):
-    """Something round that stands: (height, radius) along its outline."""
-    return loft('u', [[(x + r * math.cos(a), y, z + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)] for y, r in profile], mat)
-
-
-def ring(c, r, d, mat, wide=.05, thick=.025, n=40):
-    """A band around the line d."""
-    d = V(d, float) / np.linalg.norm(d)
-    u = np.cross(d, (0, 1, 0)) if abs(d[1]) < .9 else np.cross(d, (1, 0, 0))
-    u /= np.linalg.norm(u)
-    v = np.cross(d, u)
-    return loft('r', [[tuple(V(c) + d * a + (u * math.cos(t) + v * math.sin(t)) * (r + b)) for a, b in ((-wide, 0), (-wide, thick), (wide, thick), (wide, 0))] for t in np.linspace(0, 2 * math.pi, n, endpoint=False)], mat, 30, True)
 
 
 def words(text, size, corner, right, up, mat, high=.012):
@@ -85,14 +65,6 @@ def sticker(corners, mat, lines=6, ink=dark):
     return [quad(0, 1, 0, 1, -1, 1, mat)] + [quad(.06, .94 - .11 * ((i * 7) % 3), (i + .35) / lines, (i + .62) / lines, .8, 1.35, ink) for i in range(lines)]
 
 
-def cut(o, tool):
-    b = o.modifiers.new('b', 'BOOLEAN')
-    b.object, b.operation, b.solver = tool, 'DIFFERENCE', 'EXACT'
-    with bpy.context.temp_override(active_object=o, object=o, selected_objects=[o]):
-        bpy.ops.object.modifier_apply(modifier=b.name)
-    bpy.data.objects.remove(tool)
-
-
 def over_arch(parts):
     """The parts with their lower side cut round where the wheel arches are."""
     for o in parts:
@@ -104,53 +76,79 @@ def over_arch(parts):
 
 
 # ---- the body around the bay
+def tower(s):
+    """What the front strut stands in: round, hollow, and open below and in the middle of its top."""
+    edge = [(6.4, 1.12), (7.8, 1.08), (8.15, 1.02), (8.3, .9), (8.36, .7), (8.36, .44), (8.32, .44), (8.32, .69), (8.265, .87), (8.13, .97), (7.8, 1.03), (6.4, 1.07)]
+    return loft('t', [[(s * 5.78 + r * math.cos(a), y, -.38 + r * math.sin(a)) for y, r in edge] for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)], white, 35, True)
+
+
 walls = []
 for s in (1, -1):
     side = lambda a, b: tuple(sorted((s * a, s * b)))
+    rail = 3.95 if s > 0 else 4.62                                                 # the engine reaches farther out than the transaxle
     arch = [(3.07 + 3.66 * math.sin(a), 3.66 * math.cos(a)) for a in np.radians(np.linspace(0, 180, 37))]
-    walls += [loft('w', [[(s * x, y + h, z) for x, h in ((5.2, 0), (7.0, 0), (7.0, .08), (5.2, .08))] for y, z in arch], white), block(side(5.15, 5.3), (4.3, 6.5), (-3.85, 6.4), white, .05), block(side(3.95, 4.55), (4.2, 5.2), (-3.85, 7.0), white, .12), block(side(4.4, 5.25), (4.6, 5.0), (-3.6, 3), white, .1),
-              block(side(3.7, 4.4), (2.6, 7.0), (6.7, 7.0), white, .08)]
+    walls += [loft('w', [[(s * x, y + h, z) for x, h in ((5.2, 0), (7.0, 0), (7.0, .08), (5.2, .08))] for y, z in arch], white), block(side(5.15, 5.3), (4.3, 6.5), (-3.85, 6.4), white, .05), block(side(rail, rail + .55), (4.2, 5.2), (-3.85, 6.1), white, .12), block(side(max(4.4, rail), 5.25), (4.6, 5.0), (-3.6, 3), white, .1),
+              block(side(3.7, 3.9), (2.6, 7.0), (6.7, 7.0), white, .08)]
     walls += over_arch([block(side(7.05, 7.11), (6.2, 8.55), (-3.8, 2.4), white, .03), block(side(5.2, 7.0), (6.55, 7.9), (-3.85, -1.35), white, .15),
-              upright(s * 5.78, -.38, [(6.4, 1.12), (7.8, 1.08), (8.15, 1.02), (8.3, .9), (8.36, .7), (8.36, .001)], white, 48), upright(s * 5.78, -.38, [(8.34, .5), (8.42, .5), (8.44, .42), (8.38, .36), (8.38, .3), (8.52, .26), (8.54, .1), (8.54, .001)], rough, 40)])
-    walls += [bolt((s * (5.78 + .72 * math.cos(a)), 8.3, -.38 + .72 * math.sin(a)), .09, steel) for a in (.5, 2.6, 4.7)]
-join('bay_body', walls)
-# the white panels between the headlights and the bay, with a black strip along the lamp and the bumper's clips
-LAMP = [(6.83, 8.44, 3.33), (6.43, 8.42, 3.83), (5.93, 8.27, 4.53), (5.38, 8.0, 5.38), (4.98, 7.6, 6.13), (4.78, 7.26, 6.58)]     # the inner edge of the headlight
-steep = lambda z: float(np.interp(z, (3.7, 4.7), (.12, 1)))
+              tower(s), upright(s * 5.78, -.38, [(8.34, .5), (8.42, .5), (8.44, .42), (8.38, .36), (8.38, .3), (8.52, .26), (8.54, .1), (8.54, .001)], rough, 40)])
+    walls += [bolt((s * (5.78 + .72 * math.cos(a)), 8.3, -.38 + .72 * math.sin(a)), .09, steel) for a in ((-.77,) if s > 0 else (-2.93, 1.3, -.77))]      # the other two on the left hold the brake fluid reservoir, and are in hydraulics.py
+for s in (1, -1):                                                                  # the sheet over the wheel and the side wall are open below the towers
+    for o in walls:
+        p = V([v.co for v in o.data.vertices])
+        if (p[:, 0] * s > 5.1).all() and np.abs(p[:, 0]).max() < 7.01 and np.ptp(p[:, 1]) > 7 and p[:, 2].min() < 4.4:
+            cut(o, upright(s * 5.78, -.38, [(6.05, 1.06), (7.0, 1.06)], white, 48))
+for s in (1, -1):                                                                  # the hoses of the inverter's radiator go through the front posts
+    for o in walls:
+        if all(3.6 < abs(v.co.x) < 4.5 and v.co.y < -6.6 for v in o.data.vertices) and o.data.vertices[0].co.x * s > 0:
+            cut(o, pipe([(s * 4.05, 5.97, 6.5), (s * 4.05, 5.97, 7.2)], .21, white, 32))
+for o in walls:                                                                    # and the lower hose of the engine's coolant tank through the right wall
+    if all(-5.31 < v.co.x < -5.14 for v in o.data.vertices):
+        cut(o, pipe([(-5.6, 6.3, 4.35), (-4.9, 6.1, 4.55)], .42, white, 32))
+# the edges that the front fenders are bolted to, the sheet metal around the struts, the dark shields at the rear, and the hinges of the hood
+FENDER = [(-.84, 6.83), (-.42, 7.08), (-.1, 7.15), (.7, 7.13), (2.0, 7.02), (3.56, 6.87)]                # z, x of the fender's inner edge
+fender = lambda z: float(np.interp(z, *zip(*FENDER)))
+ledge = lambda z: on_skin(fender(z), z=z) - .46
+ledge_in = lambda z: float(np.interp(z, (-.6, .5, 2.5, 3.35), (6.74, 6.72, 6.64, 6.56)))
 for s in (1, -1):
-    line = curve(LAMP, .2)
-    rows = [[(s * (x - a), y - b, z - c) for a, b, c in ((.1, .03, .08), (.2, .1, .14), (.42, .55, .36), (.6, 1.1, .5), (1.0, 1.25, .62), (1.02, 1.3, .66), (.64, 1.16, .54), (.46, .58, .4), (.22, .14, .18), (.12, .08, .1))] for x, y, z in line]
-    if s < 0:                                                                      # beside the coolant tank the panel stands steeper
-        rows = [[(-(lx + (-q[0] - lx) * k), q[1], q[2]) for q in row] for row, (lx, _, lz) in zip(rows, line) for k in (float(np.interp(lz, (4.0, 5.0), (.3, 1))),)]
-    else:                                                                          # and so does it beside the fuse box
-        rows = [[(lx + (q[0] - lx) * steep(lz), q[1], lz + (q[2] - lz) * steep(lz)) for q in row] for row, (lx, _, lz) in zip(rows, line)]
-    panel = [loft('w', rows, white, 40), pipe([(s * (x - .1), y - .02, z - .08) for x, y, z in line], .055, dark, 10)]
-    for t in (.12, .42, .7):                                                       # brackets that hold the lamp, and holes in the panel
-        x, y, z = line[int(t * len(line))]
-        w = steep(z) if s > 0 else 1
-        panel += [bolt((s * (x - .33 * w), y - .3, z - .24 * w), .075, steel, (-s * .8, .5, -.4)), slab([(s * (x - .12 * w), y - .1, z - .22 * w), (s * (x - .36 * w), y - .26, z - .38 * w), (s * (x - .36 * w), y - .26, z - .12 * w), (s * (x - .12 * w), y - .1, z + .04)][::s], .05, black, .05, .01), pipe([(s * (x - .56 * w), y - .78, z - .2 * w), (s * (x - .53 * w), y - .74, z - .18 * w)], .1, dark, 20)]
-    panel += [upright(s * x, z, [(y, .16), (y + .05, .16), (y + .06, .1), (y + .2, .1), (y + .2, .001)], dark, 20) for x, y, z in ((4.42, 6.95, 5.45), (4.3, 7.05, 5.95))]
+    rows, drop = [], .13 if s > 0 else .38                                         # the lip is short on the left, where the cover of the fuse box comes up beside it
+    for z in np.linspace(-.6, 3.3, 40):
+        x0, x1, y0, y1 = fender(z) - .012, ledge_in(z), on_skin(fender(z), z=z) - .08, ledge(z)
+        rows.append([(s * x, y, z) for x, y in ((x0, y0), (x0, y1 + .03), (x0 - .03, y1), (x1 + .03, y1), (x1, y1 - .03), (x1 - .01, y1 - drop), (x1 + .03, y1 - drop), (x1 + .04, y1 - .06), (x0 + .04, y1 - .05), (x0 + .05, y0))])
+    edge_of = loft('w', rows, white, 40)
+    for z in (.3, 2.45):
+        x = (fender(z) + ledge_in(z)) / 2
+        cut(edge_of, upright(s * x, z, [(ledge(z) - .2, .06), (ledge(z) + .2, .06)], white, 20))
+    walls += [edge_of] + [bolt((s * (fender(z) + ledge_in(z)) / 2, ledge(z), z), .1, white) for z in (-.1, 3.05)]
+    walls.append(loft('w', [[(s * x, y, z) for z, y in ((-1.4, 8.0), (-.1, 8.0), (.38, 7.9), (.64, 7.66), (.74, 7.3), (.76, 6.5), (.7, 6.5), (.68, 7.3), (.58, 7.6), (.34, 7.84), (-.1, 7.93), (-1.4, 7.93))] for x in (5.3, 5.9, 6.5, 7.06)], white, 40))
+    walls += [block(tuple(sorted((s * 6.58, s * 6.66))), (7.95, 8.75), (-.5, .62), dark, .03)]
+    for o in walls[-2:]:                                                           # neither reaches into the tower
+        cut(o, upright(s * 5.78, -.38, [(6.2, 1.05), (7.8, 1.05), (8.14, .99), (8.28, .88), (8.34, .69)], white, 48))
+    walls += [loft('w', [[(s * (6.62 + a), y, z + b) for a, b in ((-.03, -w), (.03, -w), (.03, w), (-.03, w))] for y, z, w in ((8.9, -.75, .3), (9.5, -.95, .26), (10.0, -1.15, .18), (10.2, -1.2, .1))], white, 30), pipe([(s * 6.4, 10.1, -1.2), (s * 6.68, 10.1, -1.2)], .07, steel, 16)]
+join('bay_body', walls)
+# the white panels between the headlights and the bay: the headlights are bolted to them, and the stops for the hood stand on them
+INNER = [(6.3, 3.42), (6.05, 3.85), (5.8, 4.1), (5.46, 4.42), (5.32, 4.78), (5.2, 5.12), (5.0, 5.48), (4.62, 5.74), (4.1, 5.9)]        # their edge toward the bay
+for s in (1, -1):
+    line = curve([(x, lamp_panel(z), z) for x, z in INNER], .12)
+    outer = [(x + .03, z) for x, _, z in curve(LAMP, .2)]
+    shape = [(s * x, lamp_panel(z), z) for x, z in [*outer, (4.1, 6.5)] + [(p[0], p[2]) for p in line[::-1]]]
+    panel = [slab(shape[::-s], .05, white, .03, .015), loft('w', [[(s * (x + a), y - b, z + a) for a, b in ((.02, .01), (-.02, .03), (-.03, .1), (-.02, .42), (.01, .42), (.0, .1), (.03, .05))] for x, y, z in line], white, 40)]
+    for x, z, r in ((5.37, 4.98, .055), (5.16, 5.55, .075)):
+        cut(panel[0], upright(s * x, z, [(lamp_panel(z) - .3, r), (lamp_panel(z) + .3, r)], white, 24))
+    y = lamp_panel(6.05)
+    panel += [upright(s * 4.47, 6.03, [(y - .02, .2), (y + .04, .2), (y + .06, .15), (y + .42, .14), (y + .45, .12), (y + .45, .07), (y + .36, .06), (y + .36, .001)], dark, 28)]
+    if s < 0:                                                                      # the socket for the hood's prop rod
+        y = lamp_panel(5.22)
+        panel += [upright(-5.33, 5.22, [(y - .02, .1), (y + .04, .1), (y + .06, .07), (y + .2, .065), (y + .2, .035), (y + .1, .001)], dark, 24)]
     join('bay_side_panel' + ('' if s > 0 else '_r'), panel)
 
-# ---- the cowl: a trough under the windshield, with the air intake on the car's right side and the cover of the wipers' pivot
-LIP = [(-5.77, .33), (-4.4, .8), (-2.94, 1.15), (-.84, 1.35), (1.1, 1.36), (2.64, 1.13), (4.3, .77), (5.71, .42)]
-xs = np.linspace(-5.77, 5.71, 90)
-edge = lambda x: float(np.interp(x, *zip(*LIP)))
-
-
-def trough(x, z):
-    """The height of the cowl's surface."""
-    d = edge(x) - z
-    return float(np.interp(d, (0, .1, .25, .5, 1.3, 1.9, 2.4), (9.34, 9.34, 9.22, 9.22, 9.36, 9.66, 9.72)))
-
-
+# ---- the cowl: it rises from the hood's seal to the windshield, with the air intake on the car's right side
+gloss = m.material('trim_black', (.012, .012, .014), 0, .2)
+edge = cowl_seal
 rows = []
-for x in xs:
-    e = edge(x)
-    zs = [-3.85, -1.6] + [e - d for d in (1.9, 1.6, 1.3, .9, .5, .35, .25, .17, .1, .03, 0)]
-    ys = [9.1, 9.4] + [trough(x, z) for z in zs[2:-1]] + [9.24]
-    rows.append([(x, y, min(z, e)) for z, y in zip(zs, ys)] + [(x, y - .05, z) for z, y in list(zip(zs, ys))[:0:-1]])
-cowl = [loft('c', rows, black, 30), pipe(curve([(x, 9.4, edge(x) - .06) for x in np.linspace(-5.75, 5.7, 24)], .15), .085, rubber, 12)]
+for x in np.linspace(-5.77, 5.71, 100):
+    line = [(-3.85, 9.1), (-1.6, 9.4), (cowl_strip(x) - .3, 9.6), *cowl_line(x), (edge(x), 9.24)]
+    rows.append([(x, y, z) for z, y in line] + [(x, y - .05, z) for z, y in line[:0:-1]])
+cowl = [loft('c', rows, black, 25), pipe(curve([(x, 9.4, edge(x) - .06) for x in np.linspace(-5.75, 5.7, 24)], .15), .085, rubber, 12)]
 skirt = [x for x in np.linspace(-5.35, 3.02, 90)]
 lip = lambda x: .27 * min(1, max(.02, (3.05 - x) / .5)) ** .5 * min(1, max(.1, (x + 5.45) / .4))      # how far the shelf in front of the seal reaches
 cowl += [loft('c', [[(x, y, edge(x) + z * lip(x) / .34) for z, y in ((-.06, 9.3), (.0, 9.27), (.03, 9.2), (.06, 9.04), (.1, 9.0), (.3, 8.97), (.34, 8.93), (.345, 8.82), (.31, 8.82), (.29, 8.9), (.08, 8.94), (-.02, 9.1), (-.08, 9.22))] for x in skirt], black, 25)]
@@ -158,178 +156,36 @@ for x in (-4.6, -3.51, -2.27, -.97, -.18, .03, .48, 1.67):                      
     cowl += [loft('g', [[(x + w, y, edge(x) + z) for z, y in ((.02, 8.98), (.02, 9.24), (.06, 9.22), (.27, 8.99))] for w in (-.014, .014)], black, 20)]
 for x in (-3.75, -2.51, -.87, .67, 2.07):                                          # slots with their clips
     cowl += [block((x - .1, x + .1), (8.96, 8.995), (edge(x) + .13, edge(x) + .24), dark, .01), block((x - .13, x + .13), (8.97, 9.02), (edge(x) + .235, edge(x) + .26), black, .01), block((x - .13, x - .1), (8.97, 9.02), (edge(x) + .12, edge(x) + .26), black, .01), block((x + .1, x + .13), (8.97, 9.02), (edge(x) + .12, edge(x) + .26), black, .01)]
-spot = lambda x, z, h=0: (x, trough(x, z) + h, z)
 
 
-def quad(a, b, c, d, u, v):
-    """A point inside four corners, u along the first side and v toward the last."""
-    p = (V(a) * (1 - u) + V(b) * u) * (1 - v) + (V(d) * (1 - u) + V(c) * u) * v
-    return float(p[0]), float(p[1])
+def spot(x, k, h=0):
+    """A point on the sloping front of the cowl, k from its foot to the line under the hood's edge, and h above it."""
+    z0, z1 = edge(x) - .32, hood_rear(x)
+    z = z0 + (z1 - z0) * k
+    return x, cowl_top(x, z) + h * .7, z + h * .7
 
 
-Q = ((-5.65, -.62), (-2.45, .22), (-2.5, .98), (-5.4, .24))                        # the air intake
-frame = [quad(*Q, u, v) for u, v in [(u, 0) for u in np.linspace(0, 1, 9)] + [(1, .5)] + [(u, 1) for u in np.linspace(1, 0, 9)] + [(0, .5)]]
-cowl += [pipe([spot(x, z, .03) for x, z in frame + frame[:1]], .04, black, 8)]
-for v0, v1 in ((.07, .3), (.36, .6), (.66, .93)):
-    for u in np.linspace(.03, .97, 44):
-        a, b = quad(*Q, u, v0), quad(*Q, u, v1)
-        cowl.append(pipe([spot(*a, .012), spot(*b, .012)], .02, dark, 4))
-    cowl.append(pipe([spot(*quad(*Q, u, v1 + .03), .03) for u in np.linspace(.02, .98, 12)], .028, black, 8))
-hump = [(.35, -.6), (1.2, -.95), (2.55, -.55), (2.42, .1), (2.05, .5), (1.65, .92), (1.25, .98), (.85, .4)]
-gloss = m.material('trim_black', (.012, .012, .014), 0, .2)
-cowl += [slab([(x, trough(x, z) + .3 - .1 * (z + .85) / 2, z) for x, z in hump][::-1], .3, gloss, .3, .1, .05), slab([(1.5, trough(1.7, .75) + .12, 1.0), (2.1, trough(1.7, .75) + .12, 1.0), (2.2, trough(1.7, .5) + .16, .35), (1.7, trough(1.7, .5) + .16, .3)], .1, dark, .15, .02), upright(1.85, .84, [(9.3, .17), (9.44, .17), (9.45, .1), (9.55, .1), (9.55, .001)], rubber, 24), bolt((1.85, 9.56, .84), .09, steel), pipe(curve([spot(.95, .15, .03), spot(.85, .6, .03), spot(.4, 1.0, .03), spot(-.35, 1.16, .03), spot(-1.6, 1.0, .03), spot(-2.4, .85, .03)]), .045, black, 8), pipe(curve([spot(-2.35, .3, .03), spot(-1.2, .55, .03), spot(-.2, .5, .03), spot(.6, -.1, .03)]), .035, black, 8)]
-for x, z in ((-.6, 1.12), (3.0, .82)):
-    y = trough(x, z)
-    cowl += [upright(x, z, [(y - .02, .15), (y + .05, .15), (y + .06, .09), (y + .13, .085), (y + .13, .001)], dark, 24)]
-R2 = ((2.6, .1), (5.45, -.4), (5.3, .28), (2.55, .85))                              # the closed field on the car's left side
-frame = [quad(*R2, u, v) for u, v in [(u, 0) for u in np.linspace(0, 1, 8)] + [(u, 1) for u in np.linspace(1, 0, 8)]]
-cowl += [pipe([spot(x, z, .03) for x, z in frame + frame[:1]], .04, black, 8)] + [pipe([spot(*quad(*R2, u, v), .015) for u in np.linspace(.04, .96, 8)], .02, dark, 6) for v in (.3, .55, .8)]
+frame = lambda x0, x1, k0, k1, n=14: pipe([spot(x, k, .02) for x, k in [(x, k0) for x in np.linspace(x0, x1, n)] + [(x, k1) for x in np.linspace(x1, x0, n)] + [(x0, k0)]], .035, black, 8)
+cowl.append(frame(-5.5, -2.1, .02, .66))                                            # the air intake: upright slats behind long bars, and a row of slots above
+cowl += [pipe([spot(x, .05, .012), spot(x, .63, .012)], .02, dark, 4) for x in np.linspace(-5.42, -2.18, 76)]
+cowl += [pipe([spot(x, k, .045) for x in np.linspace(-5.48, -1.35 - .25 * i, 16)], .026, black, 8) for i, k in enumerate((.18, .34, .5))]
+cowl += [pipe([spot(x, .74, .012), spot(x + .03, .9, .012)], .024, dark, 4) for x in np.linspace(-5.5, -2.1, 46)]
+cowl.append(pipe([spot(x, k, .015) for x, k in ((-1.9, .1), (-.9, .1), (.1, .14), (.45, .3), (.5, .6), (-.4, .62), (-1.3, .6))], .03, black, 8))
+cowl += [frame(2.55, 5.2, .04, .7), pipe([spot(x, .3, .005) for x in np.linspace(2.65, 5.1, 12)], .03, dark, 6)]
+cowl += [block((x - .05, x + .05), (spot(5.35, k)[1] - .03, spot(5.35, k)[1] + .04), (spot(5.35, k)[2] - .04, spot(5.35, k)[2] + .04), dark, .01) for x in (5.3, 5.43, 5.56) for k in (.35, .6)]
+for s in (1, -1):                                                                  # its ends beside the hinges of the hood, and the brackets below them
+    rows = []
+    for x in np.linspace(5.66, 6.57, 12):
+        r, top = cowl_strip(x), on_skin(x, z=cowl_strip(x))
+        line = [(r - .14, top - .24), (r - .061, top - .24), (r - .06, top + .015), (r + .03, top - .015), (r + .14, 9.5), (r + .3, 9.38), (.0, 9.3), (.12, 9.2), (.16, 8.95)]
+        rows.append([(s * x, y, z) for z, y in line] + [(s * x, y - .05, z - .03) for z, y in line[::-1]])
+    cowl.append(loft('c', rows, black, 30))
+    shape = [(5.1, .62), (5.75, .42), (6.35, .2), (6.5, .3), (6.5, .62), (6.0, .74), (5.9, .95), (5.2, 1.0)]
+    cowl += [slab([(s * x, 8.97, z) for x, z in shape][::-s], .05, black, .05, .015), block(tuple(sorted((s * 5.7, s * 5.76))), (8.9, 9.3), (.25, .9), black, .02), block(tuple(sorted((s * 6.4, s * 6.46))), (8.9, 9.3), (.1, .6), black, .02), upright(s * 6.2, .48, [(8.96, .09), (8.99, .09), (8.99, .045), (8.95, .001)], dark, 20)]
 join('cowl_tray', cowl)
 
-# ---- the engine under its cover
-E = ENGINE
-CYLINDERS = (-2.62, -1.8, -.98, -.16)                                              # their middles across the car
-parts = [block((-3.75, .75), (3.3, 6.5), (.45, 2.2), rough, .15), block((-3.72, .72), (6.4, 7.72), (.6, 2.66), alloy, .12)]
-parts += [block((x - .03, x + .03), (3.6, 6.2), (2.15, 2.3), rough, .02) for x in np.linspace(-3.5, .5, 9)] + [block((-3.7, .7), (y - .03, y + .03), (2.15, 2.28), rough, .02) for y in (4.1, 4.9, 5.7)]
-edge_ = [(-3.9, 2.45), (-3.72, 2.68), (-3.2, 2.68), (-2.95, 2.78), (-2.7, 2.66), (-2.25, 2.62), (-2.1, 2.7), (-1.9, 2.62), (-.95, 2.62), (-.72, 2.7), (-.5, 2.62), (-.02, 2.6), (.04, .82), (-3.65, .8), (-3.9, 1.3)]
-parts += [slab([(x, 7.8, z) for x, z in edge_], .1, alloy, .08, .02), slab([(-1.93 + (x + 1.93) * .97, 7.98, 1.6 + (z - 1.6) * .82) for x, z in edge_], .24, alloy, .12, .08, .08)]     # the valve cover and its rim
-parts += [slab([(-1.86, 8.2, 2.2), (-.72, 8.2, 2.2), (-.72, 8.2, 1.62), (-1.86, 8.2, 1.62)], .3, alloy, .14, .1, .05), slab([(-1.72, 8.215, 2.12), (-1.52, 8.215, 2.12), (-1.52, 8.215, 1.7), (-1.72, 8.215, 1.7)], .1, alloy, .06, .03, .03)]
-parts += [pipe(curve([(-3.3, 8.0, 1.12), (-3.27, 8.09, 1.4), (-3.2, 8.08, 1.9), (-3.12, 7.98, 2.3), (-3.08, 7.8, 2.5)]), .15, alloy, 24), ring((-3.26, 8.09, 1.5), .15, (.06, 0, 1), alloy, .03, .02), pipe([(-3.33, 8.02, 1.1), (-3.38, 8.05, .9)], .11, soot, 16), block((-3.62, -3.48), (7.95, 8.1), (1.75, 2.05), alloy, .06)]
-parts += [upright(-2.6, 1.6, [(7.9, .5), (8.0, .45), (8.04, .4), (8.04, .001)], alloy, 40)]
-parts += [bolt((x, 7.84, z), .085, steel) for x, z in ((-3.72, 2.52), (-3.02, 2.64), (-2.1, 2.55), (-.72, 2.55), (-3.76, 1.5), (-.08, 2.45))]
-for x, z in ((-2.92, 2.35), (.62, 2.1), (-.16, 1.0)):                              # round studs that hold the ribbed cover
-    parts += [upright(x, z, [(7.75, .07), (7.92, .07), (7.92, .04), (8.0, .035), (8.03, .055), (8.08, .055), (8.11, .001)], steel, 16)]
-parts += [slab([(.02, 7.72, 2.62), (.86, 7.72, 2.5), (.92, 7.72, 1.3), (.02, 7.72, 1.1)], .9, alloy, .12, .05), slab([(.12, 7.8, 2.3), (.8, 7.8, 2.2), (.8, 7.8, 1.6), (.12, 7.8, 1.6)], .15, alloy, .15, .04), upright(.45, 1.9, [(7.75, .12), (7.92, .12), (7.92, .09), (8.05, .09), (8.05, .001)], dark, 20), block((.38, .52), (7.98, 8.12), (1.68, 1.94), dark, .03)]
-parts += [upright(.52, 2.48, [(7.4, .17), (7.72, .15), (7.8, .14), (7.8, .07), (7.5, .07), (7.5, .001)], alloy, 28), upright(.52, 2.48, [(7.52, .066), (7.53, .066), (7.53, .001)], dark, 20)]     # the boss that the air cleaner case's arm is bolted to
-parts += [ring((.52, y, 2.48), .062, (0, 1, 0), steel, .006, .01, 20) for y in np.arange(7.56, 7.79, .035)]
-parts += [bolt((x, 7.84, z), .09, steel) for x, z in ((.58, 1.72), (.8, 1.68), (.2, 2.42), (.74, 2.42))]
-parts += [slab([(-3.72, 7.6, 2.98), (-3.05, 7.6, 2.98), (-3.05, 7.6, 2.6), (-3.72, 7.6, 2.6)][::1], .55, alloy, .08, .04), pipe([(-3.62, 7.42, 3.0), (-3.62, 7.42, 3.12)], .13, rough, 18), block((-3.3, -3.02), (7.2, 7.52), (2.95, 3.2), alloy, .06), bolt((-3.16, 7.36, 3.2), .07, steel, (0, 0, 1)), bolt((-3.62, 7.42, 3.12), .07, steel, (0, 0, 1))]     # the oil control valve's housing
-parts += [slab([(-2.32, 7.6, 2.7), (-1.98, 7.6, 2.7), (-1.98, 7.54, 3.1), (-2.04, 7.38, 3.5), (-2.06, 7.02, 3.86), (-2.26, 7.02, 3.88), (-2.28, 7.38, 3.5), (-2.3, 7.54, 3.1)], .05, black, .04, .01), pipe([(-2.14, 7.45, 3.3), (-2.14, 7.49, 3.3)], .05, dark, 14)]
-parts += [block((-4.18, -3.72), (3.2, 7.66), (.5, 2.55), alloy, .1), pipe([E + (-2.65, -1.3, -.1), E + (-2.4, -1.3, -.1)], .7, dark, 32)] + [bolt((-4.18, y, z), .06, steel, (-1, 0, 0)) for y in (3.7, 4.7, 5.8, 7.2) for z in (.7, 2.35)]
-MOUNT = E + (-2.35, 1.85, 1.35)                                                    # engine mount on the right side rail
-parts += [slab([tuple(MOUNT + p) for p in ((-.45, .1, -.7), (.35, .2, -.6), (.4, .15, .3), (-.1, -.05, .55), (-.55, -.05, .2))], .35, alloy, .15, .08), pipe([MOUNT + (-.35, -.1, .1), MOUNT + (-.35, -1.6, .1)], .5, dark, 28), box(MOUNT, (-1.0, .1), (-1.95, -1.55), (-.5, .6), rough, .08)] + [bolt(MOUNT + p, .12, steel) for p in ((.05, .17, -.3), (-.25, .06, .2), (.2, .15, .05))]
-PUMP = V((-3.56, 5.55, 3.68))                                                      # the electric water pump
-parts += [box(PUMP, (-.4, .22), (-.36, .36), (-.42, .42), alloy, .08), box(PUMP, (.2, .36), (-.32, .32), (-.38, .38), black, .05), box(PUMP, (.34, .56), (-.12, .12), (.05, .3), soot, .04), box(PUMP, (-.2, .1), (-.2, .2), (-1.5, -.4), rough, .06), pipe(curve([PUMP + (-.1, -.3, .1), PUMP + (-.1, -.8, .1), PUMP + (.3, -1.2, -.2)]), .17, rubber, 16)] + [bolt(PUMP + (x, .36, z), .06, steel) for x in (-.32, .14) for z in (-.34, .34)]
-stadium = lambda x, y, z, a, b, n=28: [(x + (a - b) * (1 if math.cos(t) > 0 else -1) + b * math.cos(t), y + b * math.sin(t), z) for t in np.linspace(.01, 2 * math.pi + .01, n, endpoint=False)]
-PORT, RAKE = (0, 6.9, 2.95), -35                                                    # the face of the intake ports looks forward and up
-ports = [block((-3.0, .22), (6.7, 7.12), (2.25, 2.93), alloy, .05)]
-for x in CYLINDERS:                                                                # the intake ports, with the rim that the manifold seals on
-    ports += [loft('o', [stadium(x, 6.9, 2.3, .36, .27), stadium(x, 6.9, 2.95, .36, .27)], alloy), loft('o', [stadium(x, 6.9, 2.94, .29, .2), stadium(x, 6.9, 2.955, .29, .2)], dark)]
-for x, y in ((-3.08, 6.86), (-2.21, 7.02), (-1.39, 6.76), (-.57, 7.02), (.27, 6.86)):
-    ports += [pipe([(x, y, 2.3), (x, y, 2.95)], .11, alloy, 20)]
-parts += tilt(ports, PORT, RAKE)
-parts += [slab([(-1.48, 6.42, 2.44), (.08, 6.42, 2.44), (.08, 6.42, 2.2), (-1.48, 6.42, 2.2)], .96, alloy, .06, .03)] + [pipe([(a, b, 2.43), (c, d, 2.43)], .025, alloy, 8) for a, b, c, d in ((-1.42, 5.9, -.9, 5.5), (-1.42, 5.62, -.3, 6.38), (-.72, 6.38, .02, 5.66), (-.3, 5.5, .02, 5.8), (-1.2, 5.5, .02, 6.3), (-1.44, 6.38, .04, 6.38), (-1.44, 5.5, .04, 5.5), (-1.44, 5.5, -1.44, 6.38), (.04, 5.5, .04, 6.38))] + [bolt((x, y, 2.45), .06, steel, (0, 0, 1)) for x, y in ((-1.4, 6.34), (-.7, 6.36), (0, 6.34), (-1.42, 5.95), (-.02, 5.9), (-1.4, 5.54), (-.05, 5.54))] + [pipe([(-.68, 5.78, 2.43), (-.68, 5.78, 2.46)], .07, alloy, 20)]     # the cover on the block, with ribs that cross
-parts += [loft('c', [stadium(-.97, 6.1, z, a, b) for z, a, b in ((2.42, .2, .17), (2.6, .19, .165), (2.68, .16, .14), (2.71, .1, .09))], alloy, 40), bolt((-1.7, 6.3, 2.36), .1, steel, (0, 0, 1)), block((-1.78, -1.62), (5.95, 6.2), (2.2, 2.42), dark, .03)]
-for x in CYLINDERS:                                                                # the sockets for the injectors, above the ports
-    parts += [pipe([(x, 6.86, 2.45), (x, 7.14, 2.73), (x, 7.185, 2.775)], [.16, .13, .115], alloy, 28), pipe([(x, 7.16, 2.75), (x, 7.19, 2.78)], .09, dark, 24)]
-join('engine', parts)
-# a cast block with a threaded hole at the front right corner of the head: bare metal for the negative jumper clamp
-LUG = V((-3.21, 7.86, 2.83))
-join('engine_lug', [slab([tuple(LUG + p) for p in ((-.17, .03, -.2), (.17, .03, -.2), (.17, -.02, .13), (-.17, -.02, .13))][::-1], .34, alloy, .04, .02), slab([tuple(LUG + p) for p in ((-.17, -.2, .1), (.17, -.2, .1), (.17, -.22, .36), (-.17, -.22, .36))][::-1], .22, alloy, .03, .02), pipe([LUG - (0, .1, 0), LUG + (0, .008, 0)], .062, dark, 20)])
-wire_clip = lambda c, d, tail_, q: [ring(c, q, d, steel, .012, .014, 32), pipe([V(c) + V(tail_) * q, V(c) + V(tail_) * (q + .1), V(c) + V(tail_) * (q + .15) + V(d) * .035, V(c) + V(tail_) * (q + .19), V(c) + V(tail_) * (q + .15) - V(d) * .035, V(c) + V(tail_) * (q + .1)], .012, steel, 6)]
-PCV = V((-.8, 6.1, 2.6))                                                           # the crankcase ventilation valve is screwed sideways into its housing
-STUB = V((-.74, 5.6, 3.8))                                                         # the end of the pipe stub on the intake manifold
-join('pcv_valve', [pipe([PCV - (.06, 0, 0), PCV + (.02, 0, 0)], .085, steel, 24), pipe([PCV + (.02, 0, 0), PCV + (.09, 0, 0)], .11, steel, 6), pipe([PCV + (.09, 0, 0), PCV + (.14, 0, 0)], .085, steel, 24), pipe([PCV + (.13, 0, 0), PCV + (.3, 0, 0)], .06, steel, 20)])
-join('pcv_hose', [pipe(curve([PCV + (.15, 0, 0), PCV + (.32, 0, 0), PCV + (.5, -.02, .02), PCV + (.64, -.12, .1), PCV + (.67, -.28, .3), PCV + (.64, -.4, .6), PCV + (.58, -.47, .9), PCV + (.45, -.5, 1.12), STUB + (.16, 0, .0), STUB + (.0, 0, 0), STUB + (-.18, 0, 0)], .07), .092, brown, 20), pipe([STUB + (.06, 0, 0), STUB + (-.2, 0, 0)], .105, brown, 20)] + wire_clip(PCV + (.24, 0, 0), (1., 0, 0), (0, -.94, .34), .094) + wire_clip(STUB + (-.05, 0, 0), (1., 0, 0), (0, -.94, .34), .107))
-coils = []
-for x, z in ((-2.88, 1.3), (-2.09, 1.27), (-1.27, 1.23), (-.45, 1.25)):           # one coil over each spark plug, held by a bolt at its right end
-    coils += [upright(x + .3, z - .02, [(7.6, .15), (7.98, .16), (8.0, .13), (8.0, .001)], black, 24), slab([(x - .1, 7.99, z + .1), (x + .12, 8.04, z + .13), (x + .5, 8.04, z + .1), (x + .56, 8.02, z - .1), (x + .1, 8.02, z - .14), (x - .1, 7.99, z - .1)], .13, black, .06, .03), bolt((x, 8.0, z), .075, steel)]
-    coils += [block((x + .44, x + .62), (7.93, 8.08), (z - .36, z - .1), soot, .03), block((x + .5, x + .56), (8.07, 8.1), (z - .34, z - .16), soot, .01), pipe(curve([(x + .54, 8.0, z - .34), (x + .6, 8.0, z - .48), (x + .78, 7.92, z - .56)]), .045, dark, 8)]
-join('ignition_coils', coils)
-rail = [slab([(-2.9, 7.5, 3.09), (.03, 7.5, 3.09), (.03, 7.5, 2.86), (-2.9, 7.5, 2.86)], .19, chrome, .06, .05), slab([(-2.92, 7.34, 3.11), (.05, 7.34, 3.11), (.05, 7.34, 2.84), (-2.92, 7.34, 2.84)], .035, chrome, .06, .01), pipe(curve([(-.02, 7.42, 2.98), (.38, 7.42, 2.95), (.5, 7.36, 2.9), (.5, 7.1, 2.82), (.48, 6.6, 2.7)]), .04, steel, 12)]
-for x in CYLINDERS:                                                                # the fuel rail across the front, and the injectors that lean from it into the head
-    rail += [pipe([(x, 7.38, 2.97), (x, 7.27, 2.86)], .105, steel, 24), pipe([(x, 7.3, 2.89), (x, 7.2, 2.79), (x, 7.05, 2.64)], [.08, .08, .06], black, 24), ring((x, 7.225, 2.815), .08, (0, 1, 1), green, .022, .016), block((x + .05, x + .22), (7.16, 7.29), (2.83, 2.97), soot, .03), pipe(curve([(x + .17, 7.22, 2.95), (x + .27, 7.28, 3.06), (x + .32, 7.4, 3.12), (x + .3, 7.55, 3.02), (x + .28, 7.64, 2.86)]), .032, dark, 8)]
-rail += [bolt((x, 7.51, 2.97), .075, steel) for x in (-2.35, -.3)]
-rail += [block((x - .1, x + .1), (7.3, 7.46), (2.62, 2.9), chrome, .03) for x in (-2.21, -.57)]     # the feet that hold the rail to the head
-join('fuel_rail', rail)
-EGR = V((1.19, 7.88, 2.46))                                                        # the round face of the exhaust gas recirculation valve's motor
-along = V((.05, .78, .62)) / np.linalg.norm((.05, .78, .62))
-valve = [pipe([EGR - along * .42, EGR - along * .1, EGR - along * .06], [.2, .2, .18], black, 36), pipe([EGR - along * .08, EGR - along * .01, EGR + along * .01], [.12, .12, .09], black, 28), pipe([EGR, EGR + along * .035], .035, dark, 14), pipe([EGR - along * .36, EGR - along * .3], .235, black, 36)]
-valve += [block((1.1, 1.36), (7.86, 8.12), (2.0, 2.28), black, .04), block((1.14, 1.32), (8.02, 8.2), (1.94, 2.12), soot, .03)] + [pipe(curve([(1.17 + k * .035, 8.12, 1.98), (1.16 + k * .03, 8.16, 1.88), (1.12 + k * .02, 8.12, 1.8)]), .012, c, 6) for k, c in enumerate((green, orange, yellow, label))]
-valve += [slab([(.86, 7.56, 2.5), (1.5, 7.56, 2.42), (1.5, 7.56, 1.95), (.86, 7.56, 1.95)], .62, alloy, .12, .05), block((1.0, 1.2), (7.1, 7.5), (2.4, 2.8), alloy, .06), block((1.4, 1.62), (7.1, 7.42), (2.0, 2.35), alloy, .06)] + [bolt(q, .075, steel) for q in ((1.42, 7.6, 2.34), (1.04, 7.6, 2.06), (1.5, 7.45, 2.18))] + [bolt((1.36, 7.72, 2.5), .06, steel, along)]
-INLET = V((.3, 6.93, 3.42))                                                        # where the exhaust gas enters the end of the intake manifold
-two = lambda c, d, side_, a, b, thick, mat: loft('f', [[tuple(V(c) + V(d) * h + V(side_) * x + np.cross(d, side_) * y) for x, y, _ in stadium(0, 0, 0, a, b)] for h in (0, thick)], mat)
-valve += [two((1.1, 7.3, 2.8), (0, 0, 1.), (1., 0, 0), .24, .13, .06, steel), two(INLET + (.06, 0, 0), (1., 0, 0), (0, .6, .8), .24, .13, .06, steel)] + [bolt((1.1 + k * .17, 7.3, 2.87), .065, steel, (0, 0, 1)) for k in (-1, 1)] + [bolt(INLET + (.13, .102 * k, .136 * k), .065, steel, (1, 0, 0)) for k in (-1, 1)]
-valve += [pipe(curve([(1.1, 7.3, 2.84), (1.1, 7.29, 3.0), (1.05, 7.22, 3.18), (.92, 7.08, 3.34), (.72, 6.96, 3.41), (.52, 6.93, 3.42), (.38, 6.93, 3.42)]), .105, chrome, 24)]     # the polished pipe between the two
-join('egr_valve', valve)
-G = GEARS
-parts = [box(G, (-1.85, -1.2), (-1.7, 1.5), (-1.2, 1.2), rough, .2), pipe([G + (-1.3, 0, .05), G + (.4, 0, .05)], 1.45, rough, 40), pipe([G + (.35, -.1, .05), G + (1.3, -.1, .05), G + (1.5, -.1, .05)], [1.3, 1.25, 1.0], rough, 40), box(G, (-.9, .9), (1.2, 1.62), (.3, 1.2), rough, .1)]
-parts += [pipe([G + (x, -.05 + 1.35 * math.cos(a), .05 + 1.35 * math.sin(a)), G + (x + .5, -.05 + 1.35 * math.cos(a), .05 + 1.35 * math.sin(a))], .1, rough, 10) for x in (-.9, .1) for a in np.linspace(0, 6.28, 10, endpoint=False)]
-parts += [box(G, (x - .15, x + .15), (1.1, 2.0), (z - .15, z + .15), rough, .05) for x, z in ((-.3, 2.35), (2.4, 2.4), (-.2, 3.7), (2.3, 3.6))] + [box(G, (-.5, 2.6), (1.0, 1.25), (.6, 3.9), rough, .06), box(G, (1.45, 2.0), (-.3, .2), (-.3, .3), dark, .1)]
-parts += [block((1.0, 1.5), (5.6, 7.1), (1.9, 2.5), rough, .1)]
-parts += [slab([(-.02, 5.9, 4.78), (.5, 5.9, 4.78), (.95, 5.86, 4.5), (1.75, 5.8, 4.3), (1.75, 5.8, 3.95), (.9, 5.86, 4.15), (.45, 5.9, 4.32), (-.02, 5.9, 4.36)], .05, black, .1, .01), upright(.24, 4.56, [(5.74, .1), (5.93, .1), (5.93, .055), (5.76, .055), (5.76, .001)], steel, 24)]     # the bracket under the air cleaner case, with its nut
-join('transaxle', parts)
-
-# ---- the intake manifold: one shell with four humps, a seam with ribs, and a neck down to the throttle body
-OUTER = [(2.84, 7.1), (2.98, 7.19), (3.18, 7.22), (3.4, 7.17), (3.58, 7.03), (3.7, 6.84), (3.74, 6.64)]             # over a hump: z, y
-INNER = [(3.0, 6.84), (3.08, 6.85), (3.18, 6.88), (3.34, 6.9), (3.52, 6.84), (3.66, 6.74), (3.72, 6.64)]         # between two humps
-UNDER = [(3.72, 6.45), (3.68, 6.2), (3.5, 6.02), (3.27, 6.02), (3.18, 6.28), (3.12, 6.68)]
-hump = lambda x: float(np.clip(max(1 - (abs(x - c) / .4) ** 3.2 for c in CYLINDERS), 0, 1)) ** .7
-
-
-def section(x):
-    """The manifold cut across at x."""
-    end = float(np.clip(min(x + 3.2, .3 - x) / .22, 0, 1))
-    k, small = hump(x) if -3.02 < x < .24 else .0, .55 + .45 * math.sqrt(1 - (1 - end) ** 2)
-    line = [(a[0] * k + b[0] * (1 - k), a[1] * k + b[1] * (1 - k)) for a, b in zip(OUTER, INNER)] + UNDER
-    return [(x, 6.6 + (y - 6.6) * small, 3.36 + (z - 3.36) * small) for z, y in line]
-
-
-xs = np.linspace(-3.2, .3, 120)
-shiny = m.material('manifold', (.026, .026, .029), 0, .24)
-parts = [loft('m', [section(x) for x in xs], shiny, 40)]
-parts += [slab([(-3.16, y, 3.8 - d), (-3.02, y, 3.84 - d), (.12, y, 3.84 - d), (.26, y, 3.8 - d), (.26, y, 3.6), (-3.16, y, 3.6)], .035, black, .05, .008) for y, d in ((6.65, 0), (6.38, .03))]     # the two edges of the seam
-parts += [block((x - .012, x + .012), (6.3, 6.64), (3.6, 3.82), black, .005) for x in np.linspace(-3.02, .12, 21)]
-for c in CYLINDERS:                                                                # three fins on each hump, and the rolled edge behind it
-    for d, a in ((-.14, .55), (.02, .7), (.17, .6)):
-        parts.append(loft('g', [[(c + d + w, 6.66, 3.72), (c + d + w, 6.66, 3.79), (c + d + w * .4, 6.66 + a * .6, 3.69), (c + d + w * .4, 6.66 + a * .62, 3.6)] for w in (-.014, .014)], black, 20))
-edge_line = [section(x) for x in np.linspace(-3.02, .2, 90)]
-parts.append(pipe([(q[1][0], q[1][1] + .012, q[1][2] - .02) for q in edge_line], .03, black, 8))
-flange_ = [slab([(-3.2, 7.12, 3.0), (.36, 7.12, 3.0), (.36, 7.12, 2.945), (-3.2, 7.12, 2.945)], .46, black, .02, .01)]
-for x, y in ((-3.1, 6.86), (-1.39, 6.98), (.28, 6.86)):                            # bolts and nuts that hold it to the head
-    flange_ += [pipe([(x, y, 2.945), (x, y, 3.12)], .12, black, 20), bolt((x, y, 3.13), .1, steel, (0, 0, 1))]
-for x in (-2.21, -.57):
-    flange_ += [pipe([(x, 7.04, 2.945), (x, 7.04, 3.04)], .12, black, 20), bolt((x, 7.04, 3.05), .09, steel, (0, 0, 1)), pipe([(x, 7.04, 3.0), (x, 7.04, 3.22)], .035, steel, 10)]
-parts += tilt(flange_, PORT, RAKE)
-POST = V((-2.6, 7.46, 3.46))                                                       # the inlet air cleaner is bolted on this post
-parts += [upright(POST[0], POST[2], [(6.9, .16), (7.3, .13), (POST[1], .12), (POST[1], .001)], black, 24), upright(POST[0], POST[2], [(POST[1] - .01, .085), (POST[1] + .012, .085), (POST[1] + .012, .05), (POST[1] - .1, .05), (POST[1] - .1, .001)], steel, 24)]
-TAB = V((-.16, 6.49, 3.95))                                                        # and the filter's case on this tab
-parts += [slab([tuple(TAB + p) for p in ((-.2, .04, -.32), (-.17, 0, .1), (0, -.02, .2), (.17, 0, .1), (.2, .04, -.32))], .07, black, .1, .01), upright(TAB[0], TAB[2], [(6.4, .1), (6.525, .1), (6.525, .05), (6.41, .05), (6.41, .001)], steel, 24)]
-parts += [pipe([INLET + (-.35, 0, -.02), INLET + (.0, 0, 0)], .17, black, 24), two(INLET, (1., 0, 0), (0, .6, .8), .26, .15, .06, black), pipe([(.0, 6.45, 3.3), (.36, 6.45, 3.3)], .07, black, 14)]
-NECK = [((-1.45, 6.32, 3.36), 1.62, .32, (0, -1, .05)), ((-1.47, 5.95, 3.36), 1.16, .31, (0, -1, .02)), ((-1.48, 5.58, 3.36), .78, .3, (0, -1, .08)), ((-1.47, 5.2, 3.42), .6, .29, (0, -.95, .3)), ((-1.46, 4.86, 3.62), .54, .29, (0, -.6, .8)), ((-1.46, 4.74, 3.95), .49, .3, (0, -.1, 1)), ((-1.46, 4.8, 4.28), .47, .32, (0, .35, .94)), ((-1.46, 5.02, 4.5), .45, .38, (0, .85, .5)), ((-1.46, 5.3, 4.58), .44, .42, (0, 1, .1))]
-
-
-def around(c, wide_, thick, d, grow=0, n=36):
-    """A rounded outline across the neck."""
-    up_ = np.cross(V(d, float) / np.linalg.norm(d), (1, 0, 0))
-    ring_ = []
-    for t in np.linspace(0, 2 * math.pi, n, endpoint=False):
-        a, b = math.cos(t), math.sin(t)
-        k = (abs(a) ** 3.5 + abs(b) ** 3.5) ** (-1 / 3.5)
-        ring_.append(tuple(V(c) + V((1, 0, 0)) * a * k * (wide_ + grow) + up_ * b * k * (thick + grow)))
-    return ring_
-
-
-mix = lambda i, t: tuple(np.array(NECK[i][k]) * (1 - t) + np.array(NECK[i + 1][k]) * t for k in range(4))
-steps = [mix(i, t) for i in range(len(NECK) - 1) for t in (0, .25, .5, .75)] + [NECK[-1]]
-parts.append(loft('n', [around(*q) for q in steps], black, 40))
-for q in steps[1:-2]:                                                              # the grid of ribs on the neck
-    d = V(q[3], float) / np.linalg.norm(q[3]) * .011
-    parts.append(loft('g', [around(V(q[0]) - d, q[1], q[2], q[3], .035), around(V(q[0]) + d, q[1], q[2], q[3], .035)], black, 30))
-for u in np.linspace(-.82, .82, 9):
-    for face_ in (-1, 1):
-        parts.append(pipe([V(q[0]) + (q[1] * u, 0, 0) + np.cross(V(q[3], float) / np.linalg.norm(q[3]), (1, 0, 0)) * face_ * (q[2] + .012) for q in steps[1:-2]], .02, black, 6))
-parts += [pipe([STUB + (-.62, 0, -.02), STUB + (-.2, 0, 0), STUB + (.05, 0, 0)], [.1, .085, .075], black, 20), ring(STUB + (-.24, 0, 0), .085, (1, 0, 0), black, .03, .02), slab([tuple(STUB + p) for p in ((-.6, .06, .05), (-.25, .06, .05), (-.25, .06, -.25), (-.6, .06, -.25))], .14, black, .03, .01)]
-join('intake_manifold', parts)
-THROTTLE = V((-1.46, 6.0, 4.62))                                                   # where the air hose ends
-low = lambda x, y, z: THROTTLE + (x, y, z)
-plate = lambda y, h, w, mat: slab([tuple(low(a * w, y, b * w)) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))], h, mat, .12, .02)
-body = [plate(-.6, .1, .5, black), plate(-.48, .12, .47, alloy), loft('t', [[tuple(low(q * math.cos(a), y, q * math.sin(a))) for y, q in ((-.5, .41), (.1, .4), (.24, .4), (.24, .35), (-.5, .35))] for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)], alloy, 35, True)]
-body += [loft('v', [[tuple(low(.345 * math.cos(a), -.2 + .1 * math.sin(a) + h, .335 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)] for h in (0, .02)], chrome), pipe([low(-.42, -.19, 0), low(.42, -.19, 0)], .035, steel, 12)] + [bolt(low(x, -.17, 0), .035, steel) for x in (-.15, .15)]     # the throttle plate on its shaft
-body += [box(THROTTLE, (-.78, -.42), (-.5, .02), (-.72, .38), alloy, .08), box(THROTTLE, (-.9, -.76), (-.54, .06), (-.76, .42), black, .04), box(THROTTLE, (-1.04, -.88), (-.3, .0), (-.6, -.2), soot, .04), pipe([low(-.6, -.12, -.72), low(.12, -.12, -.72)], .2, alloy, 28), box(THROTTLE, (-.3, .3), (-.4, .0), (-.72, -.36), alloy, .06)]
-body += [pipe([low(.4, -.19, 0), low(.58, -.19, 0)], .12, alloy, 20), box(THROTTLE, (.54, .84), (-.32, -.06), (-.14, .16), soot, .04), box(THROTTLE, (.82, 1.04), (-.28, -.1), (-.09, .11), black, .03), pipe(curve([low(1.02, -.19, .01), low(1.3, -.28, .06), low(1.7, -.4, .02), low(2.0, -.5, -.1)]), .04, dark, 10)]
-body += [bolt(low(a, -.46, b), .08, steel) for a in (-.38, .38) for b in (-.38, .38)] + [pipe(curve([low(.32, -.1, -.5), low(.4, .06, -.56), low(.7, .1, -.62), low(1.1, .02, -.72), low(1.6, 0, -.86), low(1.95, -.1, -1.1)]), .085, rubber, 16), pipe(curve([low(.36, -.24, -.4), low(.7, -.24, -.42), low(1.05, -.26, -.46), low(1.3, -.4, -.5)]), .07, rubber, 16), ring(low(.55, -.24, -.41), .07, (1, 0, 0), steel, .05, .014)]
-join('throttle_body', body)
+# ---- the engine with its intake. The transaxle beside it is in transaxle.py
+engine.build()
 
 # ---- the ribbed cover, with an opening for the oil cap and one for the hose
 TOP = 8.4
@@ -380,14 +236,13 @@ badge = [oval(.34, .235, B), oval(.11, .215, B), oval(.23, .085, B - down * .11)
 corner = [face(-.5, 2.41), face(.56, 2.41), face(.56, 2.93), face(-.5, 2.93)]
 sign = [loft('q', [[tuple(p + n * h) for p in corner] for h in (-.03, .02)], silver), loft('q', [[tuple(V(p) * .94 + sum(corner) / 4 * .06 + n * h) for p in corner] for h in (0, .035)], m.material('sign', (.42, .43, .44), .5, .35)), words('HYBRID\nSYNERGY\nDRIVE', .185, face(-.42, 2.56, .09), right, -down, soot)]
 badge += hood
+cut(cover, block((-2.98, .3), (7.5, 8.1), (.7, 1.24), black, .02))                                 # its rear edge passes over the coils and their connectors
 join('engine_cover', [cover, basin] + badge + sign + [block((x - .008, x + .008), (TOP + .03, TOP + .055), (1.4, 2.1), silver, .004) for x in np.linspace(.5, .85, 14)])
 join('oil_cap', [upright(CAP[0], CAP[2], [(CAP[1] - .02, .3), (CAP[1] + .02, .32), (CAP[1] + .22, .32), (CAP[1] + .27, .28), (CAP[1] + .27, .001)], black, 40), block((CAP[0] - .27, CAP[0] + .27), (CAP[1] + .25, CAP[1] + .36), (CAP[2] - .05, CAP[2] + .05), black, .03)] + [pipe([CAP + (.325 * math.cos(a), .02, .325 * math.sin(a)), CAP + (.325 * math.cos(a), .22, .325 * math.sin(a))], .02, black, 6) for a in np.linspace(0, 6.28, 24, endpoint=False)])
-STICK = V((-3.59, 7.5, 3.25))
-join('dipstick', [pipe(curve([E + (-.9, .2, .8), E + (-1.0, 1.0, 1.35), STICK + (.25, -.35, -.2), STICK]), .055, rough, 10), pipe([STICK + (-.01, 0, 0), STICK + (-.03, .06, .02)], .08, yellow, 14), pipe([STICK + (-.03 + .17 * math.cos(a), .2 + .08 * math.sin(a), .05 + .13 * math.sin(a)) for a in np.linspace(-1.5, 4.7, 26)], .042, yellow, 10)])
 
 # ---- the air cleaner, built level and then sloped
 x0, x1, z0, z1 = -.86, .86, -1.0, 1.0
-frame = lambda out, inn, y0, y1, mat, r=.03: [box(CASE, a, (y0, y1), b, mat, r) for a, b in (((x0 - out, x0 + inn), (z0 - out, z1 + out)), ((x1 - inn, x1 + out), (z0 - out, z1 + out)), ((x0 - out, x1 + out), (z0 - out, z0 + inn)), ((x0 - out, x1 + out), (z1 - inn, z1 + out)))]
+frame = lambda out, inn, y0, y1, mat, r=.03: [crate(CASE, a, (y0, y1), b, mat, r) for a, b in (((x0 - out, x0 + inn), (z0 - out, z1 + out)), ((x1 - inn, x1 + out), (z0 - out, z1 + out)), ((x0 - out, x1 + out), (z0 - out, z0 + inn)), ((x0 - out, x1 + out), (z1 - inn, z1 + out)))]
 port = CASE + (-.45, -.7, 1.3)
 DOME = [(3.0, 7.36), (3.55, 7.36), (3.72, 7.31), (3.87, 7.2), (3.99, 7.03), (4.09, 6.78), (4.18, 6.48), (4.27, 6.16), (4.38, 5.8), (4.6, 5.0), (6, 0)]     # z, y of the dome over the intake manifold
 
@@ -442,35 +297,36 @@ for x, za, zb in ((.06, -.62, -.12), (.24, -.7, -.2)):                          
     case.append(loft('g', [[tuple(CASE + (x + w, low_at(x, z) + h, z)) for w, h in ((-.012, -.02), (-.012, .035), (.012, .035), (.012, -.02))] for z in line], black, 20))
 for z in (.12, .42):                                                               # ribs across the floor
     case.append(loft('g', [[tuple(CASE + (x, low_at(x, z) + h, z + w)) for w, h in ((-.012, -.02), (-.012, .03), (.012, .03), (.012, -.02))] for x in gx[1:32]], black, 20))
-grommet = lambda c: [upright(c[0], c[2], [(c[1] - .03, .15), (c[1] + .02, .15), (c[1] + .03, .12), (c[1] + .03, .001)], rubber, 28), upright(c[0], c[2], [(c[1] + .02, .1), (c[1] + .045, .1), (c[1] + .045, .001)], steel, 28), bolt((c[0], c[1] + .05, c[2]), .085, steel)]
+grommet = lambda c: [upright(c[0], c[2], [(c[1] - .03, .15), (c[1] + .02, .15), (c[1] + .03, .12), (c[1] + .03, .001)], rubber, 28), upright(c[0], c[2], [(c[1] + .02, .1), (c[1] + .045, .1), (c[1] + .045, .001)], steel, 28)]
 fixings = grommet((TAB[0], 6.6, 4.02)) + grommet((.24, 6.03, 4.56))
 case += frame(.1, .05, -.12, -.02, black) + frame(.12, -.09, -.2, -.04, black, .01)
-case += [box(CASE, (x - .02, x + .02), (-.8, -.1), (z1 - .02, z1 + .07), black, .01) for x in np.linspace(-.7, .7, 8)] + [box(CASE, (q - .05, q + .05), (max(-.9, low_at(np.clip(q, x0, x1), z) + .03), -.1), (z - .02, z + .02), black, .01) for z in np.linspace(-.8, .8, 8) for q in (x0, x1)]
-case = join('air_cleaner_case', case + [box(CASE, (x - .13, x + .13), (-.12, .03), (z0 - .22, z0 - .125), black, .03) for x in (-.5, .55)] + [box(CASE, (x - .13, x + .13), (-.12, -.05), (z0 - .2, z0 - .05), black, .02) for x in (-.5, .55)])
+case += [crate(CASE, (x - .02, x + .02), (-.8, -.1), (z1 - .02, z1 + .07), black, .01) for x in np.linspace(-.7, .7, 8)] + [crate(CASE, (q - .05, q + .05), (max(-.9, low_at(np.clip(q, x0, x1), z) + .03), -.1), (z - .02, z + .02), black, .01) for z in np.linspace(-.8, .8, 8) for q in (x0, x1)]
+case = join('air_cleaner_case', case + [crate(CASE, (x - .13, x + .13), (-.12, .03), (z0 - .22, z0 - .125), black, .03) for x in (-.5, .55)] + [crate(CASE, (x - .13, x + .13), (-.12, -.05), (z0 - .2, z0 - .05), black, .02) for x in (-.5, .55)])
 pleats = [(z, -.08 if i % 2 else -.18) for i, z in enumerate(np.linspace(z0 + .14, z1 - .14, 35))]
 element = join('air_filter', [loft('p', [[(CASE[0] + x, CASE[1] + y, CASE[2] + z) for z, y in pleats] + [(CASE[0] + x, CASE[1] - .34, CASE[2] + z) for z in (z1 - .14, z0 + .14)] for x in (x0 + .14, x1 - .14)], paper, 10)] + frame(.04, .16, -.03, .02, rubber))
 OUTLET = CASE + (-1.24, .22, -.72)                                                 # where the hose slips onto the cap
 at = lambda x, y, z: tuple(CASE + (x, y, z))
 ell = [at(-.98, .5, -1.0), at(.78, .5, -1.0), at(.78, .5, .82), at(-.7, .5, .82), at(-.7, .5, -.42), at(-.98, .5, -.42)]
-lid = join('air_cleaner_cap', [box(CASE, (x0 - .1, x1 + .1), (.05, .14), (z0 - .1, z1 + .1), black, .04), slab(ell[::-1], .42, black, .16, .12, .05), pipe([CASE + (-.8, .22, -.72), OUTLET + (-.01, 0, 0), OUTLET + (-.02, 0, 0), OUTLET + (-.13, 0, 0)], [.31, .325, .326, .33], black, 36), ring(OUTLET + (.16, 0, 0), .33, (1, 0, 0), black, .03, .03)] +
-           [box(CASE, (x - .013, x + .013), (.12, .32), (z1 - .2, z1 + .08), black, .008) for x in np.linspace(-.72, .72, 9)] + [box(CASE, (q - .1, q + .1), (.12, .32), (z - .013, z + .013), black, .008) for z in np.linspace(-.3, .42, 5) for q in (x0 + .02, x1 - .02)] + [box(CASE, (x1 - .08, x1 + .08), (.12, .32), (z - .013, z + .013), black, .008) for z in (-.8, -.55)])
-clips = [join(n, [box(CASE, (x - .02, x + .02), (-.3, .2), (z1 - .42, z1 - .16), steel, .015), box(CASE, tuple(sorted((x, x - math.copysign(.2, x)))), (.145, .185), (z1 - .4, z1 - .18), steel, .015), box(CASE, tuple(sorted((x, x + math.copysign(.17, x)))), (.12, .16), (z1 - .4, z1 - .18), steel, .015), pipe([CASE + (x + math.copysign(.04, x), -.12, z1 - .44), CASE + (x + math.copysign(.04, x), -.12, z1 - .14)], .035, steel, 10)])
+lid = join('air_cleaner_cap', [crate(CASE, (x0 - .1, x1 + .1), (.035, .14), (z0 - .1, z1 + .1), black, .04), slab(ell[::-1], .42, black, .16, .12, .05), pipe([CASE + (-.8, .22, -.72), OUTLET + (-.01, 0, 0), OUTLET + (-.02, 0, 0), OUTLET + (-.13, 0, 0)], [.31, .325, .326, .33], black, 36), ring(OUTLET + (.16, 0, 0), .33, (1, 0, 0), black, .03, .03)] +
+           [crate(CASE, (x - .013, x + .013), (.12, .32), (z1 - .2, z1 + .08), black, .008) for x in np.linspace(-.72, .72, 9)] + [crate(CASE, (q - .1, q + .1), (.12, .32), (z - .013, z + .013), black, .008) for z in np.linspace(-.3, .42, 5) for q in (x0 + .02, x1 - .02)] + [crate(CASE, (x1 - .08, x1 + .08), (.12, .32), (z - .013, z + .013), black, .008) for z in (-.8, -.55)])
+clips = [join(n, [crate(CASE, (x - .02, x + .02), (-.3, .2), (z1 - .42, z1 - .16), steel, .015), crate(CASE, tuple(sorted((x, x - math.copysign(.2, x)))), (.145, .185), (z1 - .4, z1 - .18), steel, .015), crate(CASE, tuple(sorted((x, x + math.copysign(.17, x)))), (.12, .16), (z1 - .4, z1 - .18), steel, .015), pipe([CASE + (x + math.copysign(.04, x), -.12, z1 - .44), CASE + (x + math.copysign(.04, x), -.12, z1 - .14)], .035, steel, 10)])
          for n, x in (('air_cleaner_clip_front_right', x0 - .13), ('air_cleaner_clip_front_left', x1 + .13))]
 METER = OUTLET + (.42, .06, -.33)                                                  # on the rear side of the outlet, with its plug to the rear
-meter = join('air_flow_meter', [box(METER, (-.17, .17), (-.17, .17), (-.05, .04), black, .03), box(METER, (-.11, .11), (-.1, .11), (-.2, 0), black, .03)] + [bolt(METER + (x, y, -.05), .035, steel, (0, 0, -1)) for x, y in ((-.13, .13), (.13, -.13))])
-plug = join('air_flow_plug', [box(METER, (-.12, .12), (-.09, .13), (-.36, -.15), soot, .03), box(METER, (-.04, .04), (.12, .16), (-.34, -.16), soot, .01), pipe(curve([METER + (0, -.02, -.34), METER + (.02, -.1, -.42), METER + (.04, -.28, -.44)]), .045, dark, 10)])
+meter = join('air_flow_meter', [crate(METER, (-.17, .17), (-.17, .17), (-.05, .04), black, .03), crate(METER, (-.11, .11), (-.1, .11), (-.2, 0), black, .03)] + [bolt(METER + (x, y, -.05), .035, steel, (0, 0, -1)) for x, y in ((-.13, .13), (.13, -.13))])
+plug = join('air_flow_plug', [crate(METER, (-.12, .12), (-.09, .13), (-.36, -.15), soot, .03), crate(METER, (-.04, .04), (.12, .16), (-.34, -.16), soot, .01), pipe(curve([METER + (0, -.02, -.34), METER + (.02, -.1, -.42), METER + (.04, -.28, -.44)]), .045, dark, 10)])
 loop = OUTLET + (.2, .33, .02)                                                     # the wire frame on top of the outlet
-lid = join('air_cleaner_cap', [lid] + [box(loop, a, b, c, black, .01) for a, b, c in (((-.08, .08), (0, .05), (-.2, -.16)), ((-.08, .08), (0, .05), (.16, .2)), ((-.08, -.045), (0, .05), (-.2, .2)), ((.045, .08), (0, .05), (-.2, .2)), ((-.07, .07), (-.08, .1), (-.4, -.2)))])
+lid = join('air_cleaner_cap', [lid] + [crate(loop, a, b, c, black, .01) for a, b, c in (((-.08, .08), (0, .05), (-.2, -.16)), ((-.08, .08), (0, .05), (.16, .2)), ((-.08, -.045), (0, .05), (-.2, .2)), ((.045, .08), (0, .05), (-.2, .2)), ((-.07, .07), (-.08, .1), (-.4, -.2)))])
 for v in lid.data.vertices:                                                        # the outlet's underside is flat up to the hose, so that it passes over the filter
     if v.co.x > OUTLET[0] - .015:
         v.co.z = max(v.co.z, CASE[1] + .03)
 tilt([case, element, lid, *clips, meter, plug], CASE, LEAN)
-join('air_cleaner_case', [case, *fixings, slab([(.36, 7.9, 2.66), (.68, 7.9, 2.66), (.68, 7.9, 2.28), (.36, 7.9, 2.28)], .1, black, .04, .02), slab([(.34, 7.66, 3.34), (.64, 7.66, 3.34), (.68, 7.9, 2.62), (.36, 7.9, 2.62)], .09, black, .02, .01), slab([(.33, 7.78, 3.34), (.37, 7.78, 3.34), (.38, 7.97, 2.3), (.35, 7.97, 2.3)], .2, black, .005, .003), slab([(.63, 7.78, 3.34), (.67, 7.78, 3.34), (.7, 7.97, 2.3), (.67, 7.97, 2.3)], .2, black, .005, .003), bolt((.52, 7.92, 2.48), .1, steel)])      # with the arm that is bolted to the engine
+join('air_cleaner_case', [case, *fixings, slab([(.36, 7.9, 2.66), (.68, 7.9, 2.66), (.68, 7.9, 2.28), (.36, 7.9, 2.28)], .1, black, .04, .02), slab([(.34, 7.66, 3.34), (.64, 7.66, 3.34), (.68, 7.9, 2.62), (.36, 7.9, 2.62)], .09, black, .02, .01), slab([(.33, 7.78, 3.34), (.37, 7.78, 3.34), (.38, 7.97, 2.3), (.35, 7.97, 2.3)], .2, black, .005, .003), slab([(.63, 7.78, 3.34), (.67, 7.78, 3.34), (.7, 7.97, 2.3), (.67, 7.97, 2.3)], .2, black, .005, .003)])      # with the arm that is bolted to the engine
+join('air_cleaner_case_bolts', [bolt((TAB[0], 6.65, 4.02), .085, steel), bolt((.24, 6.08, 4.56), .085, steel), bolt((.52, 7.92, 2.48), .1, steel)])
 turn = lambda p, c: V((p[0], c[1] + (p[1] - c[1]) * math.cos(math.radians(LEAN)) - (p[2] - c[2]) * math.sin(math.radians(LEAN)), c[2] + (p[1] - c[1]) * math.sin(math.radians(LEAN)) + (p[2] - c[2]) * math.cos(math.radians(LEAN))))
 OUT = turn(OUTLET, CASE)
 elbow = curve([OUT, OUT + (-.22, 0, .01), OUT + (-.42, -.05, .12), OUT + (-.5, -.24, .33), OUT + (-.47, -.5, .54)], .06)
-down_ = curve([elbow[-1], (elbow[-1] + THROTTLE + (0, .25, 0)) / 2 + (0, -.05, .05), THROTTLE + (0, .22, 0)], .06)
-hose = [pipe(elbow, [.4 - .02 * min(1, i / 5) for i in range(len(elbow))], gloss, 40), ring(elbow[-1] + (0, .03, -.03), .39, (0, -.75, .62), steel, .045, .02), ring(elbow[-1] + (0, .12, -.12), .385, (0, -.75, .62), gloss, .025, .03), bolt(elbow[-1] + (.42, .1, .1), .06, steel, (.3, 0, 1)), pipe(down_, [.37 - (.03 if (i // 2) % 2 and i > 4 else 0) for i in range(len(down_))], rubber, 36)] + [ring(OUT + (-.18 - k * .07, 0, 0), .39, (1, 0, 0), rubber, .02, .03) for k in (0, 1)]
+down_ = curve([elbow[-1], elbow[-1] + (0, -.2, .16), (elbow[-1] + THROTTLE + BORE * .5) / 2 + (0, -.05, .06), THROTTLE + BORE * .5, THROTTLE + BORE * .06], .06)
+hose = [pipe(elbow, [.4 - .02 * min(1, i / 5) for i in range(len(elbow))], gloss, 40), ring(elbow[-1] + (0, .03, -.03), .39, (0, -.75, .62), steel, .045, .02), ring(elbow[-1] + (0, .12, -.12), .385, (0, -.75, .62), gloss, .025, .03), bolt(elbow[-1] + (.42, .1, .1), .06, steel, (.3, 0, 1)), pipe(down_, [.45 if (q - THROTTLE) @ BORE < .32 else .37 - (.03 if (i // 2) % 2 and i > 4 else 0) for i, q in enumerate(down_)], rubber, 36)] + [ring(OUT + (-.18 - k * .07, 0, 0), .39, (1, 0, 0), rubber, .02, .03) for k in (0, 1)]
 SIDE = V((-1.24, 7.0, 4.58))                                                      # the small chamber on the hose
 hose += [slab([tuple(SIDE + p) for p in ((-.27, .42, -.32), (.27, .42, -.32), (.27, .28, .3), (-.27, .28, .3))], .95, black, .12, .1), pipe([SIDE + (-.4, -.1, -.1), SIDE + (0, -.1, 0)], .25, rubber, 20)]
 hose += [pipe([(-1.76, 7.97, 3.04), (-1.76, 7.97, 3.2), (-1.74, 7.95, 3.36), (-1.7, 7.92, 3.7)], [.125, .14, .17, .22], rubber, 24), ring((-1.76, 7.97, 3.18), .135, (0, 0, 1), rubber, .02, .02)]
@@ -485,7 +341,7 @@ def clamp(name, c, r, d):
 
 
 clamp('air_hose_clamp', OUT + (-.06, 0, 0), .4, (1, 0, 0))
-clamp('air_hose_lower_clamp', THROTTLE + (0, .16, 0), .37, (0, 1, 0))
+clamp('air_hose_lower_clamp', THROTTLE + BORE * .16, .45, BORE)
 JOINT = V((-1.76, 7.97, 3.02))                                                     # where the ventilation hose meets the air hose
 join('vent_hose', [pipe(curve([JOINT + (0, 0, .06), JOINT + (0, 0, -.12), JOINT + (.01, .01, -.3), (-1.6, 8.0, 2.5), (-1.2, 8.02, 2.4), (-.72, 8.03, 2.36), (-.44, 8.04, 2.24), (-.36, 8.05, 1.98), (-.37, 8.04, 1.78)]), .115, brown, 20), pipe([(-.37, 8.04, 1.85), (-.42, 8.0, 1.66), (-.7, 7.98, 1.66)], .1, alloy, 16)] + [ring(p, .115, d, steel, .025, .012) for p, d in ((JOINT + (0, 0, -.06), (0, 0, 1)), ((-.365, 8.05, 1.93), (0, 0, 1)))] +
      [pipe([V(p) + q for q in ((0, .12, 0), (.1, .16, .01), (.16, .13, .03), (.16, .13, -.03), (.1, .16, -.01), (0, .12, 0))], .012, steel, 6) for p in (JOINT + (.03, 0, -.06), (-.37, 8.05, 1.93))])
@@ -493,14 +349,15 @@ inlet = [(-4.85, 7.72, 3.48), (-3.75, 7.72, 3.48), (-2.62, 7.62, 3.72), (-2.2, 7
 core = np.mean(inlet, 0)
 foot = [tuple(V(p) + (V(p) - core) * (.07, 0, .1) - (0, .28, 0)) for p in inlet]
 join('air_inlet', [slab(inlet[::-1], .3, black, .2, .09, .04), slab(foot[::-1], .6, black, .16, .03), pipe(curve([(-4.75, 6.85, 4.15), (-3.69, 6.75, 4.5), (-2.59, 6.68, 4.8), (-1.7, 6.6, 5.05), (-1.12, 6.58, 5.36), tuple(turn(port, CASE) + (-.2, 0, .04)), tuple(turn(port, CASE))]), .27, black, 24)] +
-     [ring(p, .27, d, black, .025, .02) for p, d in (((-3.2, 6.72, 4.64), (1, 0, .25)), ((-2.1, 6.64, 4.93), (1, 0, .28)))] + [bolt((x, 7.42, 3.42), .1, steel) for x in (-4.55, -3.1)] + [slab([(x - .22, 7.4, 3.6), (x + .22, 7.4, 3.6), (x + .22, 7.4, 3.3), (x - .22, 7.4, 3.3)][::-1], .06, black, .08, .01) for x in (-4.55, -3.1)] +
-     [slab([(-2.8, 7.52, 3.8), (-2.4, 7.52, 3.8), (-2.42, 7.52, 3.3), (-2.78, 7.52, 3.3)], .05, steel, .06, .01), upright(POST[0], POST[2], [(7.5, .13), (7.56, .13), (7.56, .001)], label, 28), bolt((POST[0], 7.58, POST[2]), .11, steel)] + [pipe([(-4.45 + k * .1, 6.98 - k * .01, 4.4 + k * .035), (-4.38 + k * .1, 6.7, 4.52 + k * .035)], .02, soot, 6) for k in range(12)])
+     [ring(p, .27, d, black, .025, .02) for p, d in (((-3.2, 6.72, 4.64), (1, 0, .25)), ((-2.1, 6.64, 4.93), (1, 0, .28)))] + [slab([(x - .22, 7.4, 3.6), (x + .22, 7.4, 3.6), (x + .22, 7.4, 3.3), (x - .22, 7.4, 3.3)][::-1], .06, black, .08, .01) for x in (-4.55, -3.1)] +
+     [slab([(-2.8, 7.52, 3.8), (-2.4, 7.52, 3.8), (-2.42, 7.52, 3.3), (-2.78, 7.52, 3.3)], .05, steel, .06, .01), upright(POST[0], POST[2], [(7.5, .13), (7.56, .13), (7.56, .001)], label, 28)] + [pipe([(-4.45 + k * .1, 6.98 - k * .01, 4.4 + k * .035), (-4.38 + k * .1, 6.7, 4.52 + k * .035)], .02, soot, 6) for k in range(12)])
+join('air_inlet_bolts', [bolt((-4.55, 7.42, 3.42), .1, steel), bolt((POST[0], 7.58, POST[2]), .11, steel)])
 
 # ---- the inverter, built level and then sloped
 I = INVERTER
 up = lambda x, y, z: tuple(I + (x, y, z))
 body = [slab([up(-1.72, 0, -1.02), up(1.62, 0, -1.02), up(1.72, 0, -.1), up(1.3, 0, 1.05), up(-1.6, 0, 1.05), up(-1.72, 0, .2)][::-1], 1.05, alloy, .12, .04, .03), slab([up(-1.6, .1, -1.04), up(1.62, .1, -1.04), up(1.62, .1, -.82), up(-1.6, .1, -.82)][::-1], .3, alloy, .06, .03)]
-body += [box(I, (-1.7, 1.6), (y - .025, y + .025), (1.0, 1.1), alloy, .015) for y in (-.3, -.55, -.8)] + [box(I, (x - .025, x + .025), (-.95, -.1), (1.0, 1.1), alloy, .015) for x in np.linspace(-1.4, 1.2, 8)]
+body += [crate(I, (-1.7, 1.6), (y - .025, y + .025), (1.0, 1.1), alloy, .015) for y in (-.3, -.55, -.8)] + [crate(I, (x - .025, x + .025), (-.95, -.1), (1.0, 1.1), alloy, .015) for x in np.linspace(-1.4, 1.2, 8)]
 channel = [(-1.42, -.8), (1.6, -.8), (1.6, -.3), (-.72, -.3), (-.86, -.1), (-.86, .62), (-1.05, .78), (-1.22, .7), (-1.28, .1), (-1.42, -.1)]
 body += [slab([up(x, .13, z) for x, z in channel][::-1], .15, black, .12, .025)]
 ridge = [(-1.27, -.62), (-.55, -.62), (-.4, -.52), (-.2, -.52), (-.05, -.64), (.55, -.64), (.7, -.54), (.9, -.54), (1.05, -.65), (1.42, -.65), (1.46, -.5), (1.42, -.42), (.95, -.42), (.8, -.34), (.65, -.34), (.5, -.42), (-.1, -.42), (-.25, -.34), (-.45, -.34), (-.75, -.42), (-1.0, -.2), (-1.02, .5), (-1.1, .6), (-1.16, .45), (-1.27, -.2)]
@@ -508,21 +365,21 @@ body += [pipe([V(up(x, .125, z)) for x, z in ridge + ridge[:1]], .035, black, 8)
 body += [slab([up(-.72, .3, -.16), up(1.62, .3, -.16), up(1.66, .3, .4), up(1.28, .3, .88), up(-.78, .3, .84)][::-1], .32, black, .1, .06, .02), slab([up(-.75, .12, .9), up(1.1, .12, .92), up(1.02, .12, 1.12), up(-.65, .12, 1.12)][::-1], .1, black, .1, .02), pipe(curve([V(up(-.3, .1, 1.02)), V(up(-.1, .2, 1.05)), V(up(.3, .2, 1.06)), V(up(.5, .1, 1.02))]), .05, black, 10)]
 body += [bolt(up(x, h, z), .085, steel) for x, h, z in ((-1.46, .13, -.7), (-.56, .13, -.72), (.44, .13, -.75), (1.52, .13, -.72), (-.52, .13, -.24), (.46, .13, -.24), (1.52, .13, -.34), (-1.36, .13, .08), (-.98, .13, .74), (-.62, .12, 1.02), (.92, .12, 1.03), (-1.5, .1, -.93), (-1.2, .1, -.93), (-.42, .1, -.93), (.1, .1, -.93), (.42, .1, -.93), (1.35, .1, -.93))]
 body += sticker([up(-.6, .305, -.02), up(.14, .305, -.02), up(.14, .305, .3), up(-.6, .305, .3)], label, 7) + sticker([up(-.6, .315, -.02), up(.14, .315, -.02), up(.14, .315, .06), up(-.6, .315, .06)], orange, 1) + sticker([up(-1.42, .012, .72), up(-1.12, .012, .72), up(-1.12, .012, .98), up(-1.42, .012, .98)], label, 5)
-body += [box(I, (-2.0, -1.62), (-.6, .06), (-1.0, -.45), black, .06), slab([up(-1.95, .16, -.12), up(-1.6, .16, -.12), up(-1.42, .16, .15), up(-1.5, .16, .42), up(-1.9, .16, .38)][::-1], .12, soot, .06, .01)] + [box(I, (x - .012, x + .012), (.12, .2), (-.1, .38), soot, .005) for x in (-1.85, -1.74, -1.63)] + [box(I, (-1.92, -1.52), (.12, .2), (z - .012, z + .012), soot, .005) for z in (0, .12, .25)]
+body += [crate(I, (-2.0, -1.62), (-.6, .06), (-1.0, -.45), black, .06), slab([up(-1.95, .16, -.12), up(-1.6, .16, -.12), up(-1.42, .16, .15), up(-1.5, .16, .42), up(-1.9, .16, .38)][::-1], .12, soot, .06, .01)] + [crate(I, (x - .012, x + .012), (.12, .2), (-.1, .38), soot, .005) for x in (-1.85, -1.74, -1.63)] + [crate(I, (-1.92, -1.52), (.12, .2), (z - .012, z + .012), soot, .005) for z in (0, .12, .25)]
 collars = []
 for x in (-.03, .95):                                                              # the metal collars of the motor cables
-    collars += [box(I, (x - .33, x + .33), (-.22, .1), (-1.2, -1.0), alloy, .1), box(I, (x - .28, x + .28), (-.18, .07), (-1.42, -1.15), steel, .1)]
-collars += [pipe([V(up(-.92, -.06, -1.0)), V(up(-.92, -.06, -1.22))], .34, alloy, 32), pipe([V(up(-.92, -.06, -1.18)), V(up(-.92, -.06, -1.4))], .36, black, 32), box(I, (-1.02, -.82), (.24, .36), (-1.42, -1.14), black, .03)]
+    collars += [crate(I, (x - .33, x + .33), (-.22, .1), (-1.2, -1.0), alloy, .1), crate(I, (x - .28, x + .28), (-.18, .07), (-1.42, -1.15), steel, .1)]
+collars += [pipe([V(up(-.92, -.06, -1.0)), V(up(-.92, -.06, -1.22))], .34, alloy, 32), pipe([V(up(-.92, -.06, -1.18)), V(up(-.92, -.06, -1.4))], .36, black, 32), crate(I, (-1.02, -.82), (.24, .36), (-1.42, -1.14), black, .03)]
 body += collars + [slab([up(1.62, .14, -.98), up(1.95, .2, -.95), up(2.05, .1, -.45), up(1.9, .05, -.3), up(1.66, .12, -.6)][::-1], .05, steel, .1, .01), bolt(up(1.82, .16, -.7), .1, steel)]
 tilt([join('inverter', body)], I, LEAN)
 
 # ---- high-voltage cables. The one on the car's right side leaves the inverter to the rear, almost level
 R = lambda x, y, z: turn(I + (x, y, z), I)
 boot = [R(-.92, -.06, -1.38), R(-.92, -.05, -1.5), V((2.28, 7.62, 3.0)), V((2.29, 7.72, 2.8)), V((2.3, 7.78, 2.7))]
-main = curve([(2.3, 7.78, 2.72), (2.42, 7.9, 2.2), (2.52, 7.98, 1.75), (2.53, 8.0, 1.45), (2.36, 7.95, 1.18), (2.0, 7.72, 1.1), (1.7, 7.2, 1.05), (1.6, 6.3, 1.1), (1.75, 5.4, 1.2)], .1)
+main = curve([(2.3, 7.78, 2.72), (2.42, 7.9, 2.2), (2.52, 7.98, 1.75), (2.53, 8.0, 1.45), (2.38, 7.95, 1.18), (2.3, 7.72, 1.1), (2.27, 7.2, 1.05), (2.3, 6.3, 1.1), (2.3, 5.4, 1.2)], .1)
 wires = [pipe(boot, [.3, .33, .3, .27, .19], orange_dark, 32), pipe(main, [.165 if i < 11 else .13 for i in range(len(main))], orange, 20)]
 saddle = V((2.53, 7.98, 1.62))
-wires += [slab([(2.33, 8.18, 1.84), (2.72, 8.18, 1.86), (2.7, 8.22, 1.02), (2.36, 8.22, 1.02)], .34, black, .05, .05, .02), box(saddle, (.2, .3), (-1.1, .12), (-.12, .12), steel, .03)]
+wires += [slab([(2.33, 8.18, 1.84), (2.72, 8.18, 1.86), (2.7, 8.22, 1.02), (2.36, 8.22, 1.02)], .34, black, .05, .05, .02), crate(saddle, (.2, .3), (-1.1, .12), (-.12, .12), steel, .03)]
 steel_wire = m.material('braid', (.4, .4, .38), .7, .45)
 paths = [[R(-.03, -.06, -1.4), (3.17, 7.52, 3.0), (3.2, 7.56, 2.78), (3.08, 7.54, 2.62)], [R(.95, -.06, -1.4), (4.17, 7.45, 3.0), (4.15, 7.52, 2.74), (3.95, 7.55, 2.54)]]
 for p in paths:                                                                    # shielding: crossed wires over an orange core
@@ -539,34 +396,34 @@ for p in paths:                                                                 
                 t = turnway * i * .22 + 2 * math.pi * k / 13
                 line.append(q + .165 * (a * math.cos(t) + np.cross(d, a) * math.sin(t)))
             wires.append(pipe(line, .012, steel_wire, 4))
-tail = [[(3.08, 7.54, 2.62), (2.85, 7.42, 2.58), (2.5, 7.3, 2.55), (2.2, 7.33, 2.45), (2.02, 7.36, 2.13), (1.88, 7.32, 1.8), (1.9, 7.26, 1.55), (2.12, 7.15, 1.36), (2.42, 6.95, 1.3), (2.6, 6.5, 1.3), (2.6, 5.7, 1.35)],
-        [(3.95, 7.55, 2.54), (3.6, 7.52, 2.48), (3.25, 7.4, 2.5), (2.9, 7.15, 2.45), (2.4, 7.02, 2.42), (2.0, 6.95, 2.25), (1.72, 6.85, 1.9), (1.75, 6.65, 1.55), (2.05, 6.3, 1.4), (2.2, 5.6, 1.4)]]
-wires += [ribbed(p, .145, orange, .08, .022, 16) for p in tail] + [pipe(curve(p, .06), .15, dark, 16) for p in ([(2.0, 7.36, 2.1), (1.93, 7.34, 1.93)], [(2.3, 7.33, 2.49), (2.18, 7.33, 2.42)])]
+tail = [[(3.08, 7.54, 2.62), (2.85, 7.42, 2.58), (2.5, 7.3, 2.6), (2.2, 7.3, 2.56), (1.98, 7.33, 2.42), (1.92, 7.34, 2.22), (1.97, 7.33, 2.05), (2.13, 7.27, 1.94), (2.36, 7.05, 1.82), (2.56, 6.6, 1.6), (2.6, 5.7, 1.35)],
+        [(3.95, 7.55, 2.54), (3.6, 7.52, 2.48), (3.25, 7.4, 2.5), (2.9, 7.15, 2.58), (2.5, 6.95, 2.5), (2.22, 6.74, 2.25), (2.17, 6.4, 1.95), (2.2, 6.0, 1.65), (2.25, 5.6, 1.45)]]
+wires += [ribbed(p, .145, orange, .08, .022, 16) for p in tail] + [pipe(curve(p, .06), .15, dark, 16) for p in ([(1.925, 7.338, 2.16), (1.96, 7.333, 2.065)], [(2.36, 7.3, 2.585), (2.24, 7.3, 2.57)])]
 join('high_voltage_cables', wires)
 harness = [(5.5, 7.2, 1.72), (5.32, 7.32, 1.78), (5.17, 7.66, 1.98), (5.1, 7.95, 2.4), (5.03, 8.0, 2.75), (4.92, 7.96, 3.08), (4.7, 7.85, 3.22), (3.9, 7.82, 3.24), (3.0, 7.82, 3.24), (2.2, 7.82, 3.2), (1.75, 7.82, 3.2), (1.5, 7.78, 3.26), (1.34, 7.68, 3.46), (1.26, 7.55, 3.8), (1.22, 7.35, 4.2), (1.22, 7.1, 4.6), (1.32, 6.9, 4.85), (1.5, 6.78, 4.95)]
 line = curve(harness, .07)
-join('main_harness', [pipe(line, [.125 + .008 * math.sin(i * 1.7) for i in range(len(line))], dark, 16)] + [ring(p, .13, d, soot, .03, .015) for p, d in (((1.9, 7.82, 3.2), (1, 0, 0)), ((4.75, 7.85, 3.22), (1, 0, 0)), ((1.26, 7.55, 3.8), (0, -.5, 1)))] + [box((1.75, 7.68, 3.28), (-.13, .13), (-.18, .02), (-.08, .12), soot, .03)] +
+join('main_harness', [pipe(line, [.125 + .008 * math.sin(i * 1.7) for i in range(len(line))], dark, 16)] + [ring(p, .13, d, soot, .03, .015) for p, d in (((1.9, 7.82, 3.2), (1, 0, 0)), ((4.75, 7.85, 3.22), (1, 0, 0)), ((1.26, 7.55, 3.8), (0, -.5, 1)))] + [crate((1.75, 7.68, 3.28), (-.13, .13), (-.18, .02), (-.08, .12), soot, .03)] +
      [pipe(curve([(1.4, 6.85, 4.9), (1.52 + k * .03, 6.8, 5.0), (1.62, 6.72 - k * .03, 5.02 + k * .03)]), .018, c, 6) for k, c in enumerate((green, label, yellow, orange, label))])
 gray = m.material('conduit', (.15, .148, .14), 0, .65)
-conduit = [ribbed([(.78, 8.02, 1.4), (.98, 8.02, 1.3), (1.3, 8.02, 1.36), (1.72, 7.99, 1.49), (2.1, 7.96, 1.6), (2.45, 7.92, 1.72), (2.75, 7.6, 1.85), (2.85, 6.8, 1.9)], .165, gray, .05, .016, 20), ring((1.72, 7.99, 1.49), .165, (1, -.08, .32), soot, .11, .014), ribbed([(.95, 8.04, 1.46), (1.08, 8.08, 1.6), (1.14, 8.12, 1.78)], .065, gray, .05, .012, 12),
+conduit = [ribbed([(.78, 8.02, 1.4), (.98, 8.02, 1.42), (1.2, 8.02, 1.52), (1.44, 8.01, 1.65), (1.92, 7.99, 1.92), (2.14, 7.85, 2.05), (2.38, 7.52, 2.14), (2.66, 7.1, 2.14), (2.85, 6.7, 1.98)], .165, gray, .05, .016, 20), ring((1.9, 7.99, 1.91), .165, (.48, -.03, .27), soot, .11, .014), ribbed([(.95, 8.04, 1.46), (1.08, 8.08, 1.6), (1.14, 8.12, 1.78)], .065, gray, .05, .012, 12),
            ribbed([(-3.7, 7.86, 1.6), (-3.98, 7.9, 1.72), (-4.16, 7.8, 1.95), (-4.2, 7.6, 2.4), (-4.12, 7.3, 2.85), (-4.1, 6.9, 3.05), (-4.2, 6.2, 3.2)], .075, dark, .06, .012, 12)]
 conduit += [slab([(-.66, 8.24, 1.86), (.28, 8.24, 1.86), (.28, 8.24, 1.53), (-.66, 8.24, 1.53)], .17, black, .05, .03), slab([(-.6, 8.255, 1.8), (.0, 8.255, 1.8), (.0, 8.255, 1.6), (-.6, 8.255, 1.6)], .05, black, .04, .015), slab([(.26, 8.2, 1.82), (.8, 8.16, 1.66), (.82, 8.16, 1.3), (.3, 8.2, 1.34)], .24, black, .06, .04)]     # the wire channels on the cylinder head
 conduit += [slab([(-.15, 8.1, 2.4), (.12, 8.1, 2.4), (.12, 8.14, 2.04), (-.15, 8.14, 2.04)], .3, black, .04, .04), slab([(-.17, 7.86, 2.8), (.14, 7.86, 2.8), (.13, 8.1, 2.36), (-.16, 8.1, 2.36)], .26, black, .04, .04), slab([(-.28, 7.8, 2.96), (.2, 7.8, 2.94), (.2, 7.86, 2.62), (-.18, 7.86, 2.62)], .24, black, .05, .04)]
 conduit += [pipe(curve([(-.24, 7.7, 2.8), (-.6, 7.7, 2.81), (-1.05, 7.7, 2.82), (-1.2, 7.68, 2.82)]), .1, brown, 18), ribbed([(-1.18, 7.68, 2.82), (-1.4, 7.67, 2.82), (-1.62, 7.62, 2.86), (-1.7, 7.45, 3.0)], .055, gray, .05, .01, 12), ribbed([(-1.0, 7.66, 2.9), (-1.0, 7.64, 3.0), (-.92, 7.56, 3.12), (-.86, 7.4, 3.17)], .04, gray, .04, .008, 10)]
 conduit += [ribbed([(-1.62, 7.95, 2.3), (-1.85, 8.04, 2.2), (-2.12, 8.04, 2.2), (-2.38, 8.03, 2.4), (-2.48, 7.94, 2.7), (-2.46, 7.72, 2.98), (-2.3, 7.56, 3.12)], .06, dark, .05, .012, 12), ribbed([(-1.6, 7.93, 2.36), (-1.88, 8.0, 2.3), (-2.1, 7.98, 2.32), (-2.28, 7.97, 2.46), (-2.36, 7.86, 2.74), (-2.35, 7.66, 2.98), (-2.24, 7.54, 3.08)], .045, gray, .05, .01, 12)]
 conduit += [pipe(curve([(.05 * k - .02, 8.1, 1.88), (.05 * k - .06, 8.14, 1.98), (.05 * k - .08, 8.1, 2.08)]), .014, c, 6) for k, c in enumerate((orange, label, brown, green, yellow, label))]
-conduit += [pipe(curve([(.88, 7.6, 1.2), (.86, 7.85, 1.45), (.83, 7.92, 1.8), (.84, 7.92, 2.2), (.91, 7.87, 2.6)]), .07, steel, 18), pipe(curve([(.9, 7.88, 2.54), (.95, 7.8, 2.8), (1.04, 7.66, 3.08), (1.14, 7.36, 3.4), (1.14, 6.9, 3.6), (1.08, 6.2, 3.6)]), .1, gray, 18), pipe(curve([(1.24, 6.9, 3.4), (1.32, 7.2, 3.2), (1.55, 7.32, 2.85), (1.74, 7.32, 2.5), (1.78, 7.26, 2.25), (1.7, 7.0, 2.1)]), .085, rubber, 18), ring((1.74, 7.32, 2.48), .085, (.2, 0, -1), label, .05, .014)]
-conduit += [ribbed([(.16, 7.72, 2.74), (.4, 7.66, 2.72), (.6, 7.52, 2.8), (.68, 7.3, 2.95), (.68, 6.95, 3.04), (.72, 6.4, 3.1), (.8, 5.8, 3.2)], .075, dark, .05, .012, 12), ribbed([(-2.14, 7.06, 3.8), (-2.18, 6.86, 3.98), (-2.26, 6.5, 4.04), (-2.42, 5.9, 4.0), (-2.44, 5.72, 4.0)], .07, dark, .05, .012, 12)]
+conduit += [pipe(curve([(.88, 7.6, 1.2), (.86, 7.85, 1.45), (.83, 7.92, 1.8), (.84, 7.92, 2.2), (.91, 7.87, 2.6)]), .07, steel, 18), pipe(curve([(.9, 7.88, 2.54), (.95, 7.8, 2.8), (1.06, 7.66, 3.12), (1.2, 7.4, 3.44), (1.1, 6.9, 3.68), (.95, 6.2, 3.62)]), .1, gray, 18)]
+conduit += [ribbed([(.16, 7.72, 2.74), (.4, 7.66, 2.72), (.6, 7.52, 2.8), (.68, 7.3, 2.95), (.68, 6.95, 3.04), (.72, 6.4, 3.1), (.8, 5.8, 3.2)], .075, dark, .05, .012, 12)]
+for x, z in ((-1.84, 2.3), (-1.5, 2.26)):                                              # the two ground wires, bolted to the cover of the cylinder head
+    conduit += [pipe([(x + .22, 7.965, z - .02), (x + .05, 7.95, z)], .035, brown, 8), pipe([(x, 7.925, z), (x, 7.95, z)], .075, steel, 14), bolt((x, 7.955, z), .07, steel)]
 join('engine_harness', conduit)
-silver_pipe = [(-4.0, 7.9, -.2), (-4.4, 7.95, .7), (-4.75, 7.85, 1.3), (-4.78, 7.65, 2.0), (-4.86, 7.3, 2.6), (-4.92, 6.6, 3.0), (-4.9, 5.6, 3.3)]
-join('ac_pipes', [pipe(curve(silver_pipe), .075, steel, 14), pipe(curve([(x + .22, y - .02, z - .05) for x, y, z in silver_pipe[:5]] + [(-4.6, 6.4, 3.1), (-4.6, 5.6, 3.3)]), .11, rubber, 14), box((-4.62, 7.9, 1.15), (-.22, .22), (-.1, .14), (-.13, .13), alloy, .04), upright(-4.72, 1.15, [(8.0, .07), (8.2, .07), (8.2, .1), (8.32, .1), (8.33, .001)], dark, 18), box((-4.72, 7.62, 2.1), (-.13, .13), (-.12, .14), (-.18, .18), alloy, .04), bolt((-4.5, 8.04, 1.15), .07, steel), box((-4.75, 7.0, 2.2), (-.5, .1), (-.06, .06), (-.12, .12), steel, .02), box((-4.75, 7.0, 2.2), (-.06, .06), (-.06, .55), (-.12, .0), steel, .02), box((-5.1, 6.6, 2.2), (-.2, .0), (-.35, .45), (-.12, .12), steel, .02)])
 
 
 # ---- tanks
 def tank_cap(c, r, mark=True):
     parts = [upright(c[0], c[2], [(c[1] - .32, r * .8), (c[1] - .24, r * .8), (c[1] - .24, r), (c[1] - .03, r), (c[1], r * .9), (c[1], .001)], black, 40)] + [pipe([V(c) + (r * math.cos(a), -.23, r * math.sin(a)), V(c) + (r * math.cos(a), -.04, r * math.sin(a))], .016, black, 6) for a in np.linspace(0, 6.28, 28, endpoint=False)]
     if mark:
-        parts += [upright(c[0], c[2], [(c[1] - .02, r * .72), (c[1] + .012, r * .72), (c[1] + .012, .001)], yellow, 32)] + [box(c, (-r * w, r * w), (.0, .018), (z - .015, z + .015), dark, .004) for z, w in ((-.12, .4), (-.06, .55), (0, .6), (.06, .55), (.12, .4))]
+        parts += [upright(c[0], c[2], [(c[1] - .02, r * .72), (c[1] + .012, r * .72), (c[1] + .012, .001)], yellow, 32)] + [crate(c, (-r * w, r * w), (.0, .018), (z - .015, z + .015), dark, .004) for z, w in ((-.12, .4), (-.06, .55), (0, .6), (.06, .55), (.12, .4))]
     return parts
 
 
@@ -577,20 +434,16 @@ wide = lambda q, k, y: [(sum(p[0] for p in q) / 4 + (x - sum(p[0] for p in q) / 
 C1 = (3.36, 8.56, 1.66)
 Q = [(2.97, 8.26, 2.14), (4.12, 8.26, 2.06), (4.08, 8.26, 1.06), (2.97, 8.26, 1.08)]
 join('inverter_coolant_tank', [slab(Q, .82, clear, .24, .14, .05), slab(wide(Q, 1.1, -.8), .09, clear, .24, .03), slab(wide(Q, .98, -.89), .85, clear, .22, .02, -.06), slab(wide(Q, .97, -.52), .3, pink, .24, .02, .03), slab(wide(Q, .9, -.82), .86, pink, .2, .02, -.05)] +
-     tank_cap(C1, .3) + [pipe([V(C1) - (0, .4, 0), V(C1) - (0, .2, 0)], .22, tank, 28), box((3.3, 7.05, 2.24), (-.16, .16), (-.2, .3), (-.06, .06), tank, .03), bolt((3.3, 7.0, 2.3), .095, steel, (0, .25, 1)), pipe([(3.98, 7.25, 2.05), (4.16, 7.25, 2.32)], .1, tank, 16), pipe(curve([(4.12, 7.25, 2.26), (4.3, 7.22, 2.56), (4.42, 7.12, 2.9), (4.5, 6.9, 3.25)]), .13, rubber, 18), ring((4.17, 7.25, 2.34), .13, (.55, 0, .84), steel, .05, .015)] +
-     [slab([(2.72, 7.95, 1.4), (2.8, 7.95, 1.4), (2.8, 7.66, 2.24), (2.72, 7.66, 2.24)], 1.35, steel, .03, .01), box((3.1, 6.5, 2.0), (-.4, .6), (-.6, -.45), (-.7, .3), steel, .03), box((3.1, 6.2, 2.0), (-.1, .3), (-.75, -.3), (-.2, .3), rough, .05)])
+     tank_cap(C1, .3) + [pipe([V(C1) - (0, .4, 0), V(C1) - (0, .2, 0)], .22, tank, 28), crate((3.3, 7.05, 2.24), (-.16, .16), (-.2, .3), (-.06, .06), tank, .03), bolt((3.3, 7.0, 2.3), .095, steel, (0, .25, 1)), *[pipe([q - (.19, 0, .29), q], .1, tank, 16) for q in (TANK_TOP, TANK_LOW)]] +
+     [slab([(2.72, 7.95, 1.4), (2.8, 7.95, 1.4), (2.8, 7.66, 2.24), (2.72, 7.66, 2.24)], 1.35, steel, .03, .01), crate((3.1, 6.5, 2.0), (-.4, .6), (-.6, -.45), (-.7, .3), steel, .03), crate((3.1, 6.2, 2.0), (-.1, .3), (-.75, -.3), (-.2, .3), rough, .05)])
 C2 = (-5.86, 8.38, 1.66)
 Q = [(-6.3, 7.86, 3.42), (-5.32, 7.86, 3.62), (-5.3, 8.14, 1.62), (-6.4, 8.14, 1.46)]
 join('coolant_tank', over_arch([slab(Q, 1.05, clear, .26, .14, .03), slab(wide(Q, 1.06, -1.03), .08, clear, .26, .03), slab(wide(Q, .99, -1.1), 1.0, clear, .24, .02, -.06), slab(wide(Q, .96, -.72), .36, pink, .24, .02, .02), slab(wide(Q, .93, -1.06), 1.0, pink, .22, .02, -.05)] +
      tank_cap(C2, .3) + [pipe([V(C2) - (0, .4, 0), V(C2) - (0, .2, 0)], .22, tank, 28)] +
-     [slab([(-5.72, 8.06, 1.4), (-5.42, 8.06, 1.4), (-5.42, 8.06, .84), (-5.72, 8.06, .84)], .1, tank, .08, .02), bolt((-5.57, 8.07, 1.0), .085, steel), pipe([(-5.36, 7.62, 3.3), (-5.32, 7.62, 3.74)], .1, tank, 18), pipe([(-5.4, 7.0, 3.5), (-5.34, 6.98, 3.98)], .11, tank, 18), pipe([(-6.05, 7.95, 1.5), (-6.08, 7.98, 1.22)], .05, tank, 12), box((-5.9, 6.95, 3.6), (-.16, .16), (-.12, .16), (-.03, .05), tank, .03), bolt((-5.9, 6.97, 3.66), .085, steel, (0, 0, 1)), box((-5.25, 6.7, 2.6), (-.1, .1), (-.35, .15), (-.4, .4), white, .03)]))
-C3 = (3.68, 9.0, .8)
-join('brake_fluid_tank', [slab([(3.2, 8.68, .5), (4.32, 8.68, .5), (4.18, 8.68, 1.36), (3.12, 8.68, 1.4)][::-1], .42, tank, .15, .07, .04), slab([(3.04, 8.3, .42), (4.42, 8.3, .42), (4.3, 8.3, 1.46), (2.96, 8.3, 1.5)][::-1], .28, tank, .12, .03), slab([(2.6, 8.2, .85), (3.0, 8.22, .7), (3.0, 8.22, 1.3), (2.65, 8.2, 1.3)][::-1], .08, tank, .05, .01)] + tank_cap(C3, .29, False) +
-     sticker([(3.4, 8.69, 1.02), (3.95, 8.69, 1.0), (3.93, 8.69, 1.3), (3.38, 8.69, 1.32)], yellow, 5) + [box((3.65, 7.9, .5), (-.45, .45), (-.5, .15), (-4.35, .75), rough, .15), pipe([(3.65, 7.75, -3.4), (3.65, 7.75, -2.9)], .95, dark, 36), box((4.35, 7.85, -.6), (-.35, .35), (-.5, .3), (-.8, .6), alloy, .08)] +
-     [pipe(curve([(4.4 - k * .16, 8.1, -.2), (4.45 - k * .16, 8.4, .1), (4.2 - k * .1, 8.35, -1.2), (3.9 - k * .1, 8.2, -3.4)]), .035, steel, 8) for k in range(3)])
-join('fuse_box', over_arch(fuses.build() + [box((5.4, 7.0, 2.2), (-.12, .15), (-.12, .18), (-.15, .15), black, .02)] + [box((x, y, z), (-.09, .09), (-.18, .1), (-.03, .05), black, .02) for x, y, z in ((5.7, 7.0, 3.26), (6.3, 7.0, 3.26))] + [box((6.0, 6.6, z), (-.3, .3), (-.75, .4), (-.15, .15), white, .03) for z in (1.3, 2.6)]))
+     [slab([(-5.72, 8.06, 1.4), (-5.42, 8.06, 1.4), (-5.42, 8.06, .84), (-5.72, 8.06, .84)], .1, tank, .08, .02), bolt((-5.57, 8.07, 1.0), .085, steel), pipe([(-5.36, 7.62, 3.3), (-5.32, 7.62, 3.74)], .1, tank, 18), pipe(LOW_PIPE, .088, tank, 18), pipe([(-6.05, 7.95, 1.5), (-6.08, 7.98, 1.22)], .05, tank, 12), crate((-5.9, 6.95, 3.6), (-.16, .16), (-.12, .16), (-.03, .05), tank, .03), bolt((-5.9, 6.97, 3.66), .085, steel, (0, 0, 1)), crate((-5.25, 6.7, 2.6), (-.1, .1), (-.35, .15), (-.4, .4), white, .03)]))
+join('fuse_box', over_arch(fuses.build() + [crate((5.4, 7.0, 2.2), (-.12, .15), (-.12, .18), (-.15, .15), black, .02)] + [crate((x, y, z), (-.09, .09), (-.18, .1), (-.03, .05), black, .02) for x, y, z in ((5.7, 7.0, 3.26), (6.3, 7.0, 3.26))] + [crate((6.0, 6.6, z), (-.3, .3), (-.75, .4), (-.15, .15), white, .03) for z in (1.3, 2.6)]))
 join('engine_computer', [slab([(4.36, 8.16, 1.42), (4.62, 8.16, 1.32), (5.14, 7.86, 2.88), (4.86, 7.86, 3.02)][::-1], 1.15, soot, .04, .02)] + [slab([tuple(V((4.4, 8.12, 1.5)) + V((.5, -.28, 1.5)) * t + p) for p in ((-.06, .03, -.02), (.0, .03, -.04), (.01, .03, .02), (-.05, .03, .04))][::-1], 1.0, soot, .01, .005) for t in np.linspace(.05, .95, 8)] +
-     [slab([tuple(V((4.66, 8.2, 1.5)) + V((.5, -.28, 1.5)) * t + p) for p in ((0, 0, 0), (.2, 0, -.07), (.36, -.12, .42), (.16, -.12, .5))][::-1], .5, gray, .04, .02) for t in (.02, .55)] + [pipe(curve([(5.0, 7.95, 1.85), (5.05, 8.1, 1.6), (4.98, 8.12, 1.2), (4.8, 8.1, .9), (4.75, 7.9, .5), (4.8, 7.3, .2)]), .16, rubber, 18), ring((4.96, 8.12, 1.15), .16, (.1, 0, 1), dark, .05, .02), box((5.0, 7.0, 2.2), (-.1, .35), (-.3, .1), (-.5, .5), white, .03)])
+     [slab([tuple(V((4.66, 8.2, 1.5)) + V((.5, -.28, 1.5)) * t + p) for p in ((0, 0, 0), (.2, 0, -.07), (.36, -.12, .42), (.16, -.12, .5))][::-1], .5, gray, .04, .02) for t in (.02, .55)] + [pipe(curve([(5.0, 7.95, 1.85), (5.05, 8.1, 1.6), (4.98, 8.12, 1.2), (4.8, 8.1, .9), (4.75, 7.9, .5), (4.8, 7.3, .2)]), .16, rubber, 18), ring((4.96, 8.12, 1.15), .16, (.1, 0, 1), dark, .05, .02), crate((5.0, 7.0, 2.2), (-.1, .35), (-.3, .1), (-.5, .5), white, .03)])
 
 # ---- the front: radiator, fans, the panel over them, latch, washer, hose
 fans = []
@@ -603,10 +456,10 @@ for x in (-1.65, 1.65):
 fans += [block(a, b, (6.42, 6.64), black, .03) for a, b in (((-3.35, 3.35), (5.95, 6.5)), ((-3.35, 3.35), (2.7, 3.1)), ((-3.35, -3.1), (2.7, 6.5)), ((3.1, 3.35), (2.7, 6.5)), ((-.2, .2), (2.7, 6.5)))]
 join('radiator_fans', fans)
 join('radiator', [block((-3.65, 3.65), (2.7, 6.55), (6.62, 6.85), dark, .04), block((-3.8, -3.45), (2.6, 6.65), (6.55, 6.95), black, .08), block((3.45, 3.8), (2.6, 6.65), (6.55, 6.95), black, .08), upright(-1.0, 6.72, [(6.4, .2), (6.72, .2), (6.72, .28), (6.86, .28), (6.88, .001)], dark, 28)] + [block((-3.45, 3.45), (y, y + .012), (6.84, 6.87), soot, .004) for y in np.linspace(2.8, 6.4, 26)])
-BACK = [(-5.05, 5.4), (-2.7, 5.33), (-1.5, 5.52), (-.8, 5.84), (.65, 5.88), (1.15, 5.55), (2.5, 5.5), (4.95, 5.42)]
-FRONT = [(-5.05, 6.2), (-3.0, 6.72), (0, 7.2), (1.8, 7.03), (3.2, 6.72), (4.95, 6.2)]
+BACK = [(-5.05, 5.4), (-2.7, 5.33), (-1.5, 5.62), (-.8, 5.98), (-.3, 6.09), (-.19, 6.26), (.19, 6.26), (.3, 6.09), (.7, 6.0), (1.25, 5.62), (2.5, 5.5), (4.95, 5.42)]
+FRONT = [(-5.05, 6.2), (-3.0, 6.68), (-1.5, 6.98), (0, 7.1), (.42, 7.1), (1.1, 6.96), (1.8, 6.92), (3.2, 6.66), (4.95, 6.2)]
 rows = []
-for x in np.linspace(-5.0, 4.95, 80):
+for x in np.linspace(-4.25, 4.25, 80):
     b, f = float(np.interp(x, *zip(*BACK))), float(np.interp(x, *zip(*FRONT)))
     y0, swell = 7.02 - .015 * abs(x), .05 * math.exp(-((x - .7) / .9) ** 2)
     step = .5
@@ -615,7 +468,7 @@ for x in np.linspace(-5.0, 4.95, 80):
     rows.append([(x, y, z) for y, z in zip(ys, zs)] + [(x, y - .05, z) for y, z in list(zip(ys, zs))[:0:-1]])
 panel = [loft('p', rows, black, 30)]
 over = lambda x, z: 7.02 - .015 * abs(x) + float(np.interp((z - float(np.interp(x, *zip(*BACK)))) / (float(np.interp(x, *zip(*FRONT))) - float(np.interp(x, *zip(*BACK)))), (0, .1, .45, .55, .95, 1), (.02, .04, .09, .16, .3, .3)))
-for x, z in ((-3.6, 5.85), (-1.35, 5.95), (3.75, 5.8), (-4.55, 6.1), (4.6, 6.1)):   # push clips
+for x, z in ((-3.6, 5.85), (-1.35, 5.95), (3.75, 5.8)):   # push clips
     y = over(x, z)
     panel += [upright(x, z, [(y - .02, .17), (y + .03, .17), (y + .035, .12), (y + .02, .1), (y + .05, .09), (y + .05, .001)], dark, 24)]
 for x in (-2.68, 2.45):                                                            # the rubber stops for the hood
@@ -623,15 +476,59 @@ for x in (-2.68, 2.45):                                                         
     panel += [upright(x, 5.92, [(y - .02, .21), (y + .025, .21), (y + .025, .001)], white, 28), upright(x, 5.92, [(y, .12), (y + .16, .12), (y + .18, .07), (y + .12, .05), (y + .12, .001)], dark, 24)]
 for a, b, c, d in (((-2.4, 5.58), (-1.62, 5.7), (-1.66, 6.02), (-2.44, 5.9)), ((1.05, 5.78), (2.0, 5.62), (2.05, 6.15), (1.14, 6.3))):
     panel += sticker([(x, over(x, z) + .03, z) for x, z in (a, b, c, d)], yellow, 8)
-panel += [slab([(.34, 7.36, 6.5), (1.12, 7.36, 6.5), (1.2, 7.4, 6.95), (.26, 7.4, 7.0)][::-1], .1, dark, .2, .03), ring((.73, 7.33, 6.74), .44, (0, 1, -.15), black, .03, .05)]
+# the opening in front, through which the outside temperature sensor can be seen: a hollow with a raised edge, open to the front
+G = lambda p: [(.73 + (a - 692) * .00225, 7.13 + (b - 240) * .004) for a, b in p]   # from a picture of it, seen from above and in front
+EDGE = G([(538, 245), (540, 170), (545, 120), (575, 80), (625, 62), (700, 59), (775, 64), (822, 94), (845, 130), (852, 185), (852, 245)])
+FOOT = G([(592, 245), (592, 190), (598, 158), (618, 134), (650, 117), (692, 110), (724, 138), (738, 158), (772, 170), (835, 190), (843, 245)])
+cut(panel[0], prism([*EDGE, (EDGE[-1][0], 7.6), (EDGE[0][0], 7.6)], 'y', 6.5, 7.9))
+slot = [(-.54 + .13 * math.copysign(1, math.cos(t)) * (abs(math.cos(t)) > .01) * .5 + .065 * math.cos(t), 6.3 + .06 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
+cut(panel[0], prism(slot, 'y', 6.5, 7.9))
+line = lambda p: np.array(curve([(x, over(x, z), z) for x, z in p], .05))
+o, i = line(EDGE), line(FOOT)
+t = np.linspace(0, 1, 48)
+o, i = (np.stack([np.interp(t, np.linspace(0, 1, len(q)), q[:, k]) for k in range(3)], 1) for q in (o, i))
+hollow = [[tuple(a + (b - a) * u + (0, h, 0)) for u, h in ((0, -.01), (.25, -.05), (.6, -.16), (1, -.24), (1, -.27), (.6, -.19), (.25, -.085), (0, -.045))] for a, b in zip(o, i)]
+panel += [loft('p', hollow, black, 40), pipe([tuple(q + (0, .012, 0)) for q in o], .05, black, 14)]
 join('radiator_cover', panel)
-L = V((0, 6.9, 5.62))
-coil = [L + (-.05 + .62 * t / 150, .02 + .1 * math.sin(t * .5), .04 + .1 * math.cos(t * .5)) for t in range(150)]
-join('hood_latch', [box(L, (-.55, .7), (-.35, -.12), (-.06, .3), steel, .03), box(L, (-.5, .55), (-.2, .03), (.12, .2), rough, .02), box(L, (-.12, .06), (-.1, .22), (.1, .28), steel, .02), pipe(coil, .018, chrome, 6), box(L, (.55, .85), (-.12, .02), (0, .12), label, .03), box(L, (-.3, .4), (-.6, -.3), (.15, 1.1), steel, .03), pipe(curve([L + (.8, -.05, .05), L + (1.3, 0, -.05), L + (2.2, .02, -.2), L + (3.8, 0, -.25), L + (5.1, .1, -.6)]), .03, dark, 8)] + [bolt(L + (x, -.12, .24), .06, steel) for x in (-.4, .3)])
+# the strip that closes the gap between that cover and the front bumper, with the rubber seal for the hood along its front
+LIP = [(0, 7.42), (1, 7.42), (1.5, 7.38), (2, 7.34), (2.5, 7.3), (3, 7.22), (3.5, 7.14), (4, 7.02), (4.5, 6.82), (4.95, 6.64)]   # the rear edge of the bumper
+front, lip = (lambda x: float(np.interp(x, *zip(*FRONT)))), (lambda x: float(np.interp(abs(x), *zip(*LIP))))
+low = lambda x: 7.2 - .015 * abs(x)
+strip = [loft('s', [[(x, low(x) + h, z) for h, z in ((0, front(x) - .16), (0, lip(x) - .2), (.33, lip(x) - .15), (.5, lip(x) - .06), (.5, lip(x) + .02), (.46, lip(x) + .02), (.46, lip(x) - .05), (.3, lip(x) - .12), (-.03, lip(x) - .17), (-.03, front(x) - .16))] for x in np.linspace(-4.7, 4.7, 120)], black, 30)]
+cut(strip[0], prism([(.42, 6.5), (1.07, 6.5), (1.07, lip(1.07) - .21), (.42, lip(.42) - .21)], 'y', 6.8, 7.45))
+cut(strip[0], prism([(-.61, front(-.5) + .01), (-.37, front(-.4) + .01), (-.37, lip(.37) - .21), (-.61, lip(.61) - .21)], 'y', 6.8, 7.45))
+clip = lambda x, z, y, r: upright(x, z, [(y - .02, r), (y + .03, r), (y + .045, r * .7), (y + .045, .001)], dark, 20)
+strip += [pipe([(x, low(x) + .46, lip(x) - .1) for x in np.linspace(-4.7, 4.7, 80)], .085, soot, 14), clip(.04, lip(0) - .25, low(0), .04)]
+strip += [slab([(1.11, low(1) + .03, 6.9), (1.37, low(1) + .03, 6.88), (1.37, low(1) + .03, 7.15), (1.11, low(1) + .03, 7.17)][::-1], .03, white, .04, .01), clip(1.24, 7.06, low(1) + .05, .09)]
+strip += [clip(s * 4.36, lip(4.36) - .33, low(4.36), .09) for s in (1, -1)]
+join('bumper_upper_seal', strip)
+# the bracket in that opening, on the bar above the radiator: a foot with two bolts, and a blade that stands on it
+foot = [(.47, 6.79), (.67, 6.79), (.67, 6.95), (.86, 6.95), (.86, 7.14), (.63, 7.14), (.63, 6.97), (.47, 6.97)]
+blade = [(6.68, 7.08), (7.15, 7.08), (7.17, 7.2), (7.1, 7.31), (6.98, 7.35), (6.8, 7.3), (6.69, 7.18)]
+join('front_support_bracket', [loft('b', [[(x, y, z) for x, z in foot] for y in (7.075, 7.105)], soot, 30), loft('b', [[(x, y, z) for z, y in blade] for x in (.675, .7)], soot, 30), bolt((.56, 7.105, 6.87), .085, steel), bolt((.77, 7.105, 7.05), .085, steel)])
+# the latch, drawn from behind: a black plate with a notch for the hood's striker, the lever that holds it, the spring, and the cable from the inside handle
+LZ = 6.0
+X, Y = (lambda px: (660 - px) * .0016), (lambda py: 7.05 + (275 - py) * .0016)
+flat = lambda p, z0, z1, mat: loft('f', [[(X(a), Y(b), z) for a, b in p] for z in (z0, z1)], mat, 30)
+sheet = m.material('painted_metal', (.03, .031, .034), .2, .42)
+latch = [flat([(200, 300), (310, 350), (440, 330), (490, 180), (510, 155), (575, 160), (602, 195), (625, 255), (660, 275), (695, 275), (722, 215), (735, 160), (825, 155), (832, 210), (890, 250), (960, 325), (1040, 300), (1115, 310), (1115, 400), (960, 390), (880, 520), (850, 640), (770, 700), (450, 690), (290, 725), (190, 650), (150, 520), (380, 490), (330, 440), (300, 400), (200, 400)], LZ - .025, LZ + .005, sheet)]
+latch += [pipe(curve([(X(a), Y(b), LZ - .03) for a, b in p], .02), .024, sheet, 10) for p in ([(495, 175), (575, 162), (604, 200), (628, 258), (695, 275), (724, 215), (738, 162), (822, 160)], [(830, 205), (890, 255), (955, 325), (900, 480), (860, 610)])]
+latch += [block(tuple(sorted((X(a), X(b)))), (Y(345), Y(300)), (LZ - .09, LZ), sheet, .015) for a, b in ((120, 215), (1110, 1195))]
+latch += [flat([(480, 490), (700, 467), (727, 440), (735, 345), (780, 325), (890, 328), (935, 370), (905, 440), (740, 530), (560, 548), (450, 530), (442, 505)], LZ - .07, LZ - .04, black), flat([(440, 380), (470, 385), (560, 455), (520, 480), (450, 470)], LZ - .05, LZ - .03, sheet)]
+latch += [pipe([(X(px), Y(py), LZ), (X(px), Y(py), LZ - .085), (X(px), Y(py), LZ - .1)], [r, r, r * .85], mat, 28) for px, py, r, mat in ((840, 395, .092, chrome), (530, 552, .07, sheet))]
+latch += [ring((X(408), Y(458), LZ - .1), .05, (1, .1, 0), chrome, .012, .016), pipe([(X(435), Y(450), LZ - .1), (X(450), Y(450), LZ - .1), (X(470), Y(450), LZ - .1)], [.03, .052, .03], chrome, 16)]
+c0, c1 = V((X(300), Y(660), LZ - .1)), V((X(785), Y(608), LZ - .1))
+across = V((0, 1, 0))
+latch.append(pipe([c0 + (c1 - c0) * (t / 272) + across * .1 * math.sin(t * math.pi / 8) + V((0, 0, .1)) * math.cos(t * math.pi / 8) for t in range(273)], .015, chrome, 6))
+latch += [pipe([c0 + (.06, .0, .0), c0 + (-.02, 0, 0), c0 + (-.03, .08, .02)], .015, chrome, 8), pipe([c1 + (0, .06, .05), c1 + (-.06, .04, .08), c1 + (-.1, .03, .12)], .015, chrome, 8)]
+sleeve = [V((X(px), Y(py), LZ - .1)) for px, py in ((420, 470), (262, 530), (240, 540), (175, 565), (165, 568), (78, 585))]
+latch += [pipe(sleeve[:2], .012, steel, 8), pipe([sleeve[1], sleeve[2], sleeve[3]], [.02, .045, .05], black, 14), pipe(sleeve[4:], .045, label, 18)]
+latch.append(pipe(curve([sleeve[5], sleeve[5] + (.2, -.01, 0), (1.6, 6.58, 5.8), (2.6, 6.7, 5.7), (4.0, 6.72, 5.68), (4.45, 6.68, 5.7)]), .03, dark, 8))
+latch += [block((-1.3, 1.3), (6.72, 6.99), (LZ + .005, LZ + .04), white, .01), block((.14, 1.3), (6.95, 6.99), (LZ + .02, 6.35), white, .01), block((-1.3, -.14), (6.95, 6.99), (LZ + .02, 6.35), white, .01), block((-.3, .4), (6.3, 6.6), (LZ + .01, 6.72), steel, .03)]
+latch += [bolt((X(px), Y(372), LZ - .03), .1, steel, (0, 0, -1)) for px in (245, 1075)]
+join('hood_latch', latch)
 W = V((-4.69, 7.24, 5.1))
-join('washer_filler', [upright(W[0], W[2], [(6.95, .27), (7.12, .29), (7.14, .001)], tank, 32), upright(W[0], W[2], [(7.1, .31), (7.22, .31), (7.25, .27), (7.25, .001)], soot, 40), ring(W + (0, -.01, 0), .2, (0, 1, 0), dark, .02, .015), box(W, (-.12, .12), (0, .03), (-.02, .02), dark, .008), pipe(curve([W + (0, -.2, 0), W + (-.02, -.8, .02), W + (-.2, -1.5, -.05), W + (-.4, -1.9, -.1)]), .22, tank, 20)])
-cool = [(-5.33, 7.62, 3.6), (-5.3, 7.6, 3.85), (-5.2, 7.4, 4.05), (-4.98, 7.1, 4.2), (-4.65, 6.82, 4.5), (-4.4, 6.78, 4.85), (-4.05, 6.78, 5.0), (-3.45, 6.8, 5.02), (-2.95, 6.8, 5.02), (-2.5, 6.85, 5.0), (-1.95, 6.86, 5.02), (-1.45, 6.76, 5.42), (-.9, 6.68, 5.66), (-.2, 6.65, 5.66), (.5, 6.65, 5.62), (1.05, 6.6, 5.45), (1.35, 6.45, 5.2), (1.5, 6.3, 5.0)]
-join('coolant_hose', [pipe(curve(cool), .13, rubber, 18), ring((-3.05, 6.8, 5.02), .13, (1, 0, 0), steel, .06, .015), box((-3.62, 6.8, 5.02), (-.16, .16), (-.2, .2), (-.18, .18), black, .04), box((-3.62, 6.8, 5.2), (-.12, .12), (-.2, .18), (-.05, .3), black, .03), ring((-2.65, 6.83, 5.01), .13, (1, .1, 0), dark, .03, .012)])
+join('washer_filler', [upright(W[0], W[2], [(6.95, .27), (7.12, .29), (7.14, .001)], tank, 32), upright(W[0], W[2], [(7.1, .31), (7.22, .31), (7.25, .27), (7.25, .001)], soot, 40), ring(W + (0, -.01, 0), .2, (0, 1, 0), dark, .02, .015), crate(W, (-.12, .12), (0, .03), (-.02, .02), dark, .008), pipe(curve([W + (0, -.2, 0), W + (-.02, -.8, .02), W + (-.2, -1.5, -.05), W + (-.4, -1.9, -.1)]), .22, tank, 20)])
 
 for o in bpy.context.scene.objects:
     if o.type == 'MESH':

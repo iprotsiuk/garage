@@ -1,5 +1,5 @@
 // What is under the front of the car, and the jack and stands. All shapes: car-src/toyota-prius-2014/under.py
-const under = { file: 'under' }, lift = { file: 'lift', spare: true };
+const under = { file: 'under' }, chassis = { file: 'chassis' }, lift = { file: 'lift', spare: true };
 export default {
   underCover: { ...under, name: 'Engine under cover, No. 1', nodes: ['under_cover'] },
   underCoverBolts: { ...under, name: 'Under cover bolts', nodes: ['under_cover_bolts'], axis: [0, -1, 0], specs: [['Quantity', '6']] },
@@ -9,8 +9,8 @@ export default {
   rearUnderCover: { ...under, name: 'Engine under cover, No. 2', nodes: ['rear_under_cover'] },
   rearUnderCoverClips: { ...under, name: 'No. 2 under cover clips', nodes: ['rear_under_cover_clips'], specs: [['Quantity', '2']] },
   frontLowerCover: { ...under, name: 'Front spoiler cover', nodes: ['front_lower_cover'] },
-  upperOilPan: { ...under, name: 'Oil pan', nodes: ['oil_pan_upper'] },
-  oilPan: { ...under, name: 'Oil pan, No. 2', nodes: ['oil_pan'] },
+  upperOilPan: { ...under, name: 'Oil pan', number: '11420-0T011', nodes: ['oil_pan_upper'], specs: [['Also called', 'Stiffening crankcase'], ['Replaces', '11420-37010'], ['Bolts', '11'], ['Torque', '15 ft-lb (21 N·m)'], ['Seal', 'Toyota Seal Packing Black, bead of 2.0 to 3.0 mm']] },
+  oilPan: { ...under, name: 'Oil pan, No. 2', number: '12102-0T020', nodes: ['oil_pan'], specs: [['Replaces', '12102-37010'], ['Held by', '10 bolts and 2 nuts'], ['Torque', '7 ft-lb (10 N·m)'], ['Seal', 'Toyota Seal Packing Black, bead of 4.0 mm'], ['Before starting the engine', '2 hours at least']] },
   oilDrainPlug: { ...under, name: 'Oil pan drain plug', nodes: ['drain_plug'], axis: [0, -.72, -.69], specs: [['Torque', '27 ft-lb (37 N·m)']] },
   oilDrainGasket: { ...under, name: 'Drain plug gasket', nodes: ['drain_gasket'], specs: [['Part number', '90430-12031', 'check'], ['Replace', 'Every time']] },
   oilFilterHousing: { ...under, name: 'Oil filter bracket', nodes: ['oil_filter_housing'] },
@@ -23,15 +23,14 @@ export default {
   lowerArms: { ...under, name: 'Front lower arms', nodes: ['lower_arm', 'lower_arm_r'] },
   driveShafts: { ...under, name: 'Front drive shafts', nodes: ['drive_shaft', 'drive_shaft_r'] },
   steeringRack: { ...under, name: 'Steering rack and tie rods', nodes: ['steering_rack'] },
-  exhaustPipe: { ...under, name: 'Exhaust pipe, front', nodes: ['exhaust_pipe'] },
-  highVoltageLine: { ...under, name: 'High-voltage cable to the battery', nodes: ['high_voltage_line'] },
-  gearCase: { ...under, name: 'Transaxle, lower case', nodes: ['gear_case'] },
+  exhaustPipe: { ...chassis, name: 'Exhaust pipe, front', nodes: ['exhaust_pipe'] },
+  highVoltageLine: { ...chassis, name: 'High-voltage cable to the battery', nodes: ['high_voltage_line'] },
   sillSeams: { ...under, name: 'Side sill seams', nodes: ['sill_seams'] },
   jack: { ...lift, name: 'Floor jack', nodes: ['jack'] },
   jackArm: { ...lift, name: 'Floor jack arm', nodes: ['jack_arm'] },
   jackSaddle: { ...lift, name: 'Floor jack saddle', nodes: ['jack_saddle'] },
   jackHandle: { ...lift, name: 'Floor jack handle', nodes: ['jack_handle'] },
-  jackStands: { ...lift, name: 'Front jack stands', nodes: ['jack_stand', 'jack_stand_r'], specs: [['Quantity', '2'], ['Place', 'Seam under the side sill, between the two notches']] },
+  jackStands: { ...lift, name: 'Jack stands', nodes: ['jack_stand', 'jack_stand_r'], specs: [['Quantity', '2'], ['Place', 'Seam under the side sill, between the two notches']] },
   ramps: { ...lift, name: 'Car ramps', nodes: ['ramp', 'ramp_r'], specs: [['Quantity', '2']] },
-  wheelChocks: { ...lift, name: 'Rear wheel chocks', nodes: ['wheel_chocks', 'wheel_chocks_r'], specs: [['Quantity', '2 per wheel']] },
+  wheelChocks: { ...lift, name: 'Wheel chocks', nodes: ['wheel_chocks', 'wheel_chocks_r'], specs: [['Quantity', '2 per wheel']] },
 };

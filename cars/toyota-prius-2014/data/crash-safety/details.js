@@ -1,0 +1,41 @@
+// What Toyota asks for before any work on an airbag, its sensors, or its wires
+const wait = 'Before work on it, turn the car off, disconnect the negative (-) 12-volt battery terminal, and wait at least 90 seconds. Until then the airbags can still go off.';
+const faceUp = 'Lay it down with the side that opens facing up, and put nothing on it. Never measure its resistance, never open it, and replace it if it was dropped.';
+const sensor = 'Never hit it or use an impact tool near it, and replace it if it was dropped. After an airbag has gone off, the sensors in the damaged area are replaced.';
+const beam = 'Tighten its bolts to the given torque, because they matter in a crash.';
+export default {
+  driverAirbag: { does: `Opens out of the steering wheel in a frontal crash. The horn is part of it. ${wait} ${faceUp}` },
+  kneeAirbag: { does: `Opens below the steering column and protects the driver's knees in a frontal crash. Its lid is the lower dash panel. ${wait} ${faceUp}` },
+  kneeAirbagBolts: { does: 'Hold the knee airbag to the dash beam. Two are beside the steering column and two at its lower corners. Afterward the airbag must sit without large gaps and must not stick out.' },
+  passengerAirbag: { does: `Opens through the top of the dash in a frontal crash. It is turned off when the sensors in the seat find a child, below about 79 lb. Keep the dash above it clear. ${wait} ${faceUp}` },
+  passengerAirbagBolts: { does: 'Hold the brackets of the passenger\'s airbag to the dash beam.' },
+  passengerAirbagWire: { does: `Joins both stages of the passenger's airbag to the car's wiring. Each connector goes on the socket of its own color. ${wait}` },
+  sideAirbags: { does: `Open out of the outer side of the front backrests in a side crash. Use no seat covers that close this side. ${wait} ${faceUp}` },
+  curtainAirbags: { does: `Drop over the side windows in a side crash. Each is rolled up above the doors, behind the headliner, from the windshield pillar to the rear pillar. Never twist one when you fit it. ${wait} ${faceUp}` },
+  curtainAirbagBolts: { does: 'Hold the curtain airbags to the roof rails.' },
+  curtainAirbagClips: { does: 'Hold the curtain airbags between their bolts. A pin spreads each clip in its hole.' },
+  airbagControlUnit: { does: `Decides which airbags go off. It has its own crash sensor and a backup power source, stores faults, and turns on the airbag warning light. Check for stored faults before you disconnect the battery. ${wait} After an airbag has gone off, this unit is replaced.` },
+  airbagControlUnitBolts: { does: 'Hold the airbag control unit to the floor tunnel. The lower torque is for a torque wrench with the special tool on it.' },
+  airbagControlUnitPlugs: { does: `Join the control unit to the airbags, the sensors, and the seat belts. Airbag wiring in the cabin is yellow. ${wait}` },
+  airbagControlUnitMounts: { does: 'Carry the airbag control unit on the floor tunnel.' },
+  frontAirbagSensors: { does: `Tell the control unit about a frontal crash. One is below each headlight. ${wait} ${sensor}` },
+  frontAirbagSensorBolts: { does: 'Hold the front airbag sensors. Hold the sensor still while you turn the bolt, or the pin in its back breaks.' },
+  sideAirbagSensors: { does: `Tell the control unit about a crash into a front door. One is at the foot of each center pillar, behind its cover. ${wait} ${sensor}` },
+  sideAirbagSensorBolts: { does: 'Hold the side airbag sensors. Hold the sensor still while you turn the bolt, or the pin in its back breaks.' },
+  rearAirbagSensors: { does: `Tell the control unit about a crash into the rear side of the car. One is beside each end of the rear seat, behind the trim. ${wait} ${sensor}` },
+  rearAirbagSensorNuts: { does: 'Hold the rear airbag sensors on their studs.' },
+  airbagSensorPlugs: { does: `Join the sensors to the yellow airbag wiring. Each has a second lock that slides before it opens. ${wait}` },
+  airbagSensorPanels: { does: 'The places on the body that carry the sensors. They must be flat and undamaged, or a sensor reads a crash wrong.' },
+  seatPositionSensor: { does: `Tells the control unit if the driver sits close to the steering wheel, so that the airbag opens more gently. ${wait}` },
+  seatPositionSensorScrew: { does: 'Holds the seat position sensor beside the rail of the driver\'s seat.' },
+  occupantEcu: { does: `Works out the weight on the passenger's seat from four sensors below it, and turns the passenger's airbag on or off. It needs to be calibrated after the seat was taken out. ${wait}` },
+  frontBumperAbsorber: { does: 'Takes up the energy of a light bump between the front bumper cover and the beam.' },
+  frontBumperBeam: { does: `Spreads the force of a frontal crash to both frame rails. ${beam}` },
+  frontBumperBeamBolts: { does: 'Hold the front beam to its brackets. They go in through the large holes in its face.' },
+  frontBumperBrackets: { does: `Carry the front beam on the frame rails, and fold up in a crash to take up energy. ${beam}` },
+  frontBumperBracketBolts: { does: 'Hold the brackets to the front ends of the frame rails.' },
+  rearBumperAbsorber: { does: 'Takes up the energy of a light bump between the rear bumper cover and the beam.' },
+  rearBumperBeam: { does: `Spreads the force of a crash from behind to both sides of the body. ${beam}` },
+  rearBumperBeamNuts: { does: 'Hold the rear beam to its arms. They go in through the holes in its face.' },
+  rearBumperArms: { does: 'Carry the rear beam on the rear panel of the body.' },
+};

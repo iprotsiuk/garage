@@ -22,7 +22,7 @@ export default {
     { part: 'cabinFilter', do: 'Slide the old filter straight out.', tools: [], stuck: ['Keep it level, so that leaves and dust stay on it.'], view: slot, motion: pull(...filterOut), removes: ['cabinFilter'], was: { cabinFilter: [-3.92, 7.47, -5.22] } },
   ] },
   fitCabinFilter: { name: 'Fit the new filter', supplies: ['Cabin air filter'], steps: [
-    { part: 'blowerHousing', do: 'Look into the slot and take out leaves and dirt.', tools: ['flashlight', 'rags'], stuck: ['Let nothing fall into the blower below.'], view: slot, was: { blowerHousing: [-2.1, 6.34, -5.16] } },
+    { part: 'blowerHousing', do: 'Look into the slot and take out leaves and dirt.', tools: ['flashlight', 'rags'], stuck: ['Let nothing fall into the blower below.'], view: slot, was: { blowerHousing: [-3.31, 6.53, -5.11] } },
     { part: 'cabinFilter', do: 'Slide the new filter in with its UP arrows pointing up.', tools: [], specs: [['Arrow marked UP', 'Points up'], ['Arrow marked AIR FLOW', 'Points down']], view: slot, motion: fit(...filterOut), fits: ['cabinFilter'], was: { cabinFilter: [-3.92, 7.47, -5.22] } },
     { part: 'cabinFilterCover', do: 'Hook the left end of the cover in, then press the right end until it clicks.', tools: [], view: slot, motion: fit(...coverOut), fits: ['cabinFilterCover'], was: { cabinFilterCover: [-3.94, 7.47, -6.26] } },
   ] },
