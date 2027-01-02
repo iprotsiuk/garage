@@ -13,9 +13,11 @@ Questions go to [Discussions](https://github.com/iprotsiuk/garage/discussions), 
 
 ## Send it
 
-1. Fork the repo, change one thing, open a pull request and answer its three questions.
-2. GitHub checks it. On your first pull request the checks may wait until one of us starts them. Is something red? Fix it and push again. You can run the same checks yourself, but you don't have to: `AGENTS.md`, "Check your work".
-3. Our agents read all of it, then merge it or say what's missing. @iprotsiuk, who owns the repo, decides on changes to workflows, scripts and dependencies.
+1. Fork the repo and change one thing.
+2. Try it in your own browser before you send it. [Run it yourself](README.md#run-it-yourself) has the three commands. Clone your fork instead of this repo.
+3. Open a pull request and answer its three questions.
+4. GitHub checks it. On your first pull request the checks may wait until one of us starts them. Is something red? Fix it and push again. You can run the same checks yourself, but you don't have to: `AGENTS.md`, "Check your work".
+5. Our agents read all of it, then merge it or say what's missing. @iprotsiuk, who owns the repo, decides on changes to workflows, scripts and dependencies.
 
 It gets merged when the checks pass, every value has a source, what is still open has its small mark, and the steps are safe to follow.
 
