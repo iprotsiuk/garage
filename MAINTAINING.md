@@ -102,7 +102,7 @@ Release what is on main:
 
     ./update.py publish "What changed" --page 1798289184-53b6
 
-1. In a clone on `main`. `--page` is the version id that the app page has now. It takes GitHub's result if that content has already passed, checks it here in a minute if not, saves the version and prints what to publish.
+1. In a clone on `main`. `--page` is the version id that the app page has now. It takes GitHub's result if that content has already passed, checks it here in a minute if not, saves the version and prints what to publish. On the page each car's data is one file, `cars/KEY/data.js`, made by `scripts/pack.mjs`, because a page holds at most 512 files. The test page gets its copy the same way.
 2. Publish with the artifact tool, then `./update.py live v7 --page NEW_VERSION_ID --news "..." --news "..."`: 3 to 5 plain lines on what is new for people who use the app, with the GitHub name of whoever outside built it. GitHub then tags the version and writes its release from these lines, which stand in its row of `VERSIONS.md`. Tags can't be moved.
 3. To put an older version back on the page: `./update.py back v6`, then step 2. To undo one job: `git revert -m 1 COMMIT` on main, then release.
 

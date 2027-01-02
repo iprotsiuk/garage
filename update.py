@@ -476,7 +476,7 @@ def check_app():
     """Tidiness, and the data and every page of the cars that need it. -> (errors, notes)"""
     tools()
     bad, notes = check_cars()
-    bad += check_tidy()
+    bad += check_tidy() or check_pack()
     if bad:
         return bad, notes
     n, which = page_parts(), cars_to_check()
@@ -487,6 +487,20 @@ def check_app():
             bad += b
             notes += s
     return bad, notes
+
+
+def check_pack():
+    """Each car's data fits into the one file that goes on the page, and the page can hold all files."""
+    with tempfile.TemporaryDirectory() as top:
+        for f in git('ls-files', '-co', '--exclude-standard', '-z', '--', *APP).split('\0'):
+            if f and os.path.exists(f'{ROOT}/{f}'):
+                os.makedirs(os.path.dirname(f'{top}/{f}'), exist_ok=True)
+                if f.endswith(LFS):
+                    open(f'{top}/{f}', 'w').close()          # only counted
+                else:
+                    shutil.copyfile(f'{ROOT}/{f}', f'{top}/{f}')
+        r = run('node', 'scripts/pack.mjs', top, ok=True)
+    return ['pack.mjs: ' + r.stdout.strip()[-400:].replace(top, '')] if r.returncode else []
 
 
 def check_data(car):
@@ -713,43 +727,51 @@ def version(what):
 
 # ---- the app page: only Claude's artifact tools can do it, so print exactly what to send
 
-def publish_list(v):
-    all_ = versions()
-    now, at = live(), all_[v]
-    out = f'{ROOT}/dist/{v}'
+def page_files(at, out):
+    """Puts the app of a commit into a folder as the page gets it, 3D files as pointers, and gives {file: checksum}."""
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     with tempfile.TemporaryFile() as tar:
         subprocess.run(['git', 'archive', at, *(p for p in APP + BEFORE if git('ls-tree', at, '--', p).strip())], cwd=ROOT, stdout=tar, check=True)
         tar.seek(0)
         subprocess.run(['tar', '-xf', '-', '-C', out], stdin=tar, check=True)
+    if os.path.exists(f'{out}/js/data.js'):                  # up to v48 each data file went on the page by itself
+        tools()
+        if subprocess.run(['node', f'{ROOT}/scripts/pack.mjs', out]).returncode:
+            stop('the data could not be packed for the page')
+    names = [os.path.relpath(f'{d}/{x}', out).replace(os.sep, '/') for d, _, names in os.walk(out) for x in names]
+    return {f: q[0] if (q := pointer(f'{out}/{f}')) else sha(f'{out}/{f}') for f in names}
+
+
+def publish_list(v):
+    all_ = versions()
+    now, at = live(), all_[v]
+    out = f'{ROOT}/dist/{v}'
+    there, here = page_files(all_[now], f'{ROOT}/dist/live'), page_files(at, out)
+    shutil.rmtree(f'{ROOT}/dist/live')
     FILL_FROM[0] = at
-    fill(out, [os.path.relpath(f'{d}/{x}', out) for d, _, names in os.walk(out) for x in names if x.endswith(LFS)])
-    diff = [l.split('\t') for l in git('diff', '--no-renames', '--name-status', all_[now], at, '--', *APP, *BEFORE).strip().split('\n') if l]
-    def blob(commit, f):                                    # before v3 the models were plain files, so compare what is in them
-        b = subprocess.run(['git', 'show', f'{commit}:{f}'], cwd=ROOT, stdout=subprocess.PIPE, check=True).stdout
-        m = re.match(rb'version https://git-lfs[^\n]*\noid sha256:(\w+)', b[:400])
-        return m[1].decode() if m else hashlib.sha256(b).hexdigest()
-    diff = [(s, f) for s, f in diff if s != 'M' or blob(all_[now], f) != blob(at, f)]
-    send = [f for s, f in diff if s != 'D']
-    gone = [f for s, f in diff if s == 'D']
-    if not diff:
+    fill(out, [f for f in here if f.endswith(LFS)])
+    send = [f for f in here if here[f] != there.get(f)]
+    gone = sorted(set(there) - set(here))
+    if not send and not gone:
         return print(f'{v} is the same app as {now}, which is live. Nothing to publish')
     calls, size = [[]], 0
-    for f in sorted(send, key=lambda f: (f == 'index.html', not f.endswith(LFS))):      # 3D files first, so that no list names one that is not there yet, and index.html last
+    for f in sorted(send, key=lambda f: (f == 'index.html', not f.endswith(LFS), f)):      # 3D files first, so that no list names one that is not there yet, and index.html last
         n = os.path.getsize(f'{out}/{f}')
         if calls[-1] and (size + n > 60 * MB or len(calls[-1]) == 250):
             calls.append([])
             size = 0
         calls[-1].append(f)
         size += n
-    if len(calls[-1]) + len(gone) > 250:                             # publish_files counts what it removes too
-        calls.append([])
+    calls = [(c, []) for c in calls]
+    while gone:                                                       # with the last files, and publish_files counts them too
+        if len(calls[-1][0]) + len(calls[-1][1]) >= 250:
+            calls.append(([], []))
+        calls[-1][1].append(gone.pop(0))
     print(f'\nTO PUBLISH {v} (live now: {now}). ' + ('' if page_id() else 'Get base_version from list_files. ') + 'Call publish_files' + (f' {len(calls)} times, in this order' if len(calls) > 1 else '') + ':')
-    for i, c in enumerate(calls):
-        last = i == len(calls) - 1
-        print(json.dumps({**PAGE, **({'base_version': page_id()} if page_id() and not i else {}), 'label': v, 'files': [{'as': f, 'path': f'{out}/{f}'} for f in c], **({'remove': gone} if last and gone else {})}))
-    print(f'Then compare with list_files: {len(git("ls-tree", "-r", "--name-only", at, "--", *APP, *BEFORE).split())} files. Then: ./update.py live {v} --page NEW_VERSION_ID')
+    for i, (c, less) in enumerate(calls):
+        print(json.dumps({**PAGE, **({'base_version': page_id()} if page_id() and not i else {}), 'label': v, 'files': [{'as': f, 'path': f'{out}/{f}'} for f in c], **({'remove': less} if less else {})}))
+    print(f'Then compare with list_files: {len(here)} files. Then: ./update.py live {v} --page NEW_VERSION_ID')
 
 
 def main():

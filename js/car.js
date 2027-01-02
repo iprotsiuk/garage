@@ -1,5 +1,6 @@
 // Which car is on show, and all of its data. Everything else gets the data from here, never from a car's folder.
 import cars from '../cars/index.js';
+import load from './data.js';
 
 const KEY = 'shown-car';
 const chosen = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
@@ -15,7 +16,7 @@ export function show(id) { const kept = choose(id), to = new URL(location.href);
 export const prefix = shown.saved ?? shown.id + '~';
 
 const NAMES = ['car', 'parts', 'procedures', 'jobs', 'menu', 'checks', 'safety', 'tools', 'fitted', 'circuits', 'areas', 'groups', 'sets'];
-const all = await Promise.all(NAMES.map(n => import(`../${shown.at}data/${n}.js`))).catch(e => { choose(null); document.getElementById('load').textContent = 'This car didn’t load. Reload the page to go back to the first one.'; throw e; });
+const all = await load(shown.at, NAMES).catch(e => { choose(null); document.getElementById('load').textContent = 'This car didn’t load. Reload the page to go back to the first one.'; throw e; });
 const data = Object.fromEntries(NAMES.map((n, i) => [n, all[i]]));
 
 export const [car, parts, procedures, jobs, menu, checks, safety, toolbox, places, circuits] = all.map(m => m.default);
