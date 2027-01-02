@@ -127,14 +127,16 @@ export default {
   timingOff: {
     name: 'Take the timing chains and the phasers off', safety: ['openEngine'],
     steps: [
-      { part: 'crankSprocket', do: 'Turn the crankshaft clockwise until the timing marks of both intake phasers line up.', tools: ['sockets', 'breakerBar', 'flashlight'], specs: [marks, ['Direction', 'Clockwise only']], view: chain, was: { crankSprocket: [0, 6.3, 0.13] } },
+      { part: 'crankSprocket', do: 'Screw the old pulley bolt and its washer into the crankshaft.', tools: ['sockets', 'ratchet'], stuck: ['If the bolt bottoms out before the washer is tight, put a spacer under the washer.'], view: sprocketView, was: { crankSprocket: [0, 6.3, 0.13] } },
+      { part: 'crankSprocket', do: 'Turn the crankshaft clockwise by the bolt until the timing marks of both intake phasers line up.', tools: ['sockets', 'breakerBar', 'flashlight'], specs: [marks, ['Direction', 'Clockwise only']], view: chain, was: { crankSprocket: [0, 6.3, 0.13] } },
       ...L.tubeOut, ...R.tubeOut,
+      { part: 'crankSprocket', do: 'Remove the old pulley bolt and its washer.', tools: ['sockets', 'breakerBar'], stuck: ['The camshaft holding tools keep the engine from turning. If it turns, stop and line the marks up again.'], view: sprocketView, was: { crankSprocket: [0, 6.3, 0.13] } },
       { part: 'primaryChain', do: 'If you can’t see the colored links, mark the link at the mark of each intake phaser, and the two links on either side of the mark of the crankshaft sprocket.', tools: ['paintMarker'], view: chain, was: { primaryChain: [0, 7.97, 0.2] } },
       { part: 'primaryTensionerBolts', with: ['primaryTensioner'], do: 'Remove the two bolts and the primary chain tensioner.', tools: ['sockets', 'ratchet'], view: chain, motion: pull(ahead), removes: ['primaryTensionerBolts', 'primaryTensioner'], was: { primaryTensionerBolts: [-0.94, 6.94, 0.11] } },
       { part: 'primaryTensionerArm', do: 'Pull the tensioner arm off its pin.', tools: [], view: chain, motion: pull(ahead), removes: ['primaryTensionerArm'], was: { primaryTensionerArm: [-1.04, 7.66, 0.14] } },
       { part: 'primaryGuideLeftBolts', with: ['primaryGuideLeft'], do: 'Remove the two bolts and the lower left guide.', tools: ['sockets', 'ratchet'], view: chain, motion: pull(ahead), removes: ['primaryGuideLeftBolts', 'primaryGuideLeft'], was: { primaryGuideLeftBolts: [0.81, 7.19, 0.14] } },
       ...L.solenoidsOut, ...R.solenoidsOut,
-      { part: 'primaryChain', do: 'Take the primary chain off.', tools: [], view: chain, motion: pull(ahead), removes: ['primaryChain'], was: { primaryChain: [0, 7.97, 0.2] } },
+      { part: 'primaryChain', do: 'Take the primary chain off. Never turn the crankshaft now until the chain is back on: pistons and valves can touch.', tools: [], view: chain, motion: pull(ahead), removes: ['primaryChain'], was: { primaryChain: [0, 7.97, 0.2] } },
       { part: 'crankSprocket', do: 'Slide the crankshaft sprocket off.', tools: [], view: sprocketView, motion: pull(ahead), removes: ['crankSprocket'], was: { crankSprocket: [0, 6.3, 0.13] } },
       { part: 'primaryGuideUpperBolt', with: ['primaryGuideUpper'], do: 'Remove the bolt by hand and take the upper left guide off.', tools: ['sockets', 'ratchet'], stuck: ['No power tools here. They can break the guide.'], view: guideTop, motion: pull(ahead), removes: ['primaryGuideUpperBolt', 'primaryGuideUpper'], was: { primaryGuideUpperBolt: [0.63, 8.87, 0.14] } },
       ...L.phasersOut, ...R.phasersOut,

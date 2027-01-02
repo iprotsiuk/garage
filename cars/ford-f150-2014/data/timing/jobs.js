@@ -14,7 +14,7 @@ export default {
       'fuelPumpOff', 'coilsOffLeft', 'camCoverOffLeft', 'coilsOffRight', 'camCoverOffRight', 'pumpBeltOff', 'acBeltOff', 'thermostatHousingOff', 'waterPumpOff', 'crankPulleyOff', 'frontDriveOff', 'frontCoverOff',
       'timingOff', 'timingOn',
       'frontCoverOn', 'crankPulleyOn', 'frontDriveOn', 'waterPumpRefit', 'thermostatHousingOn', 'pumpBeltOn', 'acBeltOn', 'camCoverOnRight', 'coilsOnRight', 'camCoverOnLeft', 'coilsOnLeft', 'fuelPumpOn', 'intakeManifoldOn',
-      'airPipesOnRight', 'airPipesOnLeft', 'shieldsOn', 'lowerFront', 'outletPipeOn', 'fillEngineOil', 'connectBattery', 'fuelPressureOn', 'fillCoolant', 'engineCoverOn', 'misfireRelearn', 'leakCheck'],
+      'airPipesOnRight', 'airPipesOnLeft', 'shieldsOn', 'lowerFront', 'outletPipeOn', 'fillEngineOil', 'connectBattery', 'fuelPressureOn', 'fillCoolant', 'engineCoverOn', 'leakCheck', 'misfireRelearn'],
     related: [['vctSolenoids', 'The timing solenoids come out in this job. Old ones are quick to replace now.'], ['waterPump', 'The water pump comes off too. A new one fits the same way.']], was: { intakeVctLeft: [1.26, 9.38, 0.14] },
   },
 };

@@ -48,7 +48,7 @@ export default {
     name: 'Take the crankshaft pulley and its seal off', safety: ['stands'],
     steps: [
       { part: 'crankPulleyBolt', do: 'Hold the pulley with the strap wrench and loosen the bolt.', tools: ['strapWrench', 'sockets', 'breakerBar', 'helper'], stuck: ['Reach it from below, with the splash shield off.'], view: crank, was: { crankPulleyBolt: [0, 6.3, 1.63] } },
-      { part: 'crankPulleyBolt', do: 'Remove the bolt and the washer. Throw the bolt away.', tools: ['sockets', 'ratchet'], view: crank, motion: pull(ahead), removes: ['crankPulleyBolt'], was: { crankPulleyBolt: [0, 6.3, 1.63] } },
+      { part: 'crankPulleyBolt', do: 'Remove the bolt and the washer. Keep the old bolt to turn the crankshaft with, and throw it away when the new one goes in.', tools: ['sockets', 'ratchet'], view: crank, motion: pull(ahead), removes: ['crankPulleyBolt'], was: { crankPulleyBolt: [0, 6.3, 1.63] } },
       { part: 'crankPulley', do: 'Pull the pulley off with the 3-jaw puller.', tools: ['jawPuller', 'sockets', 'ratchet'], stuck: ['Set the jaws behind the hub, never on the outer rim.'], view: crank, motion: pull(ahead), removes: ['crankPulley'], was: { crankPulley: [0, 6.3, 1.39] } },
       { part: 'crankSeal', do: 'Pull the seal out with the seal remover and throw it away.', tools: ['sealRemover'], view: crank, motion: pull(ahead), removes: ['crankSeal'], was: { crankSeal: [0, 6.3, 0.84] } },
       { part: 'frontCover', do: 'Clean the seal bore with metal surface prep.', tools: ['lintCloth', 'gloves'], view: crank, was: { frontCover: [0, 7.35, 0.43] } },
@@ -121,8 +121,9 @@ export default {
     ],
   },
   misfireRelearn: {
-    name: 'Teach the engine computer the new pulley',
+    name: 'Teach the engine computer the new pulley', safety: ['running', 'fumes'],
     steps: [
+      { part: 'obdConnector', do: 'Shift to Park and set the parking brake. The engine revs during this test.', tools: [], view: dash, was: { obdConnector: [3.2, 8.88, -8.62] } },
       { part: 'obdConnector', do: 'Plug the scan tool in and run the misfire monitor neutral profile correction, as the tool shows.', tools: ['scanTool'], view: dash, was: { obdConnector: [3.2, 8.88, -8.62] } },
     ],
   },
